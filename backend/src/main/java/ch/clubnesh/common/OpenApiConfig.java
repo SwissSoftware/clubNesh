@@ -32,11 +32,11 @@ public class OpenApiConfig {
 	OpenApiCustomizer clubHeader() {
 		return api -> api.getPaths().forEach((path, item) -> item.readOperationsMap().forEach((method, operation) -> {
 			if (path.equals("/api/auth/login") || path.equals("/api/auth/password-reset") || path.startsWith("/api/auth/tokens")
-					|| path.startsWith("/api/exports/download")) {
+					|| path.startsWith("/api/exports/download") || path.startsWith("/api/public/")) {
 				operation.setSecurity(List.of());
 			}
 			if (WITHOUT_CLUB.contains(path) || path.startsWith("/api/auth") || path.startsWith("/api/platform")
-					|| path.startsWith("/api/exports/download")) {
+					|| path.startsWith("/api/exports/download") || path.startsWith("/api/public/")) {
 				return;
 			}
 			operation.addParametersItem(new HeaderParameter().name(TokenAuthenticationFilter.CLUB_HEADER)

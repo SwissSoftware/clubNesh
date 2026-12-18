@@ -147,6 +147,33 @@ class DataExportTest extends IntegrationTest {
 		assertThat(files.get("training_guest.csv")).contains("Gast Schnupper");
 	}
 
+	/** Change add-event-staffing, task 5.2: events, shifts and signups not yet purged are part of the export. */
+	@Test
+	void eventsAreExported() throws Exception {
+		String event = JsonPath.read(mvc.perform(as(post("/api/events"), adminA, a)
+			.contentType(MediaType.APPLICATION_JSON).content("""
+					{"title":"Exportfest","startsAt":"2027-06-19T12:00:00Z","endsAt":"2027-06-19T22:00:00Z"}"""))
+			.andExpect(status().isCreated()).andReturn().getResponse().getContentAsString(), "$.id");
+		String shift = JsonPath.read(mvc.perform(as(post("/api/events/" + event + "/shifts"), adminA, a)
+			.contentType(MediaType.APPLICATION_JSON).content("""
+					{"task":"Exportbar","startsAt":"2027-06-19T16:00:00Z","endsAt":"2027-06-19T19:00:00Z","needed":3}"""))
+			.andExpect(status().isCreated()).andReturn().getResponse().getContentAsString(), "$.id");
+		mvc.perform(as(post("/api/events/" + event + "/shifts/" + shift + "/signups"), adminA, a)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(json("firstName", "Hanna", "lastName", "Helferin", "email", "hanna@example.ch")))
+			.andExpect(status().isCreated());
+
+		Map<String, String> files = export(adminA, a);
+
+		assertThat(files).containsKeys("events.csv", "event_shifts.csv", "event_signups.csv", "event.csv",
+				"event_shift.csv", "event_signup.csv", "event_signup_person.csv");
+		assertThat(files).doesNotContainKey("public_event_link.csv");
+		assertThat(files.get("events.csv")).startsWith("\uFEFFid,title,").contains("Exportfest", ",1,3");
+		assertThat(files.get("event_shifts.csv")).contains("Exportbar", "Exportfest");
+		assertThat(files.get("event_signups.csv")).contains("Hanna", "Helferin", "hanna@example.ch", "Exportbar");
+		assertThat(files.get("event_signup_person.csv")).doesNotContain("access_token_hash");
+	}
+
 	/** Task 8.11: invoices, lines and PDFs are part of the export. */
 	@Test
 	void invoicesAreExported() throws Exception {

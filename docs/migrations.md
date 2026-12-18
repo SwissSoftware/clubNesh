@@ -46,5 +46,10 @@ CREATE VIEW example_summary WITH (security_invoker = true) AS
 GRANT SELECT ON example_summary TO clubnesh_app;
 ```
 
+**Plattformtabellen mit `club_id`** (z. B. `public_event_link`, siehe `docs/events.md`) brauchen für
+`RlsCoverageTest` trotzdem die Policy für `clubnesh_app`. Ohne `GRANT` gibt sie `clubnesh_app` keinen Zugriff.
+Geschrieben wird dann über eine `SECURITY DEFINER`-Funktion, die `club_id = app_club_id()` prüft. Weil die Funktion als
+Eigentümer läuft und die Row-Level Security erzwungen ist, braucht auch `clubnesh_owner` eine Policy.
+
 Neue Tabellen müssen zusätzlich im Datenexport (`2.9`) und, falls nötig, in den Testbereinigungen berücksichtigt
 werden.

@@ -65,6 +65,9 @@ clubnesh:
     quota-zone: UTC
     # A mail not sent this long after it was queued is marked as failed.
     max-age: 7d
+  events:
+    # Days after the end of an event until the helpers' names and contacts are deleted (change add-event-staffing).
+    retention-days: ${CLUBNESH_EVENT_RETENTION_DAYS:90}
   db:
     url: ${CLUBNESH_DB_URL:jdbc:postgresql://localhost:5433/clubnesh}
     # Platform operator actions: create and delete clubs, login before a club is chosen.

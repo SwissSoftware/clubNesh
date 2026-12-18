@@ -47,7 +47,8 @@ class IsolationTest extends BillingTest {
 	private static final Pattern VARIABLE = Pattern.compile("\\{(\\w+)}");
 
 	/** Endpoints outside the club context: tokens from links, platform operator. */
-	private static final List<String> EXCLUDED = List.of("/api/auth/", "/api/exports/download/", "/api/platform/");
+	private static final List<String> EXCLUDED = List.of("/api/auth/", "/api/exports/download/", "/api/platform/",
+			"/api/public/");
 
 	@Autowired
 	@Qualifier("requestMappingHandlerMapping")
@@ -97,7 +98,7 @@ class IsolationTest extends BillingTest {
 		// The lists of club B contain nothing of club A.
 		for (String list : new String[] { "/api/members", "/api/groups", "/api/invoices", "/api/invoice-runs",
 				"/api/payments", "/api/payment-imports", "/api/reminders", "/api/club/accounts", "/api/custom-fields",
-				"/api/closures", "/api/member-imports", "/api/users" }) {
+				"/api/closures", "/api/member-imports", "/api/users", "/api/events" }) {
 			String body = mvc.perform(as(get(list), b, clubB)).andExpect(status().isOk()).andReturn().getResponse()
 				.getContentAsString();
 			for (String id : ids.values()) {
@@ -180,6 +181,18 @@ class IsolationTest extends BillingTest {
 		ids.put("batchId", JsonPath.read(reminders, "$.batchId"));
 		ids.put("exports", JsonPath.read(mvc.perform(as(post("/api/exports"), admin, club)).andReturn().getResponse()
 			.getContentAsString(), "$.id"));
+
+		// Event with shift and signup (change add-event-staffing).
+		String event = id(send(admin, post("/api/events"), json("title", "Fest Isoliert", "startsAt",
+				"2027-06-19T12:00:00Z", "endsAt", "2027-06-19T22:00:00Z")));
+		ids.put("events", event);
+		String shift = id(send(admin, post("/api/events/" + event + "/shifts"), json("task", "Bar", "startsAt",
+				"2027-06-19T16:00:00Z", "endsAt", "2027-06-19T19:00:00Z", "needed", 3)));
+		ids.put("shiftId", shift);
+		send(admin, post("/api/events/" + event + "/shifts/" + shift + "/signups"),
+				json("firstName", "Eva", "lastName", "Isoliert", "email", "eva@example.ch"))
+			.andExpect(status().isCreated());
+		ids.put("signupId", sql("SELECT id FROM event_signup WHERE club_id = ? LIMIT 1"));
 		assertThat(ids.values()).doesNotContainNull();
 	}
 

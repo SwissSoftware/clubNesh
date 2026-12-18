@@ -47,6 +47,8 @@ public class SecurityConfig {
 				.permitAll()
 				.requestMatchers(HttpMethod.GET, "/api/auth/tokens/**", "/api/exports/download/**").permitAll()
 				.requestMatchers("/v3/api-docs/**").permitAll()
+				// Public event pages and personal signup links (change add-event-staffing); only token-based access.
+				.requestMatchers("/api/public/**").permitAll()
 				.requestMatchers("/api/platform/**").hasAuthority(TokenAuthenticationFilter.PLATFORM_AUTHORITY)
 				.anyRequest().authenticated())
 			.exceptionHandling(e -> e

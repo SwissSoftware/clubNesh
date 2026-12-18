@@ -42,6 +42,15 @@ public class Audit {
 	public static final String PAYMENT_SETTLED = "PAYMENT_SETTLED";
 	public static final String REMINDERS_SENT = "REMINDERS_SENT";
 	public static final String MEMBER_IMPORT = "MEMBER_IMPORT";
+	public static final String EVENT_PUBLISHED = "EVENT_PUBLISHED";
+	public static final String EVENT_CLOSED = "EVENT_CLOSED";
+	public static final String EVENT_CANCELLED = "EVENT_CANCELLED";
+	public static final String EVENT_STATUS_CHANGED = "EVENT_STATUS_CHANGED";
+	public static final String EVENT_DELETED = "EVENT_DELETED";
+	public static final String EVENT_LINK_RENEWED = "EVENT_LINK_RENEWED";
+	public static final String EVENT_SHIFT_DELETED = "EVENT_SHIFT_DELETED";
+	public static final String EVENT_SIGNUP_ADDED = "EVENT_SIGNUP_ADDED";
+	public static final String EVENT_SIGNUP_REMOVED = "EVENT_SIGNUP_REMOVED";
 
 	private static final JsonMapper JSON = JsonMapper.builder().build();
 

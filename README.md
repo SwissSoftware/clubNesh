@@ -75,6 +75,7 @@ Alle Einstellungen des Backends haben das Präfix `CLUBNESH_`. Die Standardwerte
 | `CLUBNESH_MAIL_MONTHLY_LIMIT` | `0` (unbegrenzt) | Monatskontingent des E-Mail-Anbieters |
 | `CLUBNESH_MAIL_RATE_PER_SECOND` | `0` (unbegrenzt) | Höchstens so viele E-Mails pro Sekunde an den Anbieter |
 | `CLUBNESH_MAIL_PRIORITY_RESERVE` | `0` | Teil des Tageskontingents, der für Einladungen, Passwort-Resets und Datenexport-Links reserviert bleibt |
+| `CLUBNESH_EVENT_RETENTION_DAYS` | `90` | Tage nach dem Ende eines Anlasses, bis Namen und Kontaktdaten der Helfer gelöscht werden (siehe `docs/events.md`) |
 
 Die Passwörter in den Standardwerten gelten nur für die lokale Entwicklungsdatenbank.
 

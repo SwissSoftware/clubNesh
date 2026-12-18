@@ -37,6 +37,13 @@ class OpenApiTest extends IntegrationTest {
 				"/api/payment-imports", "/api/payment-imports/{id}/undo", "/api/payments",
 				"/api/payments/{id}/suggestions", "/api/payments/{id}/allocations", "/api/payments/manual",
 				"/api/open-items", "/api/reminders", "/api/reminders/batches/{batchId}/pdf");
+		assertThat(api.getPaths()).containsKeys("/api/events", "/api/events/{id}", "/api/events/{id}/signups.csv",
+				"/api/public/events/{token}", "/api/public/events/{token}/signups", "/api/public/signups/{token}");
+		assertThat(api.getPaths().get("/api/public/events/{token}").getGet().getSecurity()).isEmpty();
+		assertThat(java.util.Objects.requireNonNullElse(
+				api.getPaths().get("/api/public/events/{token}").getGet().getParameters(),
+				java.util.List.<io.swagger.v3.oas.models.parameters.Parameter>of()))
+			.noneSatisfy(p -> assertThat(p.getName()).isEqualTo(TokenAuthenticationFilter.CLUB_HEADER));
 		assertThat(api.getPaths().get("/api/members/{id}").getDelete()).isNotNull();
 		assertThat(api.getComponents().getSecuritySchemes()).containsKey("bearer");
 		assertThat(api.getPaths().get("/api/auth/login").getPost().getSecurity()).isEmpty();
