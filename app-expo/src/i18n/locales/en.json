@@ -76,7 +76,8 @@
       "title": "Choose club",
       "intro": "Signed in as {{email}}",
       "none": "You have no role in any club. Please contact the admin of your club.",
-      "logout": "Sign out"
+      "logout": "Sign out",
+      "noneOperator": "You have no role in any club yet. Create a club below and enter yourself as admin."
     }
   },
   "club": {
@@ -100,5 +101,17 @@
     "invoicesHint": "Overview, single invoice, cancellation",
     "payments": "Payments",
     "paymentsHint": "Import, to review, open items, reminders"
+  },
+  "platform": {
+    "title": "Platform",
+    "new": "New club",
+    "name": "Name",
+    "code": "Code",
+    "codeHint": "Lower-case letters, digits and hyphen, 2 to 40 characters, e.g. tvmuster.",
+    "adminEmail": "E-mail of the first club admin",
+    "adminEmailHint": "This person gets an invitation. With your own address you become admin yourself.",
+    "created": "Club \"{{name}}\" created. {{email}} is admin and was informed by e-mail.",
+    "clubs": "All clubs",
+    "empty": "No clubs yet."
   }
 }

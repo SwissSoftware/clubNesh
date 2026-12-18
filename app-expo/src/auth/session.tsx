@@ -18,6 +18,8 @@ export type Session = {
   login: (email: string, password: string) => Promise<void>;
   /** Signs in with a response that already carries a token (password set via invitation or reset link). */
   completeLogin: (response: LoginResponse) => Promise<void>;
+  /** Loads the profile again, e.g. after the platform operator created a club with themselves as admin. */
+  reloadMe: () => Promise<void>;
   selectClub: (clubId: string) => Promise<void>;
   /** Leaves the current club and returns to the club selection. */
   switchClub: () => Promise<void>;
@@ -109,6 +111,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const completeLogin = useCallback((response: LoginResponse) => start(response.token, response.user), [start]);
 
+  const reloadMe = useCallback(async () => {
+    const user = await api.get<Me>('/api/me');
+    await saveCachedMe(user);
+    setMe(user);
+  }, []);
+
   const selectClub = useCallback(
     async (next: string) => {
       await saveActiveClub(next);
@@ -143,11 +151,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       hasRole: (...wanted) => wanted.some((r) => roles.includes(r)),
       login,
       completeLogin,
+      reloadMe,
       selectClub,
       switchClub,
       logout,
     };
-  }, [status, me, clubId, login, completeLogin, selectClub, switchClub, logout]);
+  }, [status, me, clubId, login, completeLogin, reloadMe, selectClub, switchClub, logout]);
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

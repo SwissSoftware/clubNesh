@@ -76,7 +76,8 @@
       "title": "Verein wählen",
       "intro": "Angemeldet als {{email}}",
       "none": "Du hast in keinem Verein eine Rolle. Bitte wende dich an den Admin deines Vereins.",
-      "logout": "Abmelden"
+      "logout": "Abmelden",
+      "noneOperator": "Du hast noch in keinem Verein eine Rolle. Lege unten einen Verein an und trage dich als Admin ein."
     }
   },
   "club": {
@@ -100,5 +101,17 @@
     "invoicesHint": "Übersicht, Einzelrechnung, Storno",
     "payments": "Zahlungen",
     "paymentsHint": "Import, zu prüfen, offene Posten, Erinnerungen"
+  },
+  "platform": {
+    "title": "Plattformbetrieb",
+    "new": "Neuer Verein",
+    "name": "Name",
+    "code": "Kürzel",
+    "codeHint": "Kleinbuchstaben, Ziffern und Bindestrich, 2 bis 40 Zeichen, z. B. tvmuster.",
+    "adminEmail": "E-Mail des ersten Vereinsadmins",
+    "adminEmailHint": "Diese Person erhält eine Einladung. Mit deiner eigenen Adresse wirst du selbst Admin.",
+    "created": "Verein „{{name}}“ angelegt. {{email}} ist Admin und wurde per E-Mail informiert.",
+    "clubs": "Alle Vereine",
+    "empty": "Noch keine Vereine."
   }
 }

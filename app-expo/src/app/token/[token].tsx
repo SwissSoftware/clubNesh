@@ -1,5 +1,5 @@
 import { Link, router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -15,7 +15,7 @@ const MIN_LENGTH = 10;
 export default function TokenScreen() {
   const { t } = useTranslation();
   const { token } = useLocalSearchParams<{ token: string }>();
-  const { completeLogin, status } = useSession();
+  const { completeLogin, status, club } = useSession();
   const info = useLoad(() => api.get<TokenInfo>(`/api/auth/tokens/${encodeURIComponent(token)}`), [token]);
   const [password, setPassword] = useState('');
   const [repeat, setRepeat] = useState('');
@@ -23,6 +23,13 @@ export default function TokenScreen() {
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   const [renewed, setRenewed] = useState(false);
+  const [done, setDone] = useState(false);
+
+  // Navigate only once the session shows the login: before that, the guards in the root layout still hide the target
+  // screens and the navigation is dropped (the button would spin forever).
+  useEffect(() => {
+    if (done && status === 'signedIn') router.replace(club ? '/' : '/select-club');
+  }, [done, status, club]);
 
   const submit = async () => {
     if (password.length < MIN_LENGTH) return setProblem(t('auth.token.tooShort'));
@@ -33,8 +40,8 @@ export default function TokenScreen() {
     try {
       const response = await api.post<LoginResponse>(`/api/auth/tokens/${encodeURIComponent(token)}`, { password });
       await completeLogin(response);
-      // The link is used up now; the guards in the root layout lead on to the club selection or the app.
-      router.replace('/');
+      // The link is used up now; the effect above leads on to the club selection or the app.
+      setDone(true);
     } catch (e) {
       setError(e);
       setBusy(false);

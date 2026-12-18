@@ -24,6 +24,7 @@ export function testSession(overrides: Partial<Session> = {}, roles: Role[] = ['
     hasRole: (...wanted) => wanted.some((r) => roles.includes(r)),
     login: jest.fn(),
     completeLogin: jest.fn(),
+    reloadMe: jest.fn(),
     selectClub: jest.fn(),
     switchClub: jest.fn(),
     logout: jest.fn(),

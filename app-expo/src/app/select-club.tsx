@@ -2,9 +2,13 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useSession } from '@/auth/session';
-import { Button, Card, ListItem, Notice, Screen } from '@/ui';
+import { PlatformClubs } from '@/features/platform/PlatformClubs';
+import { Button, Card, ListItem, Notice, Screen, SectionTitle } from '@/ui';
 
-/** Shown after login when the user has several clubs (or none) and on "switch club". */
+/**
+ * Shown after login when the user has several clubs (or none) and on "switch club". The platform operator also creates
+ * clubs here.
+ */
 export default function SelectClubScreen() {
   const { t } = useTranslation();
   const { me, selectClub, logout } = useSession();
@@ -16,7 +20,7 @@ export default function SelectClubScreen() {
         <Text style={styles.title} accessibilityRole="header">{t('auth.club.title')}</Text>
         <Text>{t('auth.club.intro', { email: me?.email ?? '' })}</Text>
         {clubs.length === 0 ? (
-          <Notice tone="warning" text={t('auth.club.none')} />
+          <Notice tone="warning" text={t(me?.platformOperator ? 'auth.club.noneOperator' : 'auth.club.none')} />
         ) : (
           <Card>
             {clubs.map((club) => (
@@ -30,6 +34,12 @@ export default function SelectClubScreen() {
             ))}
           </Card>
         )}
+        {me?.platformOperator ? (
+          <>
+            <SectionTitle>{t('platform.title')}</SectionTitle>
+            <PlatformClubs />
+          </>
+        ) : null}
         <Button label={t('auth.club.logout')} variant="secondary" onPress={logout} />
       </View>
     </Screen>
