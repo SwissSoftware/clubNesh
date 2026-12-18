@@ -39,22 +39,25 @@ jobs:
           path: backend/target/surefire-reports/
           if-no-files-found: ignore
 
-  app:
+  # React Native app (Expo). The old Flutter scaffold in app/ is kept but no longer checked.
+  app-expo:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: app
+        working-directory: app-expo
     steps:
       - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
+      - uses: actions/setup-node@v4
         with:
-          channel: stable
-          flutter-version: 3.47.x
-          cache: true
-      - run: flutter pub get
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app-expo/package-lock.json
+      - run: npm ci
       - name: Lint
-        run: flutter analyze
+        run: npm run lint
+      - name: Type check
+        run: npm run typecheck
       - name: Test
-        run: flutter test
+        run: npm test -- --ci
       - name: Build web
-        run: flutter build web --release
+        run: npm run build:web

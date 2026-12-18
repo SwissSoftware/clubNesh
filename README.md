@@ -8,7 +8,8 @@ Alle Vereine laufen auf einer gemeinsamen Instanz; PostgreSQL Row-Level Security
 | Ordner | Inhalt |
 | --- | --- |
 | `backend/` | Java 25, Spring Boot 4.1 (Spring JDBC, Flyway, Security, Mail), Maven Wrapper. Package `ch.clubnesh`. |
-| `app/` | Flutter-App (zuerst Web, danach Android/iOS), Texte in `lib/l10n/` mit Deutsch als Vorlage. |
+| `app-expo/` | App mit React Native und Expo (TypeScript, Expo Router; zuerst Web, danach Android/iOS). Texte in `src/i18n/locales/` mit Deutsch (`de.json`) als Vorlage. |
+| `app/` | Früheres Flutter-Grundgerüst; bleibt liegen, wird aber nicht weiterentwickelt und nicht in der CI geprüft. |
 | `deploy/` | Docker Compose für die lokale Entwicklung (`docker-compose.dev.yml`) und den Betrieb. |
 | `docs/` | Betriebs- und Entwicklungsdokumentation. |
 | `openspec/` | Spezifikationen und Changes (OpenSpec). |
@@ -18,7 +19,7 @@ Alle Vereine laufen auf einer gemeinsamen Instanz; PostgreSQL Row-Level Security
 - JDK 25 (`JAVA_HOME` muss darauf zeigen, z. B. `export JAVA_HOME=$(/usr/libexec/java_home -v 25)` oder unter
   Homebrew `export JAVA_HOME=/opt/homebrew/opt/openjdk/libexec/openjdk.jdk/Contents/Home`)
 - Docker mit Compose (für die Entwicklungsdatenbank und Testcontainers; mit Colima getestet)
-- Flutter (stable, 3.47)
+- Node.js 24 mit npm (für `app-expo/`)
 
 ## Lokale Entwicklung
 
@@ -40,13 +41,17 @@ cd backend
 
 Oder ohne lokale Datenbank, mit einer Testcontainers-Datenbank: `TestBackendApplication` aus der IDE starten.
 
-App im Browser starten:
+App im Browser starten (Port 5180, wie in `CLUBNESH_APP_URL` und der CORS-Einstellung des Backends):
 
 ```sh
-cd app
-flutter pub get
-flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8082
+cd app-expo
+npm install
+npm run web
 ```
+
+Die Adresse des Backends kommt aus `EXPO_PUBLIC_API_BASE_URL` (Standard `http://localhost:8082`). Android und iOS
+starten mit `npm run android` bzw. `npm run ios` (Expo Go oder Emulator). Pakete immer mit `npx expo install <paket>`
+hinzufügen, damit die Versionen zum Expo SDK passen.
 
 ## Umgebungsvariablen
 
@@ -55,12 +60,19 @@ Alle Einstellungen des Backends haben das Präfix `CLUBNESH_`. Die Standardwerte
 | Variable | Standard | Bedeutung |
 | --- | --- | --- |
 | `CLUBNESH_DB_URL` | `jdbc:postgresql://localhost:5433/clubnesh` | JDBC-URL der Datenbank |
-| `CLUBNESH_DB_USER` / `CLUBNESH_DB_PASSWORD` | `clubnesh_owner` | Rolle für die Flyway-Migrationen |
+| `CLUBNESH_DB_OWNER_USER` / `CLUBNESH_DB_OWNER_PASSWORD` | `clubnesh_owner` | Rolle für die Flyway-Migrationen (Eigentümer der Tabellen) |
+| `CLUBNESH_DB_APP_USER` / `CLUBNESH_DB_APP_PASSWORD` | `clubnesh_app` | Laufzeitrolle, durch Row-Level Security auf einen Verein beschränkt |
+| `CLUBNESH_DB_PLATFORM_USER` / `CLUBNESH_DB_PLATFORM_PASSWORD` | `clubnesh_platform` | Rolle für Plattformaufgaben (Login, Vereine anlegen und löschen, Mailversand) |
 | `CLUBNESH_PORT` | `8082` | HTTP-Port des Backends |
 | `CLUBNESH_API_DOCS` | `true` | OpenAPI-Beschreibung unter `/v3/api-docs` |
+| `CLUBNESH_APP_URL` | `http://localhost:5180` | Adresse der App, für Links in E-Mails |
+| `CLUBNESH_SMTP_HOST` / `CLUBNESH_SMTP_PORT` | `localhost` / `1025` | SMTP-Server (lokal Mailpit; im Betrieb 587 mit STARTTLS) |
+| `CLUBNESH_SMTP_USER` / `CLUBNESH_SMTP_PASSWORD` | leer | SMTP-Anmeldung |
+| `CLUBNESH_SMTP_STARTTLS` | `false` | STARTTLS verwenden |
+| `CLUBNESH_SMTP_FROM` | `ClubNesh <noreply@clubnesh.ch>` | Absender der E-Mails |
+| `CLUBNESH_MAIL_BATCH_SIZE` | `30` | E-Mails pro Versanddurchgang |
 
-Weitere Variablen (Laufzeit- und Plattformrolle, SMTP `CLUBNESH_SMTP_*`, Domain) kommen mit den jeweiligen Tasks dazu
-und werden hier ergänzt.
+Die Passwörter in den Standardwerten gelten nur für die lokale Entwicklungsdatenbank.
 
 ## Tests
 
@@ -68,13 +80,15 @@ und werden hier ergänzt.
 cd backend
 ./mvnw verify            # Unit- und Integrationstests (Testcontainers, Docker nötig)
 
-cd app
-flutter analyze
-flutter test
+cd app-expo
+npm run lint             # ESLint (eslint-config-expo), Warnungen gelten als Fehler
+npm run typecheck        # TypeScript
+npm test                 # Jest (jest-expo) mit React Native Testing Library
+npm run build:web        # statischer Web-Build nach dist/
 ```
 
-Die CI (`.github/workflows/ci.yml`) führt zusätzlich einen Lint mit `-Xlint:all` aus, bei dem Warnungen als Fehler
-gelten, und baut die Web-App.
+Die CI (`.github/workflows/ci.yml`) führt zusätzlich im Backend einen Lint mit `-Xlint:all` aus, bei dem Warnungen als
+Fehler gelten, und baut die Web-App.
 
 Synthetische Testdateien (Clubdesk-Export, camt.054, Bank-, RaiseNow- und PayPal-CSV) für manuelle Tests in der App
 erzeugt `ch.clubnesh.fixtures.FixtureFiles` (Klasse in den Backend-Tests starten; schreibt nach `target/fixtures`).

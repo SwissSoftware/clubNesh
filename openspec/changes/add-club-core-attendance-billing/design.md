@@ -2,7 +2,7 @@
 
 ## Context
 
-ClubNesh wird ohne bestehenden Code neu aufgebaut (siehe proposal.md, Abschnitt "Why"). Als Vorlage dient PayNesh (`../paynesh`): Java 25, Spring Boot 4.1 mit Spring JDBC (ohne JPA), Flyway, PostgreSQL, Testcontainers, OpenPDF, springdoc und eine Flutter-App mit `flutter_localizations`. Betrieben wird beides mit Docker Compose und Caddy. Beim Hosting gibt es einen bewussten Unterschied: PayNesh betreibt pro Betrieb ein eigenes Backend und eine eigene Datenbank. ClubNesh verwendet **eine gemeinsame Instanz für alle Vereine**. Das ist eine Entscheidung des Produktinhabers, weil viele kleine Vereine mit geringer Last günstig betrieben werden sollen.
+ClubNesh wird ohne bestehenden Code neu aufgebaut (siehe proposal.md, Abschnitt "Why"). Als Vorlage dient PayNesh (`../paynesh`): Java 25, Spring Boot 4.1 mit Spring JDBC (ohne JPA), Flyway, PostgreSQL, Testcontainers, OpenPDF und springdoc. Anders als PayNesh (Flutter) wird die App mit React Native und Expo gebaut. Betrieben wird beides mit Docker Compose und Caddy. Beim Hosting gibt es einen bewussten Unterschied: PayNesh betreibt pro Betrieb ein eigenes Backend und eine eigene Datenbank. ClubNesh verwendet **eine gemeinsame Instanz für alle Vereine**. Das ist eine Entscheidung des Produktinhabers, weil viele kleine Vereine mit geringer Last günstig betrieben werden sollen.
 
 Rahmenbedingungen: Es werden Personendaten von Minderjährigen verarbeitet (revDSG), deshalb muss das Hosting in der Schweiz liegen. Trainer erfassen in Turnhallen mit schlechtem Empfang. Die Rechnungen müssen dem Swiss Payment Standard (QR-Rechnung) entsprechen.
 
@@ -28,9 +28,9 @@ Beobachtungen aus den echten Unterlagen des Pilotvereins (`openspec/inputDocs/`,
 ## Decisions
 
 ### 1. Stack und Repository-Layout wie PayNesh
-`backend/` (Java 25, Spring Boot 4.1, Maven Wrapper, Spring JDBC, Flyway, Spring Security, Spring Mail, OpenPDF, springdoc), `app/` (Flutter, Web zuerst), `deploy/` (Compose, Caddy, Backup) und `docs/`. Das Package ist `ch.clubnesh` und ist nach Fachbereichen gegliedert: `club`, `auth`, `member`, `group`, `training`, `attendance`, `billing`, `payment`, `audit`, `common`.
+`backend/` (Java 25, Spring Boot 4.1, Maven Wrapper, Spring JDBC, Flyway, Spring Security, Spring Mail, OpenPDF, springdoc), `app-expo/` (React Native mit Expo und TypeScript, Web zuerst; Expo Router für die Navigation, i18next mit Deutsch als Vorlage), `deploy/` (Compose, Caddy, Backup) und `docs/`. Das frühere Flutter-Grundgerüst in `app/` bleibt im Repository, wird aber nicht weiterentwickelt und nicht in CI geprüft. Das Package ist `ch.clubnesh` und ist nach Fachbereichen gegliedert: `club`, `auth`, `member`, `group`, `training`, `attendance`, `billing`, `payment`, `audit`, `common`.
 - *Warum:* Der Produktinhaber kennt diesen Stack, PayNesh läuft bereits darauf, und CI, Lint und OpenAPI-Test lassen sich übernehmen.
-- *Alternativen:* GraalVM Native Image (weniger RAM, aber aufwändigerer Build; bei nur einer Instanz unnötig). JPA/Hibernate mit `@TenantId` (in PayNesh nicht eingesetzt, und die Isolation käme ohnehin aus RLS). Angular/React mit Capacitor oder React Native (besseres Web bzw. mehr Ökosystem; der Produktinhaber hat aber nicht gewechselt, und Flutter ist eingespielt).
+- *Alternativen:* GraalVM Native Image (weniger RAM, aber aufwändigerer Build; bei nur einer Instanz unnötig). JPA/Hibernate mit `@TenantId` (in PayNesh nicht eingesetzt, und die Isolation käme ohnehin aus RLS). Flutter wie bei PayNesh (eingespielt; der Produktinhaber hat sich aber für React Native mit Expo entschieden, das Grundgerüst liegt noch in `app/`). Angular/React mit Capacitor (gutes Web, aber kein natives UI am Handy).
 
 ### 2. Mandantentrennung: gemeinsames Schema, `club_id` und PostgreSQL Row-Level Security
 - Jede vereinsbezogene Tabelle hat `club_id uuid not null` und eine Policy `USING (club_id = current_setting('app.club_id', true)::uuid)` mit `WITH CHECK` sowie `ENABLE` und `FORCE ROW LEVEL SECURITY`.
@@ -43,7 +43,7 @@ Beobachtungen aus den echten Unterlagen des Pilotvereins (`openspec/inputDocs/`,
 
 ### 3. Authentifizierung: opake Session-Tokens, Vereinswahl per Header
 - Login mit E-Mail und Passwort. Passwörter werden mit Argon2id gehasht (Spring Security `Argon2PasswordEncoder`, Bouncy Castle ist schon aus PayNesh bekannt).
-- Nach dem Login erhält der Client ein zufälliges 256-Bit-Token. In der Tabelle `session` ist nur sein SHA-256-Hash gespeichert. Das Token läuft nach 30 Tagen Inaktivität ab und kann widerrufen werden. Das Web speichert es in `sessionStorage`, die mobile App in `flutter_secure_storage`.
+- Nach dem Login erhält der Client ein zufälliges 256-Bit-Token. In der Tabelle `session` ist nur sein SHA-256-Hash gespeichert. Das Token läuft nach 30 Tagen Inaktivität ab und kann widerrufen werden. Das Web speichert es in `sessionStorage`, die mobile App in `expo-secure-store`.
 - Den aktiven Verein sendet der Client im Header `X-Club-Id`. Der Server prüft bei jeder Anfrage, ob der Benutzer in diesem Verein eine Rolle hat, setzt danach `app.club_id` und lädt die Rollen als Authorities.
 - Einladungs- und Reset-Tokens sind ebenfalls gehasht, nur einmal verwendbar und 24 Stunden gültig. Fehlversuche beim Login werden in der Datenbank gezählt (pro E-Mail und Zeitfenster).
 - *Alternativen:* JWT (kann nicht sofort widerrufen werden, ein Rollenentzug wirkt erst beim Ablauf) und ein externer IdP wie Keycloak (ein zusätzlicher Dienst im Betrieb, für das MVP zu schwer).
@@ -59,7 +59,7 @@ Eine `training_series` mit Wochentag, Zeit, Ort und Gültigkeitszeitraum erzeugt
 ### 6. Anwesenheit: idempotentes Upsert mit Client-Zeitstempel und Warteschlange in der App
 - `PUT /api/trainings/{id}/attendance/{memberId}` mit `{status, recordedAt}` ist idempotent. Der Server übernimmt einen Eintrag nur, wenn `recordedAt` neuer ist als der gespeicherte Wert (last write wins). Jede Änderung landet zusätzlich in `attendance_history` (Benutzer, Zeitpunkt, alter und neuer Status).
 - Ein Bulk-Endpunkt für "alle anwesend" schreibt alle Einträge in einer Transaktion.
-- Die Flutter-App schreibt jede Änderung zuerst in eine lokale Warteschlange (`shared_preferences`, im Web `localStorage`), zeigt den Status "nicht übertragen" an und überträgt die Einträge bei Verbindung der Reihe nach mit Wiederholung und Backoff.
+- Die App schreibt jede Änderung zuerst in eine lokale Warteschlange (`@react-native-async-storage/async-storage`, im Web auf `localStorage` abgebildet), zeigt den Status "nicht übertragen" an und überträgt die Einträge bei Verbindung der Reihe nach mit Wiederholung und Backoff.
 - Die 14-Tage-Grenze für Trainer prüft der Server anhand des Trainingsdatums, nicht anhand von `recordedAt`. So lässt sie sich nicht durch ein manipuliertes Gerätedatum umgehen.
 - *Alternative:* Volle Offline-Synchronisation mit einer lokalen Datenbank (z. B. drift). Für die Anforderung zu aufwändig.
 

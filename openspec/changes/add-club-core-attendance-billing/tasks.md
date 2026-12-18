@@ -4,10 +4,10 @@
 
 - [x] 1.1 `openspec/inputDocs/` in `.gitignore` eintragen (echte Personen- und Bankdaten). Prüfen: `git status --ignored` zeigt den Ordner als ignoriert, und `git add -A --dry-run` enthält keine Datei daraus.
 - [x] 1.2 `backend/` mit Spring Boot 4.1, Java 25 und Maven Wrapper anlegen (Abhängigkeiten wie PayNesh: webmvc, jdbc, flyway, security, validation, mail, openpdf, bcprov, springdoc, testcontainers-postgresql, dazu `net.codecrete.qrbill:qrbill-generator`). Prüfen: `./mvnw verify` läuft mit einem leeren Kontext-Test grün.
-- [x] 1.3 `app/` als Flutter-Projekt mit `flutter_localizations`, `intl`, `http`, `flutter_secure_storage`, `shared_preferences` und `file_picker` anlegen, inklusive `l10n.yaml` mit Deutsch als Vorlage und `--dart-define=API_BASE_URL`. Prüfen: `flutter analyze` und `flutter test` laufen grün, und `flutter run -d chrome` zeigt eine leere Startseite.
+- [x] 1.3 `app-expo/` als Expo-Projekt (TypeScript, Expo Router, Web zuerst) mit `i18next`/`react-i18next` (Deutsch als Vorlage), `expo-secure-store`, `@react-native-async-storage/async-storage`, `expo-document-picker` und der API-Adresse aus `EXPO_PUBLIC_API_BASE_URL` anlegen. Das Flutter-Grundgerüst in `app/` bleibt unverändert liegen. Prüfen: `npm run lint`, `npx tsc --noEmit` und `npm test` laufen grün, und `npx expo start --web` zeigt eine leere Startseite.
 - [x] 1.4 `deploy/docker-compose.dev.yml` mit PostgreSQL 17 (Extension `pg_trgm`), Mailpit und den Rollen `clubnesh_owner`, `clubnesh_app` und `clubnesh_platform` anlegen. Prüfen: `docker-compose -f deploy/docker-compose.dev.yml up -d`, danach gelingt `psql` mit allen drei Rollen, und die Oberfläche von Mailpit ist erreichbar.
 - [x] 1.5 Generator für synthetische Fixtures in den Backend-Tests: Clubdesk-CSV (45 Spalten, Gruppen mit Funktionen, Bemerkungen "Mama:"/"Schuhgrösse:", Haushalte, Firmen, fehlende Geburtsdaten), camt.054 mit Präfix-Referenzen, Bank-CSV, RaiseNow-CSV und PayPal-CSV. Prüfen: Ein Test erzeugt alle Dateien, und deren Spaltenköpfe stimmen mit der Struktur der echten Vorlagen überein.
-- [ ] 1.6 CI-Workflow `.github/workflows/ci.yml` analog PayNesh einrichten (Backend-Tests, `javac -Xlint:all -Werror`, `flutter analyze`, `flutter test`, Web-Build). Prüfen: Der erste Push zeigt einen grünen CI-Lauf.
+- [ ] 1.6 CI-Workflow `.github/workflows/ci.yml` analog PayNesh einrichten (Backend-Tests, `javac -Xlint:all -Werror`, für `app-expo/` Lint, Typprüfung, Tests mit `jest-expo` und Web-Build mit `npx expo export --platform web`). Prüfen: Der erste Push zeigt einen grünen CI-Lauf.
 - [x] 1.7 `README.md` mit Layout, lokaler Entwicklung, Umgebungsvariablen (`CLUBNESH_…`), Testbefehlen und dem Hinweis zu `openspec/inputDocs/` schreiben. Prüfen: Die dokumentierten Befehle laufen auf einem frischen Checkout.
 
 ## 2. Mandantenfähigkeit und Vereinseinstellungen (club-tenancy)
@@ -31,7 +31,7 @@
 - [x] 3.5 Benutzerverwaltung umsetzen: einladen, Rollen vergeben und entziehen, letzter Admin geschützt, Audit-Eintrag. Prüfen: Integrationstests, darunter "Letzter Admin".
 - [x] 3.6 Die Plattformbetreiber-Rolle von den Vereinsrollen trennen. Prüfen: Ein Test zeigt, dass der Betreiber ohne Vereinsrolle auf `GET /api/members` 403 erhält.
 - [ ] 3.7 Rechte des Kassiers (Rechnungen, Zahlungen, Beiträge, Pakete; Mitglieder und Haushalte nur lesend) und des Trainers durchsetzen. Prüfen: Tests "Trainer sieht keine Rechnungen" und "Kassier löscht Mitglied".
-- [ ] 3.8 Flutter: Login, Einladung bzw. Passwort setzen, Passwort vergessen, Vereinsauswahl und -wechsel, Token-Speicherung, Logout. Prüfen: Widget-Tests für das Login-Formular und die Vereinsauswahl, dazu ein manueller Durchlauf im Browser.
+- [ ] 3.8 App: Login, Einladung bzw. Passwort setzen, Passwort vergessen, Vereinsauswahl und -wechsel, Token-Speicherung, Logout. Prüfen: Komponententests (React Native Testing Library) für das Login-Formular und die Vereinsauswahl, dazu ein manueller Durchlauf im Browser.
 
 ## 4. Mitglieder, Haushalte, Import/Export (member-management)
 
@@ -43,7 +43,7 @@
 - [x] 4.6 Clubdesk-Profil: Spaltenzuordnung, Parser für `[Gruppen]` (`Name (Funktion)` inklusive `Präsident(in)`), fehlende Gruppen und Funktionen anlegen, `Status` zuordnen, Bemerkungsschlüssel auf Felder verteilen (einstellbar; Standard: Mama und Tata als Erziehungsberechtigte, Schuhgrösse als Zusatzfeld), Aktualisierung über `[Id]`. Prüfen: Tests mit der synthetischen Clubdesk-Datei für "Gruppen mit Funktion", "Bemerkungen aufteilen" und "Wiederholter Import aktualisiert".
 - [x] 4.7 Export (UTF-8 mit BOM, Clubdesk-kompatible Spalten plus ClubNesh-Spalten) und ClubNesh-Importprofil. Prüfen: Tests für "Export einer Gruppe" und "Rundreise" (0 neu, 0 geändert, 0 Fehler).
 - [ ] 4.8 Mitglied löschen bzw. anonymisieren, wenn Rechnungen vorhanden sind, mit Audit-Eintrag. Prüfen: Test "Mitglied mit Rechnungen löschen".
-- [ ] 4.9 Flutter: Mitgliederliste mit Suche und Filtern, Detail- und Bearbeitungsformular (Erziehungsberechtigte, Zusatzfelder), Haushaltsübersicht mit Vorschlägen, Import-Assistent mit Vorschau, Export. Prüfen: Widget-Tests für das Formular und manueller Import der synthetischen Clubdesk-Datei.
+- [ ] 4.9 App: Mitgliederliste mit Suche und Filtern, Detail- und Bearbeitungsformular (Erziehungsberechtigte, Zusatzfelder), Haushaltsübersicht mit Vorschlägen, Import-Assistent mit Vorschau, Export. Prüfen: Komponententests (React Native Testing Library) für das Formular und manueller Import der synthetischen Clubdesk-Datei.
 - [x] 4.10 Mitglieder, Erziehungsberechtigte, Zusatzfelder und Haushalte in den Datenexport (2.9) aufnehmen. Prüfen: Der Export-Test findet die Dateien.
 
 ## 5. Gruppen und Trainingsplan (training-groups)
@@ -54,7 +54,7 @@
 - [x] 5.4 `GroupAccess.requireTrainerOf` und `MemberForTrainer` (ohne Adresse und Rechnungsdaten, mit Zusatzfeldern). Prüfen: Tests für 403 bei einer fremden Gruppe und dafür, dass die Antwort kein Feld `address` enthält.
 - [x] 5.5 Serien materialisieren, Ferien auslassen, nächtliche Verlängerung, Änderung ab einem Datum. Prüfen: Tests für "Serie mit Ferien" und "Serie ändern ohne Verlust".
 - [x] 5.6 Einzelne Trainings absagen, verschieben und zusätzlich anlegen; nachträglich erfasste Ferien. Prüfen: Tests für "Training absagen" und "Nachträglich erfasste Ferien".
-- [ ] 5.7 Flutter: Gruppenübersicht, Gruppendetail mit Mitgliedern, Funktionen, Trainern und Notfallkontakten, Planung von Serien und Trainings, Ferienverwaltung, Trainer-Startseite. Prüfen: Widget-Test "Heutiges Training" und manueller Durchlauf am Handy-Viewport.
+- [ ] 5.7 App: Gruppenübersicht, Gruppendetail mit Mitgliedern, Funktionen, Trainern und Notfallkontakten, Planung von Serien und Trainings, Ferienverwaltung, Trainer-Startseite. Prüfen: Komponententest (React Native Testing Library) "Heutiges Training" und manueller Durchlauf am Handy-Viewport.
 - [x] 5.8 Gruppen, Funktionen, Zugehörigkeiten, Serien und Trainings in den Datenexport aufnehmen. Prüfen: Der Export-Test findet die Dateien.
 
 ## 6. Anwesenheit (attendance-tracking)
@@ -64,17 +64,17 @@
 - [ ] 6.3 Korrekturgrenze von 14 Tagen für Trainer und Historie. Prüfen: Tests für "Späte Korrektur durch Trainer" und "Wer hat geändert".
 - [ ] 6.4 Trainer und Gäste pro Training. Prüfen: Test "Schnuppertraining".
 - [ ] 6.5 Auswertungen pro Gruppe und pro Mitglied sowie CSV-Export. Prüfen: Tests für "Quote berechnen", "Mitglied in zwei Gruppen" und "Export für Jahresbericht".
-- [ ] 6.6 Flutter: Anwesenheitsansicht (Antippen, "alle anwesend", Gäste) und Auswertungen. Prüfen: Manuelle Messung, wie lange 20 Mitglieder am Handy dauern (Ziel unter einer Minute).
-- [ ] 6.7 Flutter-Warteschlange (lokal speichern, "nicht übertragen", Übertragung mit Backoff, Erhalt über einen Neustart). Prüfen: Unit-Test mit simuliertem Netzausfall und manueller Test im Flugmodus.
+- [ ] 6.6 App: Anwesenheitsansicht (Antippen, "alle anwesend", Gäste) und Auswertungen. Prüfen: Manuelle Messung, wie lange 20 Mitglieder am Handy dauern (Ziel unter einer Minute).
+- [ ] 6.7 Offline-Warteschlange der App (lokal speichern, "nicht übertragen", Übertragung mit Backoff, Erhalt über einen Neustart). Prüfen: Unit-Test mit simuliertem Netzausfall und manueller Test im Flugmodus.
 - [ ] 6.8 Anwesenheiten, Gäste und Historie in den Datenexport aufnehmen. Prüfen: Der Export-Test findet die Dateien.
 
 ## 7. Beitragsregeln (membership-fees)
 
 - [ ] 7.1 Migration für den Gruppenbeitrag (`training_group.annual_fee`), den Funktionsbeitrag (`group_function.fee`), `family_package` (Name, Betrag, abgedeckte Erwachsene) und die Beitragseinstellungen (Kindergrenze 16, Erwachsenengrenze 18, Leiterrabatt), mit RLS. Prüfen: `RlsCoverageTest` ist grün.
-- [ ] 7.2 API und Flutter-Ansicht für Gruppen- und Funktionsbeiträge, Familienpakete und Grenzwerte (Kassier und Admin). Prüfen: Test "Pakete des Vereins" und manuelle Erfassung der Vereinswerte (200/280/360/200, Leiter 100, Pakete 400/600, Passiv 100).
+- [ ] 7.2 API und App-Ansicht für Gruppen- und Funktionsbeiträge, Familienpakete und Grenzwerte (Kassier und Admin). Prüfen: Test "Pakete des Vereins" und manuelle Erfassung der Vereinswerte (200/280/360/200, Leiter 100, Pakete 400/600, Passiv 100).
 - [ ] 7.3 `FeeCalculator` als reine Funktion: beitragspflichtige Mitglieder bestimmen, Einteilung nach Alter am Stichtag, Paketwahl mit Leitern zuerst, Leiterrabatt, Funktionsbeitrag einmal pro Mitglied, Einzelbeiträge, Kinder ohne Erwachsenen einzeln, "zu prüfen". Prüfen: Unit-Tests für alle Szenarien der Spec `membership-fees` ("Beitrag gemäss Gruppe" bis "Fehlendes Geburtsdatum").
 - [ ] 7.4 Regressionstest mit dem synthetischen Datensatz in der Struktur des echten Exports. Prüfen: Er ergibt 11 × Familienpaket 1, 7 × Familienpaket 2 und 34 Einzelrechnungen für Kinder, und kein Mitglied ist sowohl im Paket als auch einzeln enthalten.
-- [ ] 7.5 Endpunkt und Flutter-Ansicht für die Beitragsvorschau (Stichtag, Gruppenauswahl, Empfänger mit Regeln, Summen, "zu prüfen"; speichert nichts). Prüfen: Tests für "Vorschau Hauptlauf" und "Separater Lauf für Passivmitglieder".
+- [ ] 7.5 Endpunkt und App-Ansicht für die Beitragsvorschau (Stichtag, Gruppenauswahl, Empfänger mit Regeln, Summen, "zu prüfen"; speichert nichts). Prüfen: Tests für "Vorschau Hauptlauf" und "Separater Lauf für Passivmitglieder".
 
 ## 8. Rechnungen (membership-billing)
 
@@ -87,7 +87,7 @@
 - [ ] 8.7 PDF-Download für einzelne Rechnungen, Sammel-PDF und ZIP pro Lauf. Prüfen: Test "Kontrolle vor dem Druck".
 - [ ] 8.8 Versandstatus und erneuter Versand. Prüfen: Test "Unzustellbare E-Mail" mit simuliertem SMTP-Fehler.
 - [ ] 8.9 Storno und Rechnungsübersicht mit Filtern und CSV-Export. Prüfen: Tests für "Austritt vor Zahlung" und "Überfällige Rechnungen".
-- [ ] 8.10 Flutter: Assistent für Rechnungsläufe (Parameter, Vorschau aus 7.5, Entwürfe mit PDF-Vorschau, "Freigeben und versenden", Downloads), Einzelrechnung, Übersicht. Prüfen: Manueller Durchlauf mit den synthetischen Daten bis zum Empfang in Mailpit.
+- [ ] 8.10 App: Assistent für Rechnungsläufe (Parameter, Vorschau aus 7.5, Entwürfe mit PDF-Vorschau, "Freigeben und versenden", Downloads), Einzelrechnung, Übersicht. Prüfen: Manueller Durchlauf mit den synthetischen Daten bis zum Empfang in Mailpit.
 - [ ] 8.11 Rechnungen, Positionen und PDFs in den Datenexport aufnehmen. Prüfen: Der Export-Test findet `invoices.csv` und den Ordner `pdf/`.
 
 ## 9. Zahlungsabgleich (payment-reconciliation)
@@ -101,7 +101,7 @@
 - [ ] 9.7 Zuordnungsvorschläge (Telefon E.164, `pg_trgm` gegenüber Mitglied, Haushalt und Erziehungsberechtigten, Betrag), manuelle Zuordnung zu mehreren Rechnungen, Lösen, Erledigen mit Grund. Prüfen: Tests für "TWINT mit Telefonnummer", "Zuordnung rückgängig" und "Ratenzahlung per TWINT".
 - [ ] 9.8 Barzahlung erfassen und offene Posten. Prüfen: Tests für "Bar am Training bezahlt" und "Summe offener Beiträge".
 - [ ] 9.9 Zahlungserinnerungen der Stufen 1 und 2 (PDF mit offenem Betrag und gleicher Referenz, E-Mail oder Sammel-PDF, ohne "nie mahnen"). Prüfen: Tests für "Erste Erinnerung", "Bezahlte Rechnung nicht mahnen" und "Nie mahnen".
-- [ ] 9.10 Flutter: Import mit Format- und Kontowahl und Ergebnis, Importprotokolle mit Rückgängig, Liste "zu prüfen" mit Vorschlägen, offene Posten, Versand der Erinnerungen. Prüfen: Manueller Import aller vier synthetischen Formate mit Referenzen aus 8.10 und Kontrolle der Status.
+- [ ] 9.10 App: Import mit Format- und Kontowahl und Ergebnis, Importprotokolle mit Rückgängig, Liste "zu prüfen" mit Vorschlägen, offene Posten, Versand der Erinnerungen. Prüfen: Manueller Import aller vier synthetischen Formate mit Referenzen aus 8.10 und Kontrolle der Status.
 - [ ] 9.11 Zahlungen, Importe, Zuordnungen und Mahnungen in den Datenexport aufnehmen. Prüfen: Der Export-Test findet die Dateien.
 
 ## 10. Betrieb
