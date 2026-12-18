@@ -1,0 +1,42 @@
+{
+  "adminOnly": "The audit log is visible to admins only.",
+  "filter": "Action",
+  "empty": "No entries.",
+  "system": "System",
+  "loadMore": "Load more",
+  "action": {
+    "LOGIN": "Login",
+    "CLUB_CREATED": "Club created",
+    "USER_INVITED": "User invited",
+    "ROLES_CHANGED": "Roles changed",
+    "USER_REMOVED": "User removed",
+    "DATA_EXPORT": "Data export",
+    "MEMBER_DELETED": "Member deleted",
+    "MEMBER_IMPORT": "Members imported",
+    "INVOICE_RUN": "Invoice run",
+    "INVOICE_CANCELLED": "Invoice cancelled",
+    "PAYMENT_IMPORT": "Payment import",
+    "PAYMENT_IMPORT_UNDONE": "Payment import undone",
+    "PAYMENT_MANUAL": "Payment recorded",
+    "PAYMENT_SETTLED": "Payment settled",
+    "REMINDERS_SENT": "Reminders sent"
+  },
+  "detail": {
+    "amount": "Amount",
+    "batchId": "Batch",
+    "emailed": "by e-mail",
+    "print": "by post",
+    "skipped": "skipped",
+    "cash": "cash",
+    "reason": "Reason",
+    "roles": "Roles",
+    "before": "before",
+    "created": "new",
+    "updated": "changed",
+    "removed": "removed",
+    "anonymized": "anonymized",
+    "importId": "Import",
+    "runId": "Run",
+    "admin": "Admin"
+  }
+}

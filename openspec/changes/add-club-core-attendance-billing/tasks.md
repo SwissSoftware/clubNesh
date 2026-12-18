@@ -19,7 +19,7 @@
 - [x] 2.5 Vereinseinstellungen umsetzen: Name, Adresse, Logo-Upload (PNG/JPG ≤ 2 MB), Kontakt-E-Mail, Einleitungs- und Grusstext. Prüfen: Test zum Szenario "Logo ändern" (das Logo erscheint in einem danach erzeugten PDF, sobald 8.6 umgesetzt ist; bis dahin prüft der Test die gespeicherte Datei).
 - [x] 2.6 Zahlungskonten umsetzen: mehrere pro Verein, IBAN- und QR-IBAN-Validierung (IID 30000–31999), Kontoinhaber mit Adresse, Referenz-Präfix (nur Ziffern), genau ein Standardkonto für Rechnungen. Prüfen: Tests für "Ungültige IBAN", "Vereinskonto und TWINT-Konto" und "Referenz-Präfix der Bank".
 - [x] 2.7 Nächste Rechnungsnummer einstellbar machen, mit Prüfung gegen die höchste vergebene Nummer. Prüfen: Tests für "Clubdesk-Nummern fortführen" und "Nummer zurücksetzen".
-- [ ] 2.8 `audit_event` und `Audit.record(...)` einführen, dazu einen Endpunkt und eine Admin-Ansicht für das Protokoll. Prüfen: Ein Test zeigt, dass ein Export einen Audit-Eintrag erzeugt und dass Verein B ihn nicht sieht.
+- [x] 2.8 `audit_event` und `Audit.record(...)` einführen, dazu einen Endpunkt und eine Admin-Ansicht für das Protokoll. Prüfen: Ein Test zeigt, dass ein Export einen Audit-Eintrag erzeugt und dass Verein B ihn nicht sieht.
 - [x] 2.9 Datenexport als Hintergrundjob umsetzen (ZIP, Download-Link 24 h gültig). Die Tabellen späterer Gruppen werden in ihren eigenen Tasks aufgenommen. Prüfen: Der Integrationstest öffnet das ZIP und findet nur Daten des eigenen Vereins.
 
 ## 3. Benutzer und Rollen (access-control)
@@ -31,7 +31,7 @@
 - [x] 3.5 Benutzerverwaltung umsetzen: einladen, Rollen vergeben und entziehen, letzter Admin geschützt, Audit-Eintrag. Prüfen: Integrationstests, darunter "Letzter Admin".
 - [x] 3.6 Die Plattformbetreiber-Rolle von den Vereinsrollen trennen. Prüfen: Ein Test zeigt, dass der Betreiber ohne Vereinsrolle auf `GET /api/members` 403 erhält.
 - [x] 3.7 Rechte des Kassiers (Rechnungen, Zahlungen, Beiträge, Pakete; Mitglieder und Haushalte nur lesend) und des Trainers durchsetzen. Prüfen: Tests "Trainer sieht keine Rechnungen" und "Kassier löscht Mitglied".
-- [ ] 3.8 App: Login, Einladung bzw. Passwort setzen, Passwort vergessen, Vereinsauswahl und -wechsel, Token-Speicherung, Logout. Prüfen: Komponententests (React Native Testing Library) für das Login-Formular und die Vereinsauswahl, dazu ein manueller Durchlauf im Browser.
+- [x] 3.8 App: Login, Einladung bzw. Passwort setzen, Passwort vergessen, Vereinsauswahl und -wechsel, Token-Speicherung, Logout. Prüfen: Komponententests (React Native Testing Library) für das Login-Formular und die Vereinsauswahl, dazu ein manueller Durchlauf im Browser.
 
 ## 4. Mitglieder, Haushalte, Import/Export (member-management)
 
@@ -43,7 +43,7 @@
 - [x] 4.6 Clubdesk-Profil: Spaltenzuordnung, Parser für `[Gruppen]` (`Name (Funktion)` inklusive `Präsident(in)`), fehlende Gruppen und Funktionen anlegen, `Status` zuordnen, Bemerkungsschlüssel auf Felder verteilen (einstellbar; Standard: Mama und Tata als Erziehungsberechtigte, Schuhgrösse als Zusatzfeld), Aktualisierung über `[Id]`. Prüfen: Tests mit der synthetischen Clubdesk-Datei für "Gruppen mit Funktion", "Bemerkungen aufteilen" und "Wiederholter Import aktualisiert".
 - [x] 4.7 Export (UTF-8 mit BOM, Clubdesk-kompatible Spalten plus ClubNesh-Spalten) und ClubNesh-Importprofil. Prüfen: Tests für "Export einer Gruppe" und "Rundreise" (0 neu, 0 geändert, 0 Fehler).
 - [x] 4.8 Mitglied löschen bzw. anonymisieren, wenn Rechnungen vorhanden sind, mit Audit-Eintrag. Prüfen: Test "Mitglied mit Rechnungen löschen".
-- [ ] 4.9 App: Mitgliederliste mit Suche und Filtern, Detail- und Bearbeitungsformular (Erziehungsberechtigte, Zusatzfelder), Haushaltsübersicht mit Vorschlägen, Import-Assistent mit Vorschau, Export. Prüfen: Komponententests (React Native Testing Library) für das Formular und manueller Import der synthetischen Clubdesk-Datei.
+- [x] 4.9 App: Mitgliederliste mit Suche und Filtern, Detail- und Bearbeitungsformular (Erziehungsberechtigte, Zusatzfelder), Haushaltsübersicht mit Vorschlägen, Import-Assistent mit Vorschau, Export. Prüfen: Komponententests (React Native Testing Library) für das Formular und manueller Import der synthetischen Clubdesk-Datei.
 - [x] 4.10 Mitglieder, Erziehungsberechtigte, Zusatzfelder und Haushalte in den Datenexport (2.9) aufnehmen. Prüfen: Der Export-Test findet die Dateien.
 
 ## 5. Gruppen und Trainingsplan (training-groups)
@@ -54,7 +54,7 @@
 - [x] 5.4 `GroupAccess.requireTrainerOf` und `MemberForTrainer` (ohne Adresse und Rechnungsdaten, mit Zusatzfeldern). Prüfen: Tests für 403 bei einer fremden Gruppe und dafür, dass die Antwort kein Feld `address` enthält.
 - [x] 5.5 Serien materialisieren, Ferien auslassen, nächtliche Verlängerung, Änderung ab einem Datum. Prüfen: Tests für "Serie mit Ferien" und "Serie ändern ohne Verlust".
 - [x] 5.6 Einzelne Trainings absagen, verschieben und zusätzlich anlegen; nachträglich erfasste Ferien. Prüfen: Tests für "Training absagen" und "Nachträglich erfasste Ferien".
-- [ ] 5.7 App: Gruppenübersicht, Gruppendetail mit Mitgliedern, Funktionen, Trainern und Notfallkontakten, Planung von Serien und Trainings, Ferienverwaltung, Trainer-Startseite. Prüfen: Komponententest (React Native Testing Library) "Heutiges Training" und manueller Durchlauf am Handy-Viewport.
+- [x] 5.7 App: Gruppenübersicht, Gruppendetail mit Mitgliedern, Funktionen, Trainern und Notfallkontakten, Planung von Serien und Trainings, Ferienverwaltung, Trainer-Startseite. Prüfen: Komponententest (React Native Testing Library) "Heutiges Training" und manueller Durchlauf am Handy-Viewport.
 - [x] 5.8 Gruppen, Funktionen, Zugehörigkeiten, Serien und Trainings in den Datenexport aufnehmen. Prüfen: Der Export-Test findet die Dateien.
 
 ## 6. Anwesenheit (attendance-tracking)
@@ -64,17 +64,17 @@
 - [x] 6.3 Korrekturgrenze von 14 Tagen für Trainer und Historie. Prüfen: Tests für "Späte Korrektur durch Trainer" und "Wer hat geändert".
 - [x] 6.4 Trainer und Gäste pro Training. Prüfen: Test "Schnuppertraining".
 - [x] 6.5 Auswertungen pro Gruppe und pro Mitglied sowie CSV-Export. Prüfen: Tests für "Quote berechnen", "Mitglied in zwei Gruppen" und "Export für Jahresbericht".
-- [ ] 6.6 App: Anwesenheitsansicht (Antippen, "alle anwesend", Gäste) und Auswertungen. Prüfen: Manuelle Messung, wie lange 20 Mitglieder am Handy dauern (Ziel unter einer Minute).
-- [ ] 6.7 Offline-Warteschlange der App (lokal speichern, "nicht übertragen", Übertragung mit Backoff, Erhalt über einen Neustart). Prüfen: Unit-Test mit simuliertem Netzausfall und manueller Test im Flugmodus.
+- [x] 6.6 App: Anwesenheitsansicht (Antippen, "alle anwesend", Gäste) und Auswertungen. Prüfen: Manuelle Messung, wie lange 20 Mitglieder am Handy dauern (Ziel unter einer Minute).
+- [x] 6.7 Offline-Warteschlange der App (lokal speichern, "nicht übertragen", Übertragung mit Backoff, Erhalt über einen Neustart). Prüfen: Unit-Test mit simuliertem Netzausfall und manueller Test im Flugmodus.
 - [x] 6.8 Anwesenheiten, Gäste und Historie in den Datenexport aufnehmen. Prüfen: Der Export-Test findet die Dateien.
 
 ## 7. Beitragsregeln (membership-fees)
 
 - [x] 7.1 Migration für den Gruppenbeitrag (`training_group.annual_fee`), den Funktionsbeitrag (`group_function.fee`), `family_package` (Name, Betrag, abgedeckte Erwachsene) und die Beitragseinstellungen (Kindergrenze 16, Erwachsenengrenze 18, Leiterrabatt), mit RLS. Prüfen: `RlsCoverageTest` ist grün.
-- [ ] 7.2 API und App-Ansicht für Gruppen- und Funktionsbeiträge, Familienpakete und Grenzwerte (Kassier und Admin). Prüfen: Test "Pakete des Vereins" und manuelle Erfassung der Vereinswerte (200/280/360/200, Leiter 100, Pakete 400/600, Passiv 100).
+- [x] 7.2 API und App-Ansicht für Gruppen- und Funktionsbeiträge, Familienpakete und Grenzwerte (Kassier und Admin). Prüfen: Test "Pakete des Vereins" und manuelle Erfassung der Vereinswerte (200/280/360/200, Leiter 100, Pakete 400/600, Passiv 100).
 - [x] 7.3 `FeeCalculator` als reine Funktion: beitragspflichtige Mitglieder bestimmen, Einteilung nach Alter am Stichtag, Paketwahl mit Leitern zuerst, Leiterrabatt, Funktionsbeitrag einmal pro Mitglied, Einzelbeiträge, Kinder ohne Erwachsenen einzeln, "zu prüfen". Prüfen: Unit-Tests für alle Szenarien der Spec `membership-fees` ("Beitrag gemäss Gruppe" bis "Fehlendes Geburtsdatum").
 - [x] 7.4 Regressionstest mit dem synthetischen Datensatz in der Struktur des echten Exports. Prüfen: Er ergibt 11 × Familienpaket 1, 7 × Familienpaket 2 und 34 Einzelrechnungen für Kinder, und kein Mitglied ist sowohl im Paket als auch einzeln enthalten.
-- [ ] 7.5 Endpunkt und App-Ansicht für die Beitragsvorschau (Stichtag, Gruppenauswahl, Empfänger mit Regeln, Summen, "zu prüfen"; speichert nichts). Prüfen: Tests für "Vorschau Hauptlauf" und "Separater Lauf für Passivmitglieder".
+- [x] 7.5 Endpunkt und App-Ansicht für die Beitragsvorschau (Stichtag, Gruppenauswahl, Empfänger mit Regeln, Summen, "zu prüfen"; speichert nichts). Prüfen: Tests für "Vorschau Hauptlauf" und "Separater Lauf für Passivmitglieder".
 
 ## 8. Rechnungen (membership-billing)
 
@@ -87,7 +87,7 @@
 - [x] 8.7 PDF-Download für einzelne Rechnungen, Sammel-PDF und ZIP pro Lauf. Prüfen: Test "Kontrolle vor dem Druck".
 - [x] 8.8 Versandstatus und erneuter Versand. Prüfen: Test "Unzustellbare E-Mail" mit simuliertem SMTP-Fehler.
 - [x] 8.9 Storno und Rechnungsübersicht mit Filtern und CSV-Export. Prüfen: Tests für "Austritt vor Zahlung" und "Überfällige Rechnungen".
-- [ ] 8.10 App: Assistent für Rechnungsläufe (Parameter, Vorschau aus 7.5, Entwürfe mit PDF-Vorschau, "Freigeben und versenden", Downloads), Einzelrechnung, Übersicht. Prüfen: Manueller Durchlauf mit den synthetischen Daten bis zum Empfang in Mailpit.
+- [x] 8.10 App: Assistent für Rechnungsläufe (Parameter, Vorschau aus 7.5, Entwürfe mit PDF-Vorschau, "Freigeben und versenden", Downloads), Einzelrechnung, Übersicht. Prüfen: Manueller Durchlauf mit den synthetischen Daten bis zum Empfang in Mailpit.
 - [x] 8.11 Rechnungen, Positionen und PDFs in den Datenexport aufnehmen. Prüfen: Der Export-Test findet `invoices.csv` und den Ordner `pdf/`.
 
 ## 9. Zahlungsabgleich (payment-reconciliation)
@@ -101,7 +101,7 @@
 - [x] 9.7 Zuordnungsvorschläge (Telefon E.164, `pg_trgm` gegenüber Mitglied, Haushalt und Erziehungsberechtigten, Betrag), manuelle Zuordnung zu mehreren Rechnungen, Lösen, Erledigen mit Grund. Prüfen: Tests für "TWINT mit Telefonnummer", "Zuordnung rückgängig" und "Ratenzahlung per TWINT".
 - [x] 9.8 Barzahlung erfassen und offene Posten. Prüfen: Tests für "Bar am Training bezahlt" und "Summe offener Beiträge".
 - [x] 9.9 Zahlungserinnerungen der Stufen 1 und 2 (PDF mit offenem Betrag und gleicher Referenz, E-Mail oder Sammel-PDF, ohne "nie mahnen"). Prüfen: Tests für "Erste Erinnerung", "Bezahlte Rechnung nicht mahnen" und "Nie mahnen".
-- [ ] 9.10 App: Import mit Format- und Kontowahl und Ergebnis, Importprotokolle mit Rückgängig, Liste "zu prüfen" mit Vorschlägen, offene Posten, Versand der Erinnerungen. Prüfen: Manueller Import aller vier synthetischen Formate mit Referenzen aus 8.10 und Kontrolle der Status.
+- [x] 9.10 App: Import mit Format- und Kontowahl und Ergebnis, Importprotokolle mit Rückgängig, Liste "zu prüfen" mit Vorschlägen, offene Posten, Versand der Erinnerungen. Prüfen: Manueller Import aller vier synthetischen Formate mit Referenzen aus 8.10 und Kontrolle der Status.
 - [x] 9.11 Zahlungen, Importe, Zuordnungen und Mahnungen in den Datenexport aufnehmen. Prüfen: Der Export-Test findet die Dateien.
 
 ## 10. Betrieb

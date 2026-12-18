@@ -1,0 +1,47 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Tabs } from 'expo-router/js-tabs';
+import type { ComponentProps } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { useSession } from '@/auth/session';
+import { AttendanceQueueProvider } from '@/features/attendance/QueueProvider';
+import type { Role } from '@/auth/types';
+import { colors } from '@/ui';
+
+type IconName = ComponentProps<typeof Ionicons>['name'];
+
+/** Main navigation; each tab is shown only to the roles that may use it (the server checks the rights again). */
+const TABS: { name: string; label: string; icon: IconName; roles: Role[] | 'all' }[] = [
+  { name: 'index', label: 'nav.start', icon: 'home-outline', roles: 'all' },
+  { name: 'members', label: 'nav.members', icon: 'people-outline', roles: ['ADMIN', 'TREASURER'] },
+  { name: 'groups', label: 'nav.groups', icon: 'calendar-outline', roles: ['ADMIN', 'TRAINER'] },
+  { name: 'finance', label: 'nav.finance', icon: 'cash-outline', roles: ['ADMIN', 'TREASURER'] },
+  { name: 'club', label: 'nav.club', icon: 'settings-outline', roles: 'all' },
+];
+
+export default function AppLayout() {
+  const { t } = useTranslation();
+  const { hasRole, club } = useSession();
+
+  return (
+    <AttendanceQueueProvider>
+      <Tabs screenOptions={{ tabBarActiveTintColor: colors.primary, headerShown: false }}>
+        {TABS.map((tab) => (
+          <Tabs.Screen
+            key={tab.name}
+            name={tab.name}
+            options={{
+              title: t(tab.label),
+              href: tab.roles === 'all' || hasRole(...tab.roles) ? undefined : null,
+              headerShown: tab.name === 'index',
+              headerTitle: tab.name === 'index' ? club?.name ?? t('appTitle') : undefined,
+              tabBarIcon: ({ color, size }) => <Ionicons name={tab.icon} color={color as string} size={size} />,
+            }}
+          />
+        ))}
+        {/* Attendance of one training, opened from the start page or a group; not a tab of its own. */}
+        <Tabs.Screen name="trainings" options={{ href: null }} />
+      </Tabs>
+    </AttendanceQueueProvider>
+  );
+}

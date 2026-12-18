@@ -1,6 +1,104 @@
 {
   "appTitle": "ClubNesh",
-  "start": {
-    "welcome": "Welcome to ClubNesh"
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "create": "Create",
+    "close": "Close",
+    "back": "Back",
+    "next": "Next",
+    "search": "Search",
+    "retry": "Try again",
+    "download": "Download",
+    "yes": "Yes",
+    "no": "No",
+    "all": "All",
+    "none": "None",
+    "saved": "Saved.",
+    "loading": "Loading …",
+    "errors": {
+      "network": "No connection to the server. Please check the internet connection.",
+      "generic": "Something went wrong. Please try again.",
+      "forbidden": "You are not allowed to do this.",
+      "notFound": "Not found.",
+      "invalidDate": "Enter the date as DD.MM.YYYY.",
+      "invalidAmount": "Enter the amount as a number, e.g. 1'600.00.",
+      "required": "Required."
+    }
+  },
+  "roles": {
+    "ADMIN": "Admin",
+    "TREASURER": "Treasurer",
+    "TRAINER": "Trainer"
+  },
+  "nav": {
+    "start": "Home",
+    "members": "Members",
+    "groups": "Groups",
+    "finance": "Finance",
+    "club": "Club"
+  },
+  "auth": {
+    "login": {
+      "title": "Sign in",
+      "email": "E-mail",
+      "password": "Password",
+      "submit": "Sign in",
+      "forgot": "Forgot password?",
+      "missing": "Enter e-mail and password."
+    },
+    "forgot": {
+      "title": "Forgot password",
+      "intro": "Enter your e-mail address. If an account exists for it, you will receive a link to set a new password.",
+      "submit": "Send link",
+      "sent": "If an account exists for this address, a link is on its way. It is valid for 24 hours.",
+      "backToLogin": "Back to sign in"
+    },
+    "token": {
+      "invitationTitle": "Accept invitation",
+      "resetTitle": "Set a new password",
+      "intro": "Account: {{email}}",
+      "password": "New password",
+      "repeat": "Repeat password",
+      "hint": "At least 10 characters.",
+      "tooShort": "The password needs at least 10 characters.",
+      "mismatch": "The passwords do not match.",
+      "submit": "Save password",
+      "invalid": "This link is invalid, expired or has already been used.",
+      "renew": "Send a new link",
+      "renewed": "A new link has been sent by e-mail."
+    },
+    "club": {
+      "title": "Choose club",
+      "intro": "Signed in as {{email}}",
+      "none": "You have no role in any club. Please contact the admin of your club.",
+      "logout": "Sign out"
+    }
+  },
+  "club": {
+    "title": "Club",
+    "signedInAs": "Signed in as {{email}}",
+    "roles": "Roles: {{roles}}",
+    "switch": "Switch club",
+    "logout": "Sign out",
+    "logoutConfirm": "Really sign out? Attendance not yet transferred stays stored on this device.",
+    "audit": "Audit log"
+  },
+  "finance": {
+    "title": "Finance",
+    "fees": "Fees and packages",
+    "feesHint": "Group and function fees, family packages, age limits",
+    "preview": "Fee preview",
+    "previewHint": "Who gets which invoice – without saving anything",
+    "runs": "Invoice runs",
+    "runsHint": "Create, check, issue and send a run",
+    "invoices": "Invoices",
+    "invoicesHint": "Overview, single invoice, cancellation",
+    "payments": "Payments",
+    "paymentsHint": "Import, to review, open items, reminders"
   }
 }

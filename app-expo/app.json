@@ -29,11 +29,9 @@
       "expo-router",
       "expo-status-bar",
       "expo-secure-store",
-      "expo-localization"
+      "expo-localization",
+      "expo-sharing"
     ],
-    "scheme": "clubnesh",
-    "experiments": {
-      "typedRoutes": true
-    }
+    "scheme": "clubnesh"
   }
 }

@@ -1,6 +1,104 @@
 {
   "appTitle": "ClubNesh",
-  "start": {
-    "welcome": "Willkommen bei ClubNesh"
+  "common": {
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "confirm": "Bestätigen",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "add": "Hinzufügen",
+    "create": "Erstellen",
+    "close": "Schliessen",
+    "back": "Zurück",
+    "next": "Weiter",
+    "search": "Suchen",
+    "retry": "Erneut versuchen",
+    "download": "Herunterladen",
+    "yes": "Ja",
+    "no": "Nein",
+    "all": "Alle",
+    "none": "Keine",
+    "saved": "Gespeichert.",
+    "loading": "Wird geladen …",
+    "errors": {
+      "network": "Keine Verbindung zum Server. Bitte Internetverbindung prüfen.",
+      "generic": "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
+      "forbidden": "Dafür fehlt die Berechtigung.",
+      "notFound": "Nicht gefunden.",
+      "invalidDate": "Datum im Format TT.MM.JJJJ eingeben.",
+      "invalidAmount": "Betrag als Zahl eingeben, z. B. 1'600.00.",
+      "required": "Pflichtfeld."
+    }
+  },
+  "roles": {
+    "ADMIN": "Admin",
+    "TREASURER": "Kassier",
+    "TRAINER": "Trainer"
+  },
+  "nav": {
+    "start": "Start",
+    "members": "Mitglieder",
+    "groups": "Gruppen",
+    "finance": "Finanzen",
+    "club": "Verein"
+  },
+  "auth": {
+    "login": {
+      "title": "Anmelden",
+      "email": "E-Mail",
+      "password": "Passwort",
+      "submit": "Anmelden",
+      "forgot": "Passwort vergessen?",
+      "missing": "E-Mail und Passwort eingeben."
+    },
+    "forgot": {
+      "title": "Passwort vergessen",
+      "intro": "Gib deine E-Mail-Adresse ein. Wenn ein Konto dazu existiert, erhältst du einen Link zum Setzen eines neuen Passworts.",
+      "submit": "Link senden",
+      "sent": "Falls ein Konto zu dieser Adresse existiert, ist ein Link unterwegs. Er ist 24 Stunden gültig.",
+      "backToLogin": "Zurück zur Anmeldung"
+    },
+    "token": {
+      "invitationTitle": "Einladung annehmen",
+      "resetTitle": "Neues Passwort setzen",
+      "intro": "Konto: {{email}}",
+      "password": "Neues Passwort",
+      "repeat": "Passwort wiederholen",
+      "hint": "Mindestens 10 Zeichen.",
+      "tooShort": "Das Passwort braucht mindestens 10 Zeichen.",
+      "mismatch": "Die Passwörter stimmen nicht überein.",
+      "submit": "Passwort speichern",
+      "invalid": "Dieser Link ist ungültig, abgelaufen oder wurde schon verwendet.",
+      "renew": "Neuen Link senden",
+      "renewed": "Ein neuer Link wurde per E-Mail gesendet."
+    },
+    "club": {
+      "title": "Verein wählen",
+      "intro": "Angemeldet als {{email}}",
+      "none": "Du hast in keinem Verein eine Rolle. Bitte wende dich an den Admin deines Vereins.",
+      "logout": "Abmelden"
+    }
+  },
+  "club": {
+    "title": "Verein",
+    "signedInAs": "Angemeldet als {{email}}",
+    "roles": "Rollen: {{roles}}",
+    "switch": "Verein wechseln",
+    "logout": "Abmelden",
+    "logoutConfirm": "Wirklich abmelden? Nicht übertragene Anwesenheiten bleiben auf diesem Gerät gespeichert.",
+    "audit": "Protokoll"
+  },
+  "finance": {
+    "title": "Finanzen",
+    "fees": "Beiträge und Pakete",
+    "feesHint": "Gruppen- und Funktionsbeiträge, Familienpakete, Grenzwerte",
+    "preview": "Beitragsvorschau",
+    "previewHint": "Wer bekommt welche Rechnung – ohne etwas zu speichern",
+    "runs": "Rechnungsläufe",
+    "runsHint": "Lauf erstellen, prüfen, freigeben und versenden",
+    "invoices": "Rechnungen",
+    "invoicesHint": "Übersicht, Einzelrechnung, Storno",
+    "payments": "Zahlungen",
+    "paymentsHint": "Import, zu prüfen, offene Posten, Erinnerungen"
   }
 }

@@ -1,0 +1,33 @@
+import { router } from 'expo-router';
+import { Text } from 'react-native';
+import { useTranslation } from 'react-i18next';
+
+import { useSession } from '@/auth/session';
+import { Button, Card, ListItem, Screen, useConfirm } from '@/ui';
+
+/** Club tab: who is signed in, switch club, logout, and the admin's audit log. */
+export default function ClubScreen() {
+  const { t } = useTranslation();
+  const confirm = useConfirm();
+  const { me, club, roles, hasRole, switchClub, logout } = useSession();
+
+  const signOut = async () => {
+    if (await confirm(t('club.logoutConfirm'), { confirmLabel: t('club.logout') })) await logout();
+  };
+
+  return (
+    <Screen title={club?.name}>
+      <Card>
+        <Text>{t('club.signedInAs', { email: me?.email ?? '' })}</Text>
+        <Text>{t('club.roles', { roles: roles.map((role) => t(`roles.${role}`)).join(', ') })}</Text>
+      </Card>
+      {hasRole('ADMIN') ? (
+        <Card>
+          <ListItem title={t('club.audit')} onPress={() => router.push('/club/audit')} />
+        </Card>
+      ) : null}
+      {(me?.clubs.length ?? 0) > 1 ? <Button label={t('club.switch')} variant="secondary" onPress={switchClub} /> : null}
+      <Button label={t('club.logout')} variant="secondary" onPress={signOut} testID="logout" />
+    </Screen>
+  );
+}

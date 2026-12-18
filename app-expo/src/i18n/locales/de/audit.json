@@ -1,0 +1,42 @@
+{
+  "adminOnly": "Das Protokoll ist nur für Admins sichtbar.",
+  "filter": "Aktion",
+  "empty": "Keine Einträge.",
+  "system": "System",
+  "loadMore": "Mehr laden",
+  "action": {
+    "LOGIN": "Anmeldung",
+    "CLUB_CREATED": "Verein erstellt",
+    "USER_INVITED": "Benutzer eingeladen",
+    "ROLES_CHANGED": "Rollen geändert",
+    "USER_REMOVED": "Benutzer entfernt",
+    "DATA_EXPORT": "Datenexport",
+    "MEMBER_DELETED": "Mitglied gelöscht",
+    "MEMBER_IMPORT": "Mitglieder importiert",
+    "INVOICE_RUN": "Rechnungslauf",
+    "INVOICE_CANCELLED": "Rechnung storniert",
+    "PAYMENT_IMPORT": "Zahlungsimport",
+    "PAYMENT_IMPORT_UNDONE": "Zahlungsimport rückgängig",
+    "PAYMENT_MANUAL": "Zahlung erfasst",
+    "PAYMENT_SETTLED": "Zahlung erledigt",
+    "REMINDERS_SENT": "Erinnerungen versendet"
+  },
+  "detail": {
+    "amount": "Betrag",
+    "batchId": "Versand",
+    "emailed": "per E-Mail",
+    "print": "per Post",
+    "skipped": "übersprungen",
+    "cash": "bar",
+    "reason": "Grund",
+    "roles": "Rollen",
+    "before": "vorher",
+    "created": "neu",
+    "updated": "geändert",
+    "removed": "entfernt",
+    "anonymized": "anonymisiert",
+    "importId": "Import",
+    "runId": "Lauf",
+    "admin": "Admin"
+  }
+}
