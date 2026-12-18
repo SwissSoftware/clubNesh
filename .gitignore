@@ -1,0 +1,5 @@
+# Echte Personen- und Bankdaten des Pilotvereins (nur zur Analyse, nie committen)
+openspec/inputDocs/
+
+# macOS
+.DS_Store

@@ -1,0 +1,7 @@
+{
+  "@@locale": "de",
+  "appTitle": "ClubNesh",
+  "@appTitle": { "description": "Name der App" },
+  "startWelcome": "Willkommen bei ClubNesh",
+  "@startWelcome": { "description": "Begrüssung auf der leeren Startseite" }
+}

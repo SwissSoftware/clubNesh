@@ -1,0 +1,60 @@
+spring:
+  application:
+    name: clubnesh
+  # Runtime connections use clubnesh_app: DML only, row-level security applies (design decision 2).
+  datasource:
+    url: ${clubnesh.db.url}
+    username: ${CLUBNESH_DB_APP_USER:clubnesh_app}
+    password: ${CLUBNESH_DB_APP_PASSWORD:clubnesh_app}
+  # Migrations run as clubnesh_owner, which owns the tables.
+  flyway:
+    url: ${clubnesh.db.url}
+    user: ${CLUBNESH_DB_OWNER_USER:clubnesh_owner}
+    password: ${CLUBNESH_DB_OWNER_PASSWORD:clubnesh_owner}
+    locations: classpath:db/migration
+  jackson:
+    deserialization:
+      # Request bodies may leave out read-only or default fields (e.g. "hasLogo", "isDefault").
+      fail-on-null-for-primitives: false
+  messages:
+    basename: i18n/messages
+    encoding: UTF-8
+    fallback-to-system-locale: false
+    always-use-message-format: true
+  # Outgoing mail (design decision 8). Defaults point to Mailpit of the development setup.
+  mail:
+    host: ${CLUBNESH_SMTP_HOST:localhost}
+    port: ${CLUBNESH_SMTP_PORT:1025}
+    username: ${CLUBNESH_SMTP_USER:}
+    password: ${CLUBNESH_SMTP_PASSWORD:}
+    properties:
+      mail.smtp.starttls.enable: ${CLUBNESH_SMTP_STARTTLS:false}
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 10000
+  servlet:
+    multipart:
+      # Upload limit per request (design, risk "Ein Verein belastet die Instanz stark").
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+server:
+  port: ${CLUBNESH_PORT:8082}
+  forward-headers-strategy: native
+
+springdoc:
+  api-docs:
+    enabled: ${CLUBNESH_API_DOCS:true}
+
+clubnesh:
+  # Address of the app, for links in mails (invitation, password reset, export download).
+  app-url: ${CLUBNESH_APP_URL:http://localhost:5180}
+  mail:
+    from: ${CLUBNESH_SMTP_FROM:ClubNesh <noreply@clubnesh.ch>}
+    # Mails per scheduler run (rate limit) and pause between runs.
+    batch-size: ${CLUBNESH_MAIL_BATCH_SIZE:30}
+    interval: 10s
+  db:
+    url: ${CLUBNESH_DB_URL:jdbc:postgresql://localhost:5433/clubnesh}
+    # Platform operator actions: create and delete clubs, login before a club is chosen.
+    platform-user: ${CLUBNESH_DB_PLATFORM_USER:clubnesh_platform}
+    platform-password: ${CLUBNESH_DB_PLATFORM_PASSWORD:clubnesh_platform}
