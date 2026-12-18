@@ -13,7 +13,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -42,12 +41,14 @@ public class MailOutbox {
 	private final JavaMailSender sender;
 	private final Clock clock;
 	private final ObjectProvider<MailStatusListener> listeners;
+	private final ObjectProvider<MailAttachments> attachmentProviders;
 	private final String from;
 	private final int batchSize;
 	private final boolean schedulerEnabled;
 
 	MailOutbox(JdbcClient jdbc, PlatformDb platform, JavaMailSender sender, Clock clock,
-			ObjectProvider<MailStatusListener> listeners, @Value("${clubnesh.mail.from}") String from,
+			ObjectProvider<MailStatusListener> listeners, ObjectProvider<MailAttachments> attachmentProviders,
+			@Value("${clubnesh.mail.from}") String from,
 			@Value("${clubnesh.mail.batch-size:30}") int batchSize,
 			@Value("${clubnesh.mail.scheduler-enabled:true}") boolean schedulerEnabled) {
 		this.jdbc = jdbc;
@@ -55,6 +56,7 @@ public class MailOutbox {
 		this.sender = sender;
 		this.clock = clock;
 		this.listeners = listeners;
+		this.attachmentProviders = attachmentProviders;
 		this.from = from;
 		this.batchSize = batchSize;
 		this.schedulerEnabled = schedulerEnabled;
@@ -103,8 +105,11 @@ public class MailOutbox {
 		int sent = 0;
 		for (Pending m : due) {
 			try {
+				var attachments = attachmentProviders.orderedStream()
+					.flatMap(p -> p.attachments(m.kind(), m.refId(), m.clubId()).stream())
+					.toList();
 				var message = sender.createMimeMessage();
-				var helper = new MimeMessageHelper(message, false, "UTF-8");
+				var helper = new MimeMessageHelper(message, !attachments.isEmpty(), "UTF-8");
 				helper.setFrom(from);
 				helper.setTo(m.recipient());
 				if (m.replyTo() != null) {
@@ -112,6 +117,10 @@ public class MailOutbox {
 				}
 				helper.setSubject(m.subject());
 				helper.setText(m.body(), false);
+				for (MailAttachments.Attachment a : attachments) {
+					helper.addAttachment(a.fileName(), new org.springframework.core.io.ByteArrayResource(a.content()),
+							a.contentType());
+				}
 				sender.send(message);
 				platform.jdbc().sql("UPDATE mail_outbox SET status = 'SENT', sent_at = ?, attempts = attempts + 1 WHERE id = ?")
 					.params(now(), m.id())
@@ -119,7 +128,7 @@ public class MailOutbox {
 				notify(m.kind(), m.refId(), m.clubId(), true, null);
 				sent++;
 			}
-			catch (MailException | MessagingException e) {
+			catch (MessagingException | RuntimeException e) {
 				int attempts = m.attempts() + 1;
 				boolean last = attempts >= MAX_ATTEMPTS;
 				log.warn("Mail {} to {} failed (attempt {}): {}", m.id(), m.recipient(), attempts, e.getMessage());

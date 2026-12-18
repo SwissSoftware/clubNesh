@@ -1,0 +1,86 @@
+package ch.clubnesh.billing;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.UUID;
+
+/** Records of the invoice API (spec membership-billing). */
+public final class Invoices {
+
+	private Invoices() {
+	}
+
+	public static final String DRAFT = "DRAFT";
+	public static final String ISSUED = "ISSUED";
+	public static final String CANCELLED = "CANCELLED";
+
+	/** Shown state: DRAFT, OPEN, PARTIAL, PAID, OVERDUE (open or partial after the due date), CANCELLED. */
+	public enum State {
+		DRAFT, OPEN, PARTIAL, PAID, OVERDUE, CANCELLED
+	}
+
+	public record Line(int position, String description, BigDecimal quantity, BigDecimal unitPrice, BigDecimal amount,
+			String kind) {
+	}
+
+	public record LineInput(String description, BigDecimal quantity, BigDecimal unitPrice) {
+	}
+
+	public record Recipient(String kind, UUID memberId, UUID householdId, String salutation, String name,
+			String attention, String street, String addressExtra, String postalCode, String city, String country,
+			String email, String shipping) {
+	}
+
+	public record Snapshot(String clubName, String clubStreet, String clubPostalCode, String clubCity,
+			String clubContactEmail, String introText, String closingText, UUID accountId, String accountIban,
+			String accountHolderName, String accountHolderStreet, String accountHolderPostalCode,
+			String accountHolderCity, String accountHolderCountry) {
+	}
+
+	/** An invoice with lines and payment state. */
+	public record Invoice(UUID id, UUID runId, String status, State state, Long number, String reference, String title,
+			LocalDate invoiceDate, LocalDate dueDate, Recipient recipient, Snapshot snapshot, List<Line> lines,
+			List<UUID> memberIds, BigDecimal total, BigDecimal paid, BigDecimal openAmount, LocalDate lastPaymentDate,
+			String deliveryStatus, String deliveryError, OffsetDateTime issuedAt, OffsetDateTime cancelledAt,
+			String cancelReason, int reminderLevel) {
+
+		public boolean issued() {
+			return ISSUED.equals(status);
+		}
+
+	}
+
+	/** A row of the invoice overview. */
+	public record Row(UUID id, UUID runId, String runTitle, Long number, String recipientName, String title,
+			BigDecimal total, BigDecimal paid, BigDecimal openAmount, LocalDate dueDate, String status, State state,
+			String deliveryStatus, int reminderLevel) {
+	}
+
+	/** Changes to a draft. Null fields stay as they are; {@code lines} replaces all lines. */
+	public record DraftInput(String title, LocalDate invoiceDate, LocalDate dueDate, List<LineInput> lines,
+			String recipientName, String recipientAttention, String recipientStreet, String recipientPostalCode,
+			String recipientCity, String recipientEmail, String shipping) {
+	}
+
+	/** A single invoice outside a run, to a member (also a company) or a household. */
+	public record SingleInput(UUID memberId, UUID householdId, String title, LocalDate invoiceDate, LocalDate dueDate,
+			List<LineInput> lines) {
+	}
+
+	public record RunInput(String title, LocalDate referenceDate, LocalDate invoiceDate, LocalDate dueDate,
+			List<UUID> groupIds) {
+	}
+
+	public record Run(UUID id, String title, LocalDate referenceDate, LocalDate invoiceDate, LocalDate dueDate,
+			List<UUID> groupIds, String status, int issueTotal, int issueDone, String issueError, int drafts,
+			int issued, int emails, int print, int failed, BigDecimal total, OffsetDateTime createdAt,
+			OffsetDateTime issuedAt) {
+	}
+
+	/** Result of creating a run: the run, how many members were skipped, and the cases to check. */
+	public record RunCreated(Run run, int created, int skippedMembers, List<FeeService.PreviewReview> reviews) {
+	}
+
+}

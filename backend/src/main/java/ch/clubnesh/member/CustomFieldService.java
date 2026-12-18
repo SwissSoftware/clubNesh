@@ -66,7 +66,9 @@ public class CustomFieldService {
 	}
 
 	public void delete(UUID id) {
-		jdbc.sql("DELETE FROM custom_field WHERE id = ?").param(id).update();
+		if (jdbc.sql("DELETE FROM custom_field WHERE id = ?").param(id).update() == 0) {
+			throw ApiException.notFound("customField");
+		}
 	}
 
 	CustomField get(UUID id) {

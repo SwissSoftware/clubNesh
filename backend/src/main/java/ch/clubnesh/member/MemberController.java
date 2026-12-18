@@ -32,11 +32,13 @@ class MemberController {
 	private final MemberSearch search;
 	private final CustomFieldService customFields;
 	private final MemberExport export;
+	private final MemberDeletion deletion;
 	private final java.time.Clock clock;
 
 	MemberController(MemberService members, MemberSearch search, CustomFieldService customFields, MemberExport export,
-			java.time.Clock clock) {
+			MemberDeletion deletion, java.time.Clock clock) {
 		this.members = members;
+		this.deletion = deletion;
 		this.search = search;
 		this.customFields = customFields;
 		this.export = export;
@@ -95,6 +97,13 @@ class MemberController {
 	@PreAuthorize("hasRole('ADMIN')")
 	MemberData update(@PathVariable UUID id, @RequestBody MemberData member) {
 		return members.update(id, member);
+	}
+
+	/** Deletes the member, or anonymizes him if he has invoices. */
+	@DeleteMapping("/api/members/{id}")
+	@PreAuthorize("hasRole('ADMIN')")
+	MemberDeletion.Result delete(@PathVariable UUID id) {
+		return deletion.delete(id);
 	}
 
 	@GetMapping("/api/custom-fields")

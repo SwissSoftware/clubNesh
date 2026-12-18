@@ -37,6 +37,10 @@ public class Audit {
 	public static final String INVOICE_RUN = "INVOICE_RUN";
 	public static final String INVOICE_CANCELLED = "INVOICE_CANCELLED";
 	public static final String PAYMENT_IMPORT = "PAYMENT_IMPORT";
+	public static final String PAYMENT_IMPORT_UNDONE = "PAYMENT_IMPORT_UNDONE";
+	public static final String PAYMENT_MANUAL = "PAYMENT_MANUAL";
+	public static final String PAYMENT_SETTLED = "PAYMENT_SETTLED";
+	public static final String REMINDERS_SENT = "REMINDERS_SENT";
 	public static final String MEMBER_IMPORT = "MEMBER_IMPORT";
 
 	private static final JsonMapper JSON = JsonMapper.builder().build();

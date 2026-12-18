@@ -282,15 +282,17 @@ public class HouseholdService {
 	}
 
 	public void setRecipient(UUID householdId, UUID memberId) {
+		requireHousehold(householdId);
 		if (memberId != null && !members(householdId).contains(memberId)) {
 			throw ApiException.validation("memberId", "error.household.recipient");
 		}
-		requireHousehold(householdId);
 		jdbc.sql("UPDATE household SET recipient_member_id = ? WHERE id = ?").params(memberId, householdId).update();
 	}
 
 	public void dismissNotice(UUID noticeId) {
-		jdbc.sql("DELETE FROM household_notice WHERE id = ?").param(noticeId).update();
+		if (jdbc.sql("DELETE FROM household_notice WHERE id = ?").param(noticeId).update() == 0) {
+			throw ApiException.notFound("notice");
+		}
 	}
 
 	// ---------------------------------------------------------------- reading
@@ -419,6 +421,18 @@ public class HouseholdService {
 	private void addMember(UUID household, UUID member, boolean manual) {
 		jdbc.sql("INSERT INTO household_member (club_id, household_id, member_id, manual) VALUES (?, ?, ?, ?)")
 			.params(TenantContext.require(), household, member, manual)
+			.update();
+	}
+
+	/** Takes a member out of his household (deletion or anonymization); a household of one is dissolved. */
+	public void remove(UUID memberId) {
+		jdbc.sql("SELECT household_id FROM household_member WHERE member_id = ?").param(memberId).query(UUID.class)
+			.optional()
+			.ifPresent(household -> {
+				removeMember(household, memberId);
+				dissolveIfSmall(household, null);
+			});
+		jdbc.sql("DELETE FROM household_suggestion WHERE member_a = ? OR member_b = ?").params(memberId, memberId)
 			.update();
 	}
 

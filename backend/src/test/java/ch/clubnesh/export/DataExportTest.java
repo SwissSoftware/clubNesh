@@ -117,6 +117,67 @@ class DataExportTest extends IntegrationTest {
 		assertThat(files.get("training.csv").lines().count()).isEqualTo(4);
 	}
 
+	/** Task 6.8: attendance, guests and history are part of the export. */
+	@Test
+	void attendanceIsExported() throws Exception {
+		String group = JsonPath.read(mvc.perform(as(post("/api/groups"), adminA, a)
+			.contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Anwesenheitsgruppe\"}")).andReturn()
+			.getResponse().getContentAsString(), "$.id");
+		String member = JsonPath.read(mvc.perform(as(post("/api/members"), adminA, a)
+			.contentType(MediaType.APPLICATION_JSON).content("{\"lastName\":\"Anwesend\"}")).andReturn().getResponse()
+			.getContentAsString(), "$.id");
+		mvc.perform(as(post("/api/groups/" + group + "/members"), adminA, a).contentType(MediaType.APPLICATION_JSON)
+			.content("{\"memberId\":\"" + member + "\"}")).andExpect(status().isCreated());
+		String training = JsonPath.read(mvc.perform(as(post("/api/groups/" + group + "/trainings"), adminA, a)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("{\"date\":\"2027-01-10\",\"startTime\":\"18:00\",\"endTime\":\"19:00\"}")).andReturn()
+			.getResponse().getContentAsString(), "$.id");
+		mvc.perform(as(put("/api/trainings/" + training + "/attendance/" + member), adminA, a)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(json("status", "PRESENT", "recordedAt", clock.instant().toString()))).andExpect(status().isOk());
+		mvc.perform(as(post("/api/trainings/" + training + "/guests"), adminA, a).contentType(MediaType.APPLICATION_JSON)
+			.content(json("name", "Gast Schnupper"))).andExpect(status().isCreated());
+
+		Map<String, String> files = export(adminA, a);
+
+		assertThat(files).containsKeys("attendance.csv", "attendance_history.csv", "training_guest.csv",
+				"training_trainer.csv");
+		assertThat(files.get("attendance.csv")).contains(member, "PRESENT");
+		assertThat(files.get("attendance_history.csv")).contains("admin-a@example.ch");
+		assertThat(files.get("training_guest.csv")).contains("Gast Schnupper");
+	}
+
+	/** Task 8.11: invoices, lines and PDFs are part of the export. */
+	@Test
+	void invoicesAreExported() throws Exception {
+		String sponsor = JsonPath.read(mvc.perform(as(post("/api/members"), adminA, a)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(json("company", "Gasthof Export", "postalCode", "4500", "city", "Solothurn"))).andReturn()
+			.getResponse().getContentAsString(), "$.id");
+		String invoice = JsonPath.read(mvc.perform(as(post("/api/invoices"), adminA, a)
+			.contentType(MediaType.APPLICATION_JSON).content("""
+					{"memberId":"%s","title":"Sponsoring 2027","invoiceDate":"2027-01-10","dueDate":"2027-02-10",
+					 "lines":[{"description":"Sponsoring","quantity":1,"unitPrice":500}]}""".formatted(sponsor)))
+			.andExpect(status().isCreated()).andReturn().getResponse().getContentAsString(), "$.id");
+		mvc.perform(as(post("/api/invoices/" + invoice + "/issue"), adminA, a)).andExpect(status().isOk());
+
+		// Task 9.11: a payment with allocation is exported, also the other payment tables.
+		mvc.perform(as(post("/api/payments/manual"), adminA, a).contentType(MediaType.APPLICATION_JSON)
+			.content(json("invoiceId", invoice, "amount", 500, "remark", "Bar Export"))).andExpect(status().isCreated());
+
+		Map<String, String> files = export(adminA, a);
+
+		assertThat(files).containsKeys("payment.csv", "payment_allocation.csv", "payment_import.csv",
+				"csv_import_profile.csv", "reminder.csv");
+		assertThat(files.get("payment.csv")).contains("Bar Export", "MANUAL");
+		assertThat(files.get("invoices.csv")).contains("PAID");
+		assertThat(files).containsKeys("invoices.csv", "invoice.csv", "invoice_line.csv", "invoice_member.csv",
+				"invoice_run.csv", "pdf/Rechnung-1.pdf");
+		assertThat(files.get("invoices.csv")).contains("Gasthof Export", "Sponsoring 2027", "500.00");
+		assertThat(files.get("invoice_line.csv")).contains("Sponsoring");
+		assertThat(files.keySet().stream().filter(f -> f.startsWith("pdf/"))).hasSize(1);
+	}
+
 	@Test
 	void downloadLinkIsMailedAndValid24Hours() throws Exception {
 		String body = mvc.perform(as(post("/api/exports"), adminA, a)).andExpect(status().isAccepted())

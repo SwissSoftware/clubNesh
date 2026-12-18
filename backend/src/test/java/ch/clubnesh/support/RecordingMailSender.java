@@ -15,7 +15,7 @@ import jakarta.mail.internet.MimeMessage;
 public class RecordingMailSender extends JavaMailSenderImpl {
 
 	/** A sent mail with its plain text body. */
-	public record Sent(String to, String replyTo, String subject, String body) {
+	public record Sent(String to, String replyTo, String subject, String body, List<String> attachments) {
 	}
 
 	private final List<Sent> sent = new ArrayList<>();
@@ -31,7 +31,8 @@ public class RecordingMailSender extends JavaMailSenderImpl {
 			message.saveChanges();
 			String replyTo = message.getReplyTo() == null || message.getReplyTo().length == 0
 					|| message.getReplyTo()[0].equals(message.getFrom()[0]) ? null : message.getReplyTo()[0].toString();
-			sent.add(new Sent(message.getAllRecipients()[0].toString(), replyTo, message.getSubject(), text(message)));
+			sent.add(new Sent(message.getAllRecipients()[0].toString(), replyTo, message.getSubject(), text(message),
+					attachments(message)));
 		}
 		catch (MessagingException | IOException e) {
 			throw new IllegalStateException(e);
@@ -59,6 +60,19 @@ public class RecordingMailSender extends JavaMailSenderImpl {
 			}
 		}
 		return "";
+	}
+
+	private static List<String> attachments(MimeMessage message) throws MessagingException, IOException {
+		var names = new ArrayList<String>();
+		if (message.getContent() instanceof jakarta.mail.Multipart multipart) {
+			for (int i = 0; i < multipart.getCount(); i++) {
+				var part = multipart.getBodyPart(i);
+				if (part.getFileName() != null) {
+					names.add(part.getFileName());
+				}
+			}
+		}
+		return names;
 	}
 
 	public synchronized List<Sent> sent() {
