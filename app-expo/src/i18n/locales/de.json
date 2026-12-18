@@ -87,7 +87,19 @@
     "switch": "Verein wechseln",
     "logout": "Abmelden",
     "logoutConfirm": "Wirklich abmelden? Nicht übertragene Anwesenheiten bleiben auf diesem Gerät gespeichert.",
-    "audit": "Protokoll"
+    "audit": "Protokoll",
+    "logo": {
+      "title": "Vereinslogo",
+      "upload": "Logo hochladen",
+      "replace": "Logo ersetzen",
+      "remove": "Logo entfernen",
+      "removeConfirm": "Logo wirklich entfernen? Danach erscheint überall nur noch der Vereinsname.",
+      "saved": "Logo gespeichert.",
+      "removed": "Logo entfernt.",
+      "tooLarge": "Das Logo darf höchstens 2 MB gross sein.",
+      "wrongType": "Das Logo muss ein PNG- oder JPG-Bild sein.",
+      "alt": "Logo von {{club}}"
+    }
   },
   "finance": {
     "title": "Finanzen",

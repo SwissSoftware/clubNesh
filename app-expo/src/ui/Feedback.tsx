@@ -44,7 +44,7 @@ export function Notice({ text, tone = 'info' }: { text: string; tone?: 'info' | 
 export function Loading() {
   return (
     <View style={styles.loading}>
-      <ActivityIndicator size="large" color={colors.primary} />
+      <ActivityIndicator size="large" color={colors.accent} />
     </View>
   );
 }
@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
   errorText: { color: colors.danger, fontSize: 14 },
   notice: { borderRadius: 8, padding: spacing.md, borderWidth: 1 },
   info: { backgroundColor: colors.selected, borderColor: colors.primary },
-  success: { backgroundColor: '#E6F4EA', borderColor: colors.success },
+  success: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
   warning: { backgroundColor: '#FEF3E0', borderColor: colors.warning },
   noticeText: { fontSize: 14, color: colors.text },
   loading: { padding: spacing.xl, alignItems: 'center' },

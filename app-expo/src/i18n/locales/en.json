@@ -87,7 +87,19 @@
     "switch": "Switch club",
     "logout": "Sign out",
     "logoutConfirm": "Really sign out? Attendance not yet transferred stays stored on this device.",
-    "audit": "Audit log"
+    "audit": "Audit log",
+    "logo": {
+      "title": "Club logo",
+      "upload": "Upload logo",
+      "replace": "Replace logo",
+      "remove": "Remove logo",
+      "removeConfirm": "Really remove the logo? Only the club name will be shown afterwards.",
+      "saved": "Logo saved.",
+      "removed": "Logo removed.",
+      "tooLarge": "The logo may be at most 2 MB.",
+      "wrongType": "The logo must be a PNG or JPG image.",
+      "alt": "Logo of {{club}}"
+    }
   },
   "finance": {
     "title": "Finance",

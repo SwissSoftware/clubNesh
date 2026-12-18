@@ -21,7 +21,7 @@
       "package": "ch.clubnesh.app"
     },
     "web": {
-      "favicon": "./assets/favicon.png",
+      "favicon": "./assets/brand/clubnesh-mark-48.png",
       "output": "single",
       "bundler": "metro"
     },

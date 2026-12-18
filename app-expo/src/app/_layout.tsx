@@ -7,7 +7,7 @@ import { Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { SessionProvider, useSession } from '@/auth/session';
-import { ConfirmProvider, Loading, colors } from '@/ui';
+import { ConfirmProvider, Loading, stackScreenOptions } from '@/ui';
 
 /**
  * Links in invitation and reset mails have the form `<app>/#/token/<token>` (see backend `AccountMails`). Expo Router
@@ -36,7 +36,7 @@ function RootNavigator() {
 
   const signedIn = status === 'signedIn';
   return (
-    <Stack screenOptions={{ headerTintColor: colors.primary, contentStyle: { backgroundColor: colors.background } }}>
+    <Stack screenOptions={stackScreenOptions}>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="login" options={{ title: t('auth.login.title'), headerShown: false }} />
         <Stack.Screen name="forgot-password" options={{ title: t('auth.forgot.title') }} />

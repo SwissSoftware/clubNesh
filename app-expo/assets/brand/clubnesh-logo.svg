@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="383" height="96" viewBox="0 0 383 96" role="img" aria-label="ClubNesh">
+<rect x="0" y="0" width="96" height="96" rx="22" fill="#2BC48A"/>
+<path d="M69.55 28.6A29 29 0 1 0 69.55 67.4" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"/>
+<circle cx="51" cy="48" r="15" fill="#FFFFFF"/>
+<path d="M45 55V41L57 55V41" fill="none" stroke="#1C6585" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M151.75 33.62A18.5 18.5 0 1 0 151.75 58.38M163.75 27.5V64.5M175.75 39.5V53.5A11 11 0 0 0 197.75 53.5M197.75 39.5V64.5M209.75 27.5V64.5M209.75 52A11.5 12.5 0 1 1 232.75 52A11.5 12.5 0 1 1 209.75 52" fill="none" stroke="#1C6585" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M245.75 64.5V27.5L272.75 64.5V27.5M284.75 52H309.75A12.5 12.5 0 1 0 306.82 60.03M340.25 44C337.75 39 322.75 38.5 322.75 45C322.75 51.5 340.75 49.5 340.75 57C340.75 66 322.75 66 321.75 60M352.75 27.5V64.5M352.75 64.5V50.5A11 11 0 0 1 374.75 50.5V64.5" fill="none" stroke="#2BC48A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

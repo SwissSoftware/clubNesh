@@ -1,3 +1,4 @@
+export { BrandLogo } from './BrandLogo';
 export { Button } from './Button';
 export { ChoiceChips, MultiChips, Chip, type Option } from './Choice';
 export { ConfirmProvider, useConfirm } from './Confirm';
@@ -6,4 +7,4 @@ export { EmptyState, ErrorBanner, Loading, Notice, useErrorText } from './Feedba
 export { Badge, Card, KeyValue, ListItem, Row, SectionTitle, SwitchRow } from './Layout';
 export { Screen } from './Screen';
 export { TextField } from './TextField';
-export { colors, maxContentWidth, spacing } from './theme';
+export { colors, maxContentWidth, spacing, stackScreenOptions } from './theme';

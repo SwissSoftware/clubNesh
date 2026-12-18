@@ -57,6 +57,13 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   content: { width: '100%', maxWidth: maxContentWidth, alignSelf: 'center', padding: spacing.lg, gap: spacing.md },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: spacing.sm },
-  title: { fontSize: 22, fontWeight: '700', color: colors.text },
+  title: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: colors.text,
+    borderLeftWidth: 4,
+    borderLeftColor: colors.accent,
+    paddingLeft: spacing.sm,
+  },
   actions: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
 });

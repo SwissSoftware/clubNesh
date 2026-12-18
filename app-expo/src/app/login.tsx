@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useSession } from '@/auth/session';
-import { Button, Card, ErrorBanner, Screen, TextField, colors } from '@/ui';
+import { BrandLogo, Button, Card, ErrorBanner, Screen, TextField, colors } from '@/ui';
 
 export default function LoginScreen() {
   const { t } = useTranslation();
@@ -34,7 +34,7 @@ export default function LoginScreen() {
   return (
     <Screen>
       <View style={styles.center}>
-        <Text style={styles.brand}>{t('appTitle')}</Text>
+        <BrandLogo textFallback />
         <Card title={t('auth.login.title')}>
           <TextField
             label={t('auth.login.email')}
@@ -68,7 +68,6 @@ export default function LoginScreen() {
 
 const styles = StyleSheet.create({
   center: { width: '100%', maxWidth: 420, alignSelf: 'center', marginTop: 48, gap: 16 },
-  brand: { fontSize: 32, fontWeight: '800', color: colors.primary, textAlign: 'center' },
   missing: { color: colors.danger },
   link: { color: colors.primary, textAlign: 'center', paddingVertical: 8 },
 });

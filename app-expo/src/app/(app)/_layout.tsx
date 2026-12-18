@@ -1,10 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router/js-tabs';
 import type { ComponentProps } from 'react';
+import { Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useSession } from '@/auth/session';
 import { AttendanceQueueProvider } from '@/features/attendance/QueueProvider';
+import { ClubHeaderTitle } from '@/features/club/ClubHeaderTitle';
+import { ClubLogoProvider } from '@/features/club/ClubLogoProvider';
 import type { Role } from '@/auth/types';
 import { colors } from '@/ui';
 
@@ -25,23 +28,34 @@ export default function AppLayout() {
 
   return (
     <AttendanceQueueProvider>
-      <Tabs screenOptions={{ tabBarActiveTintColor: colors.primary, headerShown: false }}>
-        {TABS.map((tab) => (
-          <Tabs.Screen
-            key={tab.name}
-            name={tab.name}
-            options={{
-              title: t(tab.label),
-              href: tab.roles === 'all' || hasRole(...tab.roles) ? undefined : null,
-              headerShown: tab.name === 'index',
-              headerTitle: tab.name === 'index' ? club?.name ?? t('appTitle') : undefined,
-              tabBarIcon: ({ color, size }) => <Ionicons name={tab.icon} color={color as string} size={size} />,
-            }}
-          />
-        ))}
-        {/* Attendance of one training, opened from the start page or a group; not a tab of its own. */}
-        <Tabs.Screen name="trainings" options={{ href: null }} />
-      </Tabs>
+      <ClubLogoProvider>
+        <Tabs
+          screenOptions={{
+            headerShown: false,
+            headerStyle: { borderBottomWidth: 3, borderBottomColor: colors.accent },
+            tabBarActiveTintColor: colors.primary,
+            tabBarInactiveTintColor: colors.muted,
+            tabBarActiveBackgroundColor: colors.accentSoft,
+            tabBarStyle: { borderTopWidth: 2, borderTopColor: colors.accent },
+          }}
+        >
+          {TABS.map((tab) => (
+            <Tabs.Screen
+              key={tab.name}
+              name={tab.name}
+              options={{
+                title: t(tab.label),
+                href: tab.roles === 'all' || hasRole(...tab.roles) ? undefined : null,
+                headerShown: tab.name === 'index',
+                headerTitle: tab.name !== 'index' ? undefined : Platform.OS === 'web' ? () => <ClubHeaderTitle /> : club?.name ?? t('appTitle'),
+                tabBarIcon: ({ color, size }) => <Ionicons name={tab.icon} color={color as string} size={size} />,
+              }}
+            />
+          ))}
+          {/* Attendance of one training, opened from the start page or a group; not a tab of its own. */}
+          <Tabs.Screen name="trainings" options={{ href: null }} />
+        </Tabs>
+      </ClubLogoProvider>
     </AttendanceQueueProvider>
   );
 }

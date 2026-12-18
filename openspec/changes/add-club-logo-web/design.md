@@ -34,16 +34,23 @@ Neue Komponente `src/features/club/ClubLogoCard.tsx` auf `club/index.tsx`, ganz 
 - Die Prüfung im Client dient nur der schnellen Rückmeldung. Massgeblich bleibt das Backend, z. B. bei falscher Endung.
 
 ### 4. Anzeige im Kopf der Startseite
-`headerTitle` in `(app)/_layout.tsx` wird für den Tab `index` zur Komponente `ClubHeaderTitle`: Logo (Höhe 32 px, `resizeMode="contain"`, Breite höchstens 120 px) plus Vereinsname. Ohne `uri` erscheint nur der Name wie heute. Das Logo bekommt `accessibilityLabel` = "Logo von {Verein}".
+`headerTitle` in `(app)/_layout.tsx` wird für den Tab `index` zur Komponente `ClubHeaderTitle`. Ganz links steht die ClubNesh-Bildmarke (32 × 32 px, `accessibilityLabel="ClubNesh"`, aus `clubnesh-mark-96.png`), danach das Vereinslogo (Höhe 32 px, `resizeMode="contain"`, Breite höchstens 120 px) plus Vereinsname. Ohne `uri` erscheinen nur Bildmarke und Name. Das Logo bekommt `accessibilityLabel` = "Logo von {Verein}".
 
 ### 5. Produktlogo von ClubNesh
-- **Gestaltung:** Bildmarke als abgerundetes Quadrat in Primärblau `#1F5FAD` (bestehende Primärfarbe aus `src/ui/theme.ts`). Darin ein weisses, nach rechts offenes "C" als Bogen. Im Bogen sitzt ein kleines Nest aus drei geschwungenen Linien in Hellblau `#E3ECF8` mit einem Punkt in Akzentgrün `#1E7D3A` ("Nesh" bzw. Nest: der Verein als Heimat). Rechts daneben steht der Schriftzug "Club" in Dunkel `#1B1B1F` und "Nesh" in Primärblau, in einer serifenlosen Systemschrift, fett. Es gibt keine Fremdschriften und keine fremden Marken. Das Logo ist eine eigene Gestaltung.
-- **Dateien** unter `app-expo/assets/brand/`: `clubnesh-mark.svg` (nur Bildmarke, quadratisch), `clubnesh-logo.svg` (Bildmarke mit Schriftzug, Schrift in Pfade umgewandelt, damit sie überall gleich aussieht), dazu `clubnesh-logo.png` (Höhe 96 px, für 2x-Displays) und `clubnesh-mark-48.png` als Favicon. Die PNGs werden einmalig aus den SVGs erzeugt (z. B. mit `rsvg-convert` oder im Browser) und eingecheckt. Das Skript bzw. der Befehl kommt als Kommentar in eine `README.md` im Ordner.
+- **Gestaltung:** Die Farben kommen aus dem PayNesh-Logo, damit beide Produkte als Familie erkennbar sind: Grün `#2BC48A` ist die Hauptfarbe, Petrol `#1C6585` die Nebenfarbe. Die Bildmarke ist ein abgerundetes Quadrat in Grün. Darin steht ein weisses, nach rechts offenes "C" (Club). Im Bogen sitzt eine weisse Münze mit einem "N" (Nesh) in Petrol, angelehnt an die Münze im PayNesh-Logo. Rechts daneben steht der Schriftzug "Club" in Petrol und "Nesh" in Grün, serifenlos und fett, als selbst gezeichnete Linien. Es gibt keine Fremdschriften und keine fremden Marken. Das Logo ist eine eigene Gestaltung.
+- **Dateien** unter `app-expo/assets/brand/`: `clubnesh-mark.svg` (nur Bildmarke, quadratisch), `clubnesh-logo.svg` (Bildmarke mit Schriftzug, Schrift in Pfade umgewandelt, damit sie überall gleich aussieht), dazu `clubnesh-logo.png` (Höhe 96 px, für 2x-Displays), `clubnesh-mark-48.png` als Favicon und `clubnesh-mark-96.png` für den Kopf der Startseite. Die PNGs werden einmalig aus den SVGs erzeugt (z. B. mit `rsvg-convert` oder im Browser) und eingecheckt. Das Skript bzw. der Befehl kommt als Kommentar in eine `README.md` im Ordner.
 - **Einbindung:** Komponente `src/ui/BrandLogo.tsx` rendert auf Web `<Image source={require('../../assets/brand/clubnesh-logo.png')} />` mit `accessibilityLabel="ClubNesh"` und sonst den bisherigen Text-Schriftzug (Login) bzw. nichts. Verwendet wird sie in `login.tsx` (statt `styles.brand`-Text), `forgot-password.tsx`, `token/[token].tsx` und `select-club.tsx`. Das Favicon wird in `app.json` unter `web.favicon` auf `./assets/brand/clubnesh-mark-48.png` gesetzt. `assets/favicon.png` bleibt als Datei liegen, damit native Konfigurationen unberührt bleiben.
 - *Alternative:* SVG direkt über `react-native-svg` rendern. Verworfen, weil das ein neues natives Paket wäre und für eine statische Grafik das PNG reicht. Die SVGs bleiben die Quelle.
 
 ### 6. Texte
 Die neuen Schlüssel kommen unter `club.logo.*` in `de.json` (Vorlage) und `en.json`: `title`, `upload`, `replace`, `remove`, `removeConfirm`, `saved`, `removed`, `tooLarge`, `wrongType`, `alt`. Der bestehende i18n-Test prüft, dass beide Sprachen dieselben Schlüssel haben.
+
+### 7. Markenfarben im UI
+Die App übernimmt die Logofarben zurückhaltend in `src/ui/theme.ts`, damit sie in allen Elementen vertreten sind, ohne laut zu wirken. Das gilt auf allen Plattformen, weil die Komponenten gemeinsam sind.
+- **Petrol `#1C6585` ist `primary`:** Buttons, Links, ausgewählte Chips, aktiver Tab, Zurück-Pfeil. Weiss auf Petrol hat einen Kontrast von 6.5:1.
+- **Grün `#2BC48A` ist `accent`, nur dekorativ:** oberer Rand der Karten (3 px), Markierung links an Seiten- und Abschnittstiteln, obere Linie der Tab-Leiste, untere Linie im Kopf der Startseite, Schalter, Ladeanzeige. Für Text ist das Grün zu hell (2.2:1 auf Weiss). Grüner Text nutzt deshalb `success` `#147352`.
+- **Flächen:** `accentSoft` `#E6F6EE` für gedrückte Zeilen, den aktiven Tab und Erfolgsmeldungen, `selected` `#E3EEF3` (helles Petrol) für Infos, Hintergrund `#F3F7F6` leicht getönt.
+- Die Stack-Navigatoren nutzen gemeinsame `stackScreenOptions` aus dem Theme statt eigener Farbangaben.
 
 ## Risks / Trade-offs
 
@@ -51,6 +58,7 @@ Die neuen Schlüssel kommen unter `club.logo.*` in `de.json` (Vorlage) und `en.j
 - [`DocumentPicker` mit `type`-Filter verhindert im Browser nur die Auswahl im Dialog, nicht "Alle Dateien"] → Die App prüft zusätzlich, und das Backend prüft am Ende.
 - [Sehr breite oder sehr hohe Logos sehen im Kopf schlecht aus] → feste Höhe, maximale Breite, `contain`. Zuschneiden ist bewusst nicht vorgesehen (Non-Goal).
 - [Logo lädt bei jedem Öffnen der App neu (`no-cache`)] → Das ist eine Anfrage pro Sitzung bzw. Vereinswechsel, also akzeptabel. Ein ETag kann später im Backend dazukommen.
+- [Neue Farben ändern auch die nativen Apps] → Gewollt, weil das Theme gemeinsam ist. Logos bleiben trotzdem nur in der Web-Version.
 - [Selbst gestaltetes Logo gefällt nicht] → Die SVG-Quellen sind klein und leicht änderbar, und die Abnahme steht als eigener Task.
 
 ## Migration Plan

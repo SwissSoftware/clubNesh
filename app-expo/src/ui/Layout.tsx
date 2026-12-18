@@ -71,7 +71,14 @@ export function SwitchRow({ label, value, onChange, testID }: { label: string; v
   return (
     <View style={styles.switchRow}>
       <Text style={styles.switchLabel}>{label}</Text>
-      <Switch accessibilityLabel={label} value={value} onValueChange={onChange} testID={testID} />
+      <Switch
+        accessibilityLabel={label}
+        value={value}
+        onValueChange={onChange}
+        trackColor={{ true: colors.accent, false: colors.border }}
+        thumbColor={colors.surface}
+        testID={testID}
+      />
     </View>
   );
 }
@@ -86,9 +93,9 @@ export function KeyValue({ label, value }: { label: string; value: ReactNode }) 
 }
 
 const badgeTones = StyleSheet.create({
-  neutral: { backgroundColor: '#ECEEF1' },
+  neutral: { backgroundColor: '#ECF0EF' },
   info: { backgroundColor: colors.selected },
-  success: { backgroundColor: '#E6F4EA' },
+  success: { backgroundColor: colors.accentSoft },
   warning: { backgroundColor: '#FEF3E0' },
   danger: { backgroundColor: '#FCE8E6' },
 });
@@ -107,11 +114,21 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 1,
     borderColor: colors.border,
+    borderTopWidth: 3,
+    borderTopColor: colors.accent,
     padding: spacing.lg,
     gap: spacing.md,
   },
   cardTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
-  section: { fontSize: 17, fontWeight: '700', color: colors.text, marginTop: spacing.sm },
+  section: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: colors.text,
+    marginTop: spacing.sm,
+    borderLeftWidth: 3,
+    borderLeftColor: colors.accent,
+    paddingLeft: spacing.sm,
+  },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },
   item: {
     flexDirection: 'row',
@@ -124,7 +141,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.border,
   },
-  pressed: { backgroundColor: colors.selected },
+  pressed: { backgroundColor: colors.accentSoft },
   itemText: { flex: 1, gap: 2 },
   itemTitle: { fontSize: 16, color: colors.text },
   itemSubtitle: { fontSize: 13, color: colors.muted },

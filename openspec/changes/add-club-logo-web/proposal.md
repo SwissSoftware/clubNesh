@@ -7,8 +7,8 @@ Das Backend speichert das Vereinslogo bereits (`PUT/GET/DELETE /api/club/logo`, 
 ## What Changes
 
 - In der Web-Version kann der Vereinsadmin im Tab "Verein" das Vereinslogo hochladen, ersetzen und entfernen. Es gibt eine Vorschau, und Dateityp (PNG/JPG) und Grösse (max. 2 MB) werden schon vor dem Senden geprüft. Das Backend prüft weiterhin selbst.
-- In der Web-Version sehen alle angemeldeten Benutzer des Vereins (Vereinsadmin, Kassier, Trainer) das Vereinslogo im Kopf der Startseite neben dem Vereinsnamen und im Tab "Verein". Hat der Verein kein Logo, erscheint nur der Name wie bisher.
-- Neues Produktlogo für ClubNesh (Bildmarke und Schriftzug als SVG, dazu PNG-Varianten). Es erscheint in der Web-Version auf den Seiten ohne Anmeldung (Login, Passwort vergessen, Einladungs- bzw. Reset-Link), bei der Vereinsauswahl und als Favicon.
+- In der Web-Version sehen alle angemeldeten Benutzer des Vereins (Vereinsadmin, Kassier, Trainer) das Vereinslogo im Kopf der Startseite neben dem Vereinsnamen und im Tab "Verein". Hat der Verein kein Logo, erscheint nur der Name.
+- Neues Produktlogo für ClubNesh in den Farben von PayNesh (Grün als Haupt-, Petrol als Nebenfarbe, mit "C" und "N"; Bildmarke und Schriftzug als SVG, dazu PNG-Varianten). Es erscheint in der Web-Version auf den Seiten ohne Anmeldung (Login, Passwort vergessen, Einladungs- bzw. Reset-Link), bei der Vereinsauswahl, nach der Anmeldung oben links im Kopf der Startseite vor dem Vereinslogo und als Favicon.
 - Android und iOS bleiben vorerst unverändert. Dort gibt es keinen Upload, kein Vereinslogo und kein neues Produktlogo. App-Icon und Splash-Screen bleiben, wie sie sind.
 
 **Nicht Teil dieses Changes:** Logo auf den Rechnungs-PDFs (gehört zu Task 8.6 von `add-club-core-attendance-billing`), Logo in E-Mails, Vereinsfarben bzw. Theme pro Verein, native Apps, neue App-Icons für die Stores.

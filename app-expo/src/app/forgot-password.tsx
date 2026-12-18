@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { api } from '@/api/client';
-import { Button, Card, ErrorBanner, Notice, Screen, TextField, colors } from '@/ui';
+import { BrandLogo, Button, Card, ErrorBanner, Notice, Screen, TextField, colors } from '@/ui';
 
 export default function ForgotPasswordScreen() {
   const { t } = useTranslation();
@@ -30,6 +30,7 @@ export default function ForgotPasswordScreen() {
   return (
     <Screen>
       <View style={styles.center}>
+        <BrandLogo />
         <Card title={t('auth.forgot.title')}>
           {sent ? (
             <Notice tone="success" text={t('auth.forgot.sent')} />
@@ -59,6 +60,6 @@ export default function ForgotPasswordScreen() {
 }
 
 const styles = StyleSheet.create({
-  center: { width: '100%', maxWidth: 420, alignSelf: 'center', marginTop: 24 },
+  center: { width: '100%', maxWidth: 420, alignSelf: 'center', marginTop: 24, gap: 16 },
   link: { color: colors.primary, textAlign: 'center', paddingVertical: 8 },
 });

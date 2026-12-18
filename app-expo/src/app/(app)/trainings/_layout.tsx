@@ -1,7 +1,7 @@
 import { Stack } from 'expo-router';
 
-import { colors } from '@/ui';
+import { stackScreenOptions } from '@/ui';
 
 export default function TrainingsLayout() {
-  return <Stack screenOptions={{ headerTintColor: colors.primary, contentStyle: { backgroundColor: colors.background } }} />;
+  return <Stack screenOptions={stackScreenOptions} />;
 }

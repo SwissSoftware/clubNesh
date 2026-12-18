@@ -55,11 +55,11 @@ Das System SHALL in der Web-Version allen angemeldeten Benutzern des aktiven Ver
 
 #### Scenario: Kassier sieht das Logo
 - **WHEN** ein Kassier eines Vereins mit Logo die Startseite öffnet
-- **THEN** sieht er im Kopf das Vereinslogo neben dem Vereinsnamen
+- **THEN** sieht er im Kopf nach der ClubNesh-Bildmarke das Vereinslogo neben dem Vereinsnamen
 
 #### Scenario: Verein ohne Logo
 - **WHEN** ein Benutzer eines Vereins ohne Logo die Startseite öffnet
-- **THEN** zeigt der Kopf nur den Vereinsnamen wie bisher
+- **THEN** zeigt der Kopf die ClubNesh-Bildmarke und den Vereinsnamen, aber kein Vereinslogo
 
 ### Requirement: Logo des aktiven Vereins beim Vereinswechsel
 Das System MUST immer das Logo des gerade aktiven Vereins anzeigen. Nach einem Vereinswechsel oder einer Abmeldung MUST kein Logo des vorherigen Vereins mehr sichtbar sein.
@@ -69,15 +69,30 @@ Das System MUST immer das Logo des gerade aktiven Vereins anzeigen. Nach einem V
 - **THEN** zeigt die App nur den Namen von Verein B und nicht das Logo von Verein A
 
 ### Requirement: Produktlogo von ClubNesh
-Das System SHALL in der Web-Version das Produktlogo von ClubNesh (Bildmarke mit Schriftzug) auf den Seiten ohne Anmeldung (Login, Passwort vergessen, Link aus Einladung bzw. Passwort-Reset) und bei der Vereinsauswahl anzeigen. Der Browser-Tab MUST die Bildmarke als Favicon zeigen.
+Das System SHALL in der Web-Version das Produktlogo von ClubNesh (Bildmarke mit Schriftzug) auf den Seiten ohne Anmeldung (Login, Passwort vergessen, Link aus Einladung bzw. Passwort-Reset) und bei der Vereinsauswahl anzeigen. Nach der Anmeldung MUST der Kopf der Startseite oben links die ClubNesh-Bildmarke zeigen, vor dem Vereinslogo und dem Vereinsnamen. Der Browser-Tab MUST die Bildmarke als Favicon zeigen.
 
 #### Scenario: Login-Seite
 - **WHEN** jemand die Web-Version ohne Anmeldung öffnet
 - **THEN** sieht er über dem Login-Formular das ClubNesh-Logo, und der Browser-Tab zeigt das ClubNesh-Favicon
 
+#### Scenario: Startseite nach der Anmeldung
+- **WHEN** ein angemeldeter Benutzer die Startseite öffnet
+- **THEN** steht oben links im Kopf die ClubNesh-Bildmarke, rechts davon das Vereinslogo (falls vorhanden) und der Vereinsname
+
 #### Scenario: Vereinsauswahl
 - **WHEN** ein Benutzer mit Rollen in mehreren Vereinen nach dem Login die Vereinsauswahl sieht
 - **THEN** steht das ClubNesh-Logo über der Liste der Vereine
+
+### Requirement: Markenfarben im UI
+Das System SHALL die Farben des ClubNesh-Logos in der ganzen App zurückhaltend einsetzen: Petrol für Bedienelemente wie Buttons, Links und Auswahl, Grün als Akzent für Ränder, Markierungen, Schalter und Ladeanzeigen. Text MUST dabei mindestens einen Kontrast von 4.5:1 zum Hintergrund haben, das helle Grün MUST deshalb nicht für Text verwendet werden.
+
+#### Scenario: Karte mit Button
+- **WHEN** ein Benutzer eine Seite mit einer Karte und einem Haupt-Button öffnet
+- **THEN** hat die Karte oben einen grünen Rand, und der Button ist petrolfarben mit weisser Schrift
+
+#### Scenario: Erfolgsmeldung
+- **WHEN** die App eine Erfolgsmeldung zeigt
+- **THEN** erscheint sie auf hellgrünem Grund mit grünem Rand und dunkler, gut lesbarer Schrift
 
 ### Requirement: Logos vorerst nur in der Web-Version
 Das System MUST das Hochladen des Vereinslogos sowie die Anzeige von Vereinslogo und Produktlogo vorerst auf die Web-Version beschränken. In den Apps für Android und iOS MUST die Oberfläche unverändert bleiben.

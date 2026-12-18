@@ -3,9 +3,10 @@ import { Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useSession } from '@/auth/session';
+import { ClubLogoCard } from '@/features/club/ClubLogoCard';
 import { Button, Card, ListItem, Screen, useConfirm } from '@/ui';
 
-/** Club tab: who is signed in, switch club, logout, and the admin's audit log. */
+/** Club tab: the club logo, who is signed in, switch club, logout, and the admin's audit log. */
 export default function ClubScreen() {
   const { t } = useTranslation();
   const confirm = useConfirm();
@@ -17,6 +18,7 @@ export default function ClubScreen() {
 
   return (
     <Screen title={club?.name}>
+      <ClubLogoCard />
       <Card>
         <Text>{t('club.signedInAs', { email: me?.email ?? '' })}</Text>
         <Text>{t('club.roles', { roles: roles.map((role) => t(`roles.${role}`)).join(', ') })}</Text>

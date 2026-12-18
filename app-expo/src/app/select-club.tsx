@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useSession } from '@/auth/session';
 import { PlatformClubs } from '@/features/platform/PlatformClubs';
-import { Button, Card, ListItem, Notice, Screen, SectionTitle } from '@/ui';
+import { BrandLogo, Button, Card, ListItem, Notice, Screen, SectionTitle } from '@/ui';
 
 /**
  * Shown after login when the user has several clubs (or none) and on "switch club". The platform operator also creates
@@ -17,6 +17,7 @@ export default function SelectClubScreen() {
   return (
     <Screen>
       <View style={styles.center}>
+        <BrandLogo />
         <Text style={styles.title} accessibilityRole="header">{t('auth.club.title')}</Text>
         <Text>{t('auth.club.intro', { email: me?.email ?? '' })}</Text>
         {clubs.length === 0 ? (

@@ -7,7 +7,7 @@ import { api } from '@/api/client';
 import { useSession } from '@/auth/session';
 import type { LoginResponse, TokenInfo } from '@/auth/types';
 import { useLoad } from '@/lib/useLoad';
-import { Button, Card, ErrorBanner, Loading, Notice, Screen, TextField, colors } from '@/ui';
+import { BrandLogo, Button, Card, ErrorBanner, Loading, Notice, Screen, TextField, colors } from '@/ui';
 
 const MIN_LENGTH = 10;
 
@@ -85,6 +85,7 @@ export default function TokenScreen() {
   return (
     <Screen>
       <View style={styles.center}>
+        <BrandLogo />
         <Card>
           {content}
           {status !== 'signedIn' ? (
@@ -99,7 +100,7 @@ export default function TokenScreen() {
 }
 
 const styles = StyleSheet.create({
-  center: { width: '100%', maxWidth: 420, alignSelf: 'center', marginTop: 24 },
+  center: { width: '100%', maxWidth: 420, alignSelf: 'center', marginTop: 24, gap: 16 },
   title: { fontSize: 20, fontWeight: '700' },
   link: { color: colors.primary, textAlign: 'center', paddingVertical: 8 },
 });
