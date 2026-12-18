@@ -22,12 +22,14 @@ function hashToken(): string | null {
 function RootNavigator() {
   const { t } = useTranslation();
   const { status, club } = useSession();
-  const [pendingToken] = useState(hashToken);
+  const [pendingToken, setPendingToken] = useState(hashToken);
 
   useEffect(() => {
     if (status === 'loading' || !pendingToken) return;
     window.history.replaceState(null, '', window.location.pathname);
     router.replace({ pathname: '/token/[token]', params: { token: pendingToken } });
+    // Only once: setting the password signs in, and a status change must not lead back to the used link.
+    setPendingToken(null);
   }, [status, pendingToken]);
 
   if (status === 'loading') return <Loading />;
