@@ -205,5 +205,9 @@
     "titleHint": "E.g. “Sponsoring 2027”.",
     "draftHint": "The invoice is created as a draft. Then check the PDF preview and use “Issue and send”.",
     "create": "Create draft"
+  },
+  "mailQuota": {
+    "hint": "Sending quota: {{today}} e-mails go out today, the remaining {{rest}} probably by {{date}}.",
+    "expected": "expected on {{date}}"
   }
 }

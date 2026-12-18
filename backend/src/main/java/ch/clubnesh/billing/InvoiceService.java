@@ -46,6 +46,7 @@ import ch.clubnesh.common.ApiException;
 import ch.clubnesh.common.Counters;
 import ch.clubnesh.common.TenantContext;
 import ch.clubnesh.mail.MailOutbox;
+import ch.clubnesh.mail.MailQuota;
 import ch.clubnesh.mail.OutgoingMail;
 import ch.clubnesh.member.MemberService;
 
@@ -60,6 +61,8 @@ public class InvoiceService {
 	/** Outbox kind of invoice mails; the PDF is attached when the mail is sent. */
 	public static final String MAIL_KIND = "INVOICE";
 
+	static final String EMAIL_QUEUED = "EMAIL_QUEUED";
+
 	static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy");
 
 	private final JdbcClient jdbc;
@@ -67,12 +70,14 @@ public class InvoiceService {
 	private final Counters counters;
 	private final PaymentAccountService accounts;
 	private final MailOutbox outbox;
+	private final MailQuota mailQuota;
 	private final Audit audit;
 	private final Clock clock;
 
 	InvoiceService(JdbcClient jdbc, FeeService fees, Counters counters, PaymentAccountService accounts,
-			MailOutbox outbox, Audit audit, Clock clock) {
+			MailOutbox outbox, MailQuota mailQuota, Audit audit, Clock clock) {
 		this.jdbc = jdbc;
+		this.mailQuota = mailQuota;
 		this.fees = fees;
 		this.counters = counters;
 		this.accounts = accounts;
@@ -103,7 +108,7 @@ public class InvoiceService {
 	@Transactional(readOnly = true)
 	public List<Row> list(String state, UUID runId, LocalDate from, LocalDate to, String q) {
 		LocalDate today = today();
-		return jdbc.sql("""
+		List<Row> rows = jdbc.sql("""
 				SELECT i.id, i.run_id, r.title AS run_title, i.number, i.recipient_name, i.title, i.total, s.paid,
 				       s.open_amount, i.due_date, i.status, i.delivery_status, i.reminder_level
 				FROM invoice i JOIN invoice_payment_state s ON s.invoice_id = i.id
@@ -121,11 +126,15 @@ public class InvoiceService {
 					rs.getBigDecimal("open_amount"), rs.getObject("due_date", LocalDate.class), rs.getString("status"),
 					state(rs.getString("status"), rs.getBigDecimal("total"), rs.getBigDecimal("paid"),
 							rs.getObject("due_date", LocalDate.class), today),
-					rs.getString("delivery_status"), rs.getInt("reminder_level")))
+					rs.getString("delivery_status"), rs.getInt("reminder_level"), null))
 			.list()
 			.stream()
 			.filter(r -> state == null || state.isBlank() || r.state().name().equals(state))
 			.toList();
+		var expected = mailQuota.expectedDates(MAIL_KIND,
+				rows.stream().filter(r -> EMAIL_QUEUED.equals(r.deliveryStatus())).map(Row::id).toList());
+		return expected.isEmpty() ? rows
+				: rows.stream().map(r -> r.withExpectedSendDate(expected.get(r.id()))).toList();
 	}
 
 	static State state(String status, BigDecimal total, BigDecimal paid, LocalDate due, LocalDate today) {
@@ -168,7 +177,9 @@ public class InvoiceService {
 				paid, rs.getBigDecimal("open_amount"), rs.getObject("last_payment_date", LocalDate.class),
 				rs.getString("delivery_status"), rs.getString("delivery_error"),
 				rs.getObject("issued_at", OffsetDateTime.class), rs.getObject("cancelled_at", OffsetDateTime.class),
-				rs.getString("cancel_reason"), rs.getInt("reminder_level"));
+				rs.getString("cancel_reason"), rs.getInt("reminder_level"),
+				EMAIL_QUEUED.equals(rs.getString("delivery_status"))
+						? mailQuota.expectedDates(MAIL_KIND, List.of(id)).get(id) : null);
 	}
 
 	private List<Invoices.Line> lines(UUID invoiceId) {
@@ -215,7 +226,9 @@ public class InvoiceService {
 				       count(*) FILTER (WHERE delivery_status IN ('EMAIL_QUEUED', 'EMAIL_SENT')) AS emails,
 				       count(*) FILTER (WHERE delivery_status = 'PRINT' AND status <> 'CANCELLED') AS print,
 				       count(*) FILTER (WHERE delivery_status = 'EMAIL_FAILED') AS failed,
-				       coalesce(sum(total) FILTER (WHERE status <> 'CANCELLED'), 0) AS total
+				       coalesce(sum(total) FILTER (WHERE status <> 'CANCELLED'), 0) AS total,
+				       count(*) FILTER (WHERE status = 'DRAFT' AND shipping = 'EMAIL'
+				                        AND coalesce(recipient_email, '') <> '') AS draft_emails
 				FROM invoice WHERE run_id = ?""")
 			.param(id)
 			.query()
@@ -223,7 +236,7 @@ public class InvoiceService {
 		return new Run(r.id(), r.title(), r.referenceDate(), r.invoiceDate(), r.dueDate(), List.of(r.groupIds()),
 				r.status(), r.issueTotal(), r.issueDone(), r.issueError(), num(c.get("drafts")), num(c.get("issued")),
 				num(c.get("emails")), num(c.get("print")), num(c.get("failed")), (BigDecimal) c.get("total"),
-				r.createdAt(), r.issuedAt());
+				r.createdAt(), r.issuedAt(), num(c.get("draft_emails")));
 	}
 
 	/**

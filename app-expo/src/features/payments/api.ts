@@ -160,6 +160,8 @@ export type ReminderRow = {
   email: string | null;
   deliveryStatus: string | null;
   deliveryError: string | null;
+  /** Set while the e-mail waits for a later day of the sending quota (spec mail-delivery). */
+  expectedSendDate?: string | null;
 };
 
 export type InvoiceRun = { id: string; title: string; status: string };

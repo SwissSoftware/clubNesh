@@ -71,8 +71,27 @@ Alle Einstellungen des Backends haben das Präfix `CLUBNESH_`. Die Standardwerte
 | `CLUBNESH_SMTP_STARTTLS` | `false` | STARTTLS verwenden |
 | `CLUBNESH_SMTP_FROM` | `ClubNesh <noreply@clubnesh.ch>` | Absender der E-Mails |
 | `CLUBNESH_MAIL_BATCH_SIZE` | `30` | E-Mails pro Versanddurchgang |
+| `CLUBNESH_MAIL_DAILY_LIMIT` | `0` (unbegrenzt) | Tageskontingent des E-Mail-Anbieters für die ganze Instanz |
+| `CLUBNESH_MAIL_MONTHLY_LIMIT` | `0` (unbegrenzt) | Monatskontingent des E-Mail-Anbieters |
+| `CLUBNESH_MAIL_RATE_PER_SECOND` | `0` (unbegrenzt) | Höchstens so viele E-Mails pro Sekunde an den Anbieter |
+| `CLUBNESH_MAIL_PRIORITY_RESERVE` | `0` | Teil des Tageskontingents, der für Einladungen, Passwort-Resets und Datenexport-Links reserviert bleibt |
 
 Die Passwörter in den Standardwerten gelten nur für die lokale Entwicklungsdatenbank.
+
+### Versandkontingent (Resend-Gratiskonto)
+
+E-Mails über dem Kontingent bleiben in der Warteschlange und gehen automatisch am nächsten Tag (bzw. Monat) raus, ohne einen der drei Versuche zu verbrauchen. Tag und Monat beginnen um Mitternacht UTC (`clubnesh.mail.quota-zone`). Eine E-Mail, die nach 7 Tagen noch nicht versendet ist, gilt als fehlgeschlagen. Vor dem Versand eines Rechnungslaufs oder von Mahnungen zeigt die App, wie viele E-Mails heute rausgehen und wann die letzte voraussichtlich versendet wird.
+
+Werte für das Gratiskonto von Resend (vor dem Go-live auf <https://resend.com/pricing> prüfen) und Resend-SMTP:
+
+```sh
+CLUBNESH_SMTP_HOST=smtp.resend.com CLUBNESH_SMTP_PORT=587 CLUBNESH_SMTP_STARTTLS=true
+CLUBNESH_SMTP_USER=resend CLUBNESH_SMTP_PASSWORD=<API-Key>
+CLUBNESH_MAIL_DAILY_LIMIT=100 CLUBNESH_MAIL_MONTHLY_LIMIT=3000
+CLUBNESH_MAIL_RATE_PER_SECOND=2 CLUBNESH_MAIL_PRIORITY_RESERVE=10
+```
+
+Für ein höheres Kontingent (bezahlter Plan oder anderer Anbieter) genügt es, die Werte anzupassen oder auf `0` zu setzen und das Backend neu zu starten. Das Resend-Konto sollte nur für ClubNesh verwendet werden, sonst stimmt die eigene Zählung nicht.
 
 ## Tests
 

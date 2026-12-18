@@ -30,7 +30,7 @@ export function InvoiceDetail({ invoiceId }: { invoiceId: string }) {
           <Text style={styles.title}>{inv.number ? t('billing.invoice.numbered', { number: inv.number, title: inv.title }) : inv.title}</Text>
           <Row>
             <StateBadge state={inv.state} />
-            <DeliveryBadge status={inv.deliveryStatus} />
+            <DeliveryBadge status={inv.deliveryStatus} expectedSendDate={inv.expectedSendDate} />
           </Row>
         </Row>
         <KeyValue label={t('billing.invoice.invoiceDate')} value={formatDate(inv.invoiceDate)} />

@@ -12,6 +12,7 @@ import { Button, Card, EmptyState, ErrorBanner, KeyValue, Loading, Notice, Row, 
 import { NO_DEFAULT_ACCOUNT, feesApi, invoicesApi, runsApi, type InvoiceRow, type Run } from './api';
 import { DeliveryBadge, RunStatusBadge, StateBadge, useAction } from './common';
 import { ReviewList } from './FeePreview';
+import { quotaHint } from '../mail/api';
 
 type Props = {
   runId: string;
@@ -52,7 +53,8 @@ export function RunDetail({ runId, created, skipped, pollMs = 2000 }: Props) {
 
   const issue = async () => {
     const warning = reviewCount ? `\n\n${t('billing.run.issueReviewWarning', { count: reviewCount })}` : '';
-    const ok = await confirm(`${t('billing.run.issueConfirm', { count: run.drafts })}${warning}`, {
+    const quota = await quotaHint(t, run.draftEmails ?? 0);
+    const ok = await confirm(`${t('billing.run.issueConfirm', { count: run.drafts })}${warning}${quota ? `\n\n${quota}` : ''}`, {
       title: t('billing.run.issue'),
       confirmLabel: t('billing.run.issue'),
     });
@@ -140,7 +142,7 @@ export function RunDetail({ runId, created, skipped, pollMs = 2000 }: Props) {
           </Row>
           <Row>
             <StateBadge state={row.state} />
-            <DeliveryBadge status={row.deliveryStatus} />
+            <DeliveryBadge status={row.deliveryStatus} expectedSendDate={row.expectedSendDate} />
           </Row>
           <Row>
             <Button

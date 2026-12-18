@@ -62,6 +62,9 @@ function Reminders() {
                 t(`payments.level.${r.level}`),
                 formatDate(r.reminderDate),
                 r.email,
+                r.deliveryStatus === 'EMAIL_QUEUED' && r.expectedSendDate
+                  ? t('billing.mailQuota.expected', { date: formatDate(r.expectedSendDate) })
+                  : null,
                 r.deliveryError,
               ]
                 .filter(Boolean)

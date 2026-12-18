@@ -79,7 +79,7 @@ export function InvoiceList() {
               right={
                 <View style={styles.badges}>
                   <StateBadge state={r.state} />
-                  <DeliveryBadge status={r.deliveryStatus} />
+                  <DeliveryBadge status={r.deliveryStatus} expectedSendDate={r.expectedSendDate} />
                 </View>
               }
               onPress={() => router.push(`/finance/invoices/${r.id}`)}

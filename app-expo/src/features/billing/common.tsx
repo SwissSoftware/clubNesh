@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ApiError } from '@/api/client';
 import { useSession } from '@/auth/session';
-import { formatAmount } from '@/lib/format';
+import { formatAmount, formatDate } from '@/lib/format';
 import { Badge, Notice, Screen } from '@/ui';
 
 import type { DeliveryStatus, InvoiceState, RunStatus } from './api';
@@ -46,10 +46,17 @@ const deliveryTone: Record<DeliveryStatus, Tone> = {
   PRINT: 'warning',
 };
 
-export function DeliveryBadge({ status }: { status: DeliveryStatus }) {
+/** Delivery status; a queued e-mail waiting for a later day of the sending quota also shows the expected day. */
+export function DeliveryBadge({ status, expectedSendDate }: { status: DeliveryStatus; expectedSendDate?: string | null }) {
   const { t } = useTranslation();
   if (status === 'NONE') return null;
-  return <Badge label={t(`billing.delivery.${status}`)} tone={deliveryTone[status]} />;
+  const label = t(`billing.delivery.${status}`);
+  return (
+    <Badge
+      label={status === 'EMAIL_QUEUED' && expectedSendDate ? `${label}, ${t('billing.mailQuota.expected', { date: formatDate(expectedSendDate) })}` : label}
+      tone={deliveryTone[status]}
+    />
+  );
 }
 
 const runTone: Record<RunStatus, Tone> = { DRAFT: 'neutral', ISSUING: 'info', ISSUED: 'success' };

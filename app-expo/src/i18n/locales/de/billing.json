@@ -73,7 +73,7 @@
   },
   "delivery": {
     "NONE": "Nicht versandt",
-    "EMAIL_QUEUED": "E-Mail in Versand",
+    "EMAIL_QUEUED": "E-Mail in Warteschlange",
     "EMAIL_SENT": "Per E-Mail versandt",
     "EMAIL_FAILED": "Versand fehlgeschlagen",
     "PRINT": "Zum Drucken"
@@ -205,5 +205,9 @@
     "titleHint": "Z. B. «Sponsoring 2027».",
     "draftHint": "Die Rechnung wird als Entwurf erstellt. Danach PDF-Vorschau prüfen und «Freigeben und versenden».",
     "create": "Entwurf erstellen"
+  },
+  "mailQuota": {
+    "hint": "Versandkontingent: Heute gehen noch {{today}} E-Mails raus, die übrigen {{rest}} voraussichtlich bis {{date}}.",
+    "expected": "voraussichtlich am {{date}}"
   }
 }

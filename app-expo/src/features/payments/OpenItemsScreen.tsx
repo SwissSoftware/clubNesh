@@ -24,6 +24,7 @@ import {
   useConfirm,
 } from '@/ui';
 
+import { quotaHint } from '../mail/api';
 import { invoiceLabel, paymentsApi, type OpenItem, type ReminderResult } from './api';
 import { RequireFinance } from './RequireFinance';
 
@@ -65,8 +66,11 @@ function OpenItems() {
   const toggle = (id: string) => setSelected(selected.includes(id) ? selected.filter((s) => s !== id) : [...selected, id]);
 
   const send = async (reminderLevel: 1 | 2) => {
+    // Upper bound: recipients without e-mail go into the print PDF.
+    const quota = await quotaHint(t, visibleSelected.length);
     const ok = await confirm(
-      t(reminderLevel === 1 ? 'payments.openItems.confirmLevel1' : 'payments.openItems.confirmLevel2', { count: visibleSelected.length }),
+      t(reminderLevel === 1 ? 'payments.openItems.confirmLevel1' : 'payments.openItems.confirmLevel2', { count: visibleSelected.length }) +
+        (quota ? `\n\n${quota}` : ''),
       { confirmLabel: t('payments.openItems.send') },
     );
     if (!ok) return;

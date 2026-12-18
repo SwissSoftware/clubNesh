@@ -87,4 +87,41 @@ describe('RunDetail', () => {
     await fireEvent.press(screen.getByText('Zu den Vereinseinstellungen'));
     expect(router.push).toHaveBeenCalledWith('/club');
   });
+
+  it('shows the sending quota forecast in the confirm dialog and the expected day of waiting e-mails', async () => {
+    const { calls } = mockFetch({
+      'GET /api/invoice-runs/run-1': { body: { run: { ...baseRun, drafts: 150, draftEmails: 150 }, invoices: drafts } },
+      'POST /api/fees/preview': { body: { ...previewBody, reviews: [] } },
+      'GET /api/mail/forecast': { body: { limited: true, today: 90, lastDay: '2026-12-19' } },
+    });
+    await render(<RunDetail runId="run-1" />, { wrapper: withSession(testSession({}, ['TREASURER'])) });
+
+    await fireEvent.press(await screen.findByTestId('run-issue'));
+    expect(await screen.findByText(/Heute gehen noch 90 E-Mails raus, die übrigen 60 voraussichtlich bis 19\.12\.2026/)).toBeTruthy();
+    const forecast = calls.find((c) => c.path === '/api/mail/forecast');
+    expect(forecast).toBeTruthy();
+  });
+
+  it('shows no quota hint when the quota suffices', async () => {
+    mockFetch({
+      'GET /api/invoice-runs/run-1': { body: { run: { ...baseRun, draftEmails: 2 }, invoices: drafts } },
+      'POST /api/fees/preview': { body: { ...previewBody, reviews: [] } },
+      'GET /api/mail/forecast': { body: { limited: false, today: 2, lastDay: '2026-12-18' } },
+    });
+    await render(<RunDetail runId="run-1" />, { wrapper: withSession(testSession({}, ['TREASURER'])) });
+
+    await fireEvent.press(await screen.findByTestId('run-issue'));
+    expect(await screen.findByText(/2 Entwürfe jetzt freigeben und versenden\?/)).toBeTruthy();
+    expect(screen.queryByText(/Versandkontingent/)).toBeNull();
+  });
+
+  it('shows the expected send day of a waiting invoice', async () => {
+    const waiting = { ...row('i-1', 'Familie Muster', 300, 'OPEN', 'EMAIL_QUEUED', 1001), expectedSendDate: '2026-12-19' };
+    mockFetch({
+      'GET /api/invoice-runs/run-1': { body: { run: { ...baseRun, status: 'ISSUED', drafts: 0, issued: 1, emails: 1 }, invoices: [waiting] } },
+    });
+    await render(<RunDetail runId="run-1" />, { wrapper: withSession(testSession({}, ['TREASURER'])) });
+
+    expect(await screen.findByText('E-Mail in Warteschlange, voraussichtlich am 19.12.2026')).toBeTruthy();
+  });
 });

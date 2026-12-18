@@ -26,6 +26,7 @@ import ch.clubnesh.common.ApiException;
 import ch.clubnesh.common.TenantContext;
 import ch.clubnesh.mail.MailAttachments;
 import ch.clubnesh.mail.MailOutbox;
+import ch.clubnesh.mail.MailQuota;
 import ch.clubnesh.mail.MailStatusListener;
 import ch.clubnesh.mail.OutgoingMail;
 
@@ -53,19 +54,28 @@ public class ReminderService implements MailAttachments, MailStatusListener {
 	}
 
 	public record ReminderRow(UUID id, UUID invoiceId, Long number, String recipientName, int level,
-			LocalDate reminderDate, BigDecimal openAmount, String email, String deliveryStatus, String deliveryError) {
+			LocalDate reminderDate, BigDecimal openAmount, String email, String deliveryStatus, String deliveryError,
+			LocalDate expectedSendDate) {
+
+		ReminderRow withExpectedSendDate(LocalDate date) {
+			return new ReminderRow(id, invoiceId, number, recipientName, level, reminderDate, openAmount, email,
+					deliveryStatus, deliveryError, date);
+		}
+
 	}
 
 	private final JdbcClient jdbc;
 	private final InvoiceService invoices;
 	private final InvoicePdf pdf;
 	private final MailOutbox outbox;
+	private final MailQuota mailQuota;
 	private final Audit audit;
 	private final TransactionTemplate tx;
 	private final Clock clock;
 
-	ReminderService(JdbcClient jdbc, InvoiceService invoices, InvoicePdf pdf, MailOutbox outbox, Audit audit,
-			TransactionTemplate tx, Clock clock) {
+	ReminderService(JdbcClient jdbc, InvoiceService invoices, InvoicePdf pdf, MailOutbox outbox, MailQuota mailQuota,
+			Audit audit, TransactionTemplate tx, Clock clock) {
+		this.mailQuota = mailQuota;
 		this.jdbc = jdbc;
 		this.invoices = invoices;
 		this.pdf = pdf;
@@ -175,15 +185,19 @@ public class ReminderService implements MailAttachments, MailStatusListener {
 
 	@Transactional(readOnly = true)
 	public List<ReminderRow> list(UUID batchId, UUID invoiceId) {
-		return jdbc.sql("""
+		List<ReminderRow> rows = jdbc.sql("""
 				SELECT r.id, r.invoice_id, i.number, i.recipient_name, r.level, r.reminder_date, r.open_amount, r.email,
-				       r.delivery_status, r.delivery_error
+				       r.delivery_status, r.delivery_error, CAST(NULL AS date) AS expected_send_date
 				FROM reminder r JOIN invoice i ON i.id = r.invoice_id
 				WHERE (CAST(? AS uuid) IS NULL OR r.batch_id = ?) AND (CAST(? AS uuid) IS NULL OR r.invoice_id = ?)
 				ORDER BY r.created_at DESC, i.number""")
 			.params(batchId, batchId, invoiceId, invoiceId)
 			.query(ReminderRow.class)
 			.list();
+		var expected = mailQuota.expectedDates(MAIL_KIND,
+				rows.stream().filter(r -> "EMAIL_QUEUED".equals(r.deliveryStatus())).map(ReminderRow::id).toList());
+		return expected.isEmpty() ? rows
+				: rows.stream().map(r -> r.withExpectedSendDate(expected.get(r.id()))).toList();
 	}
 
 	/** The reminders of a batch that go by post, as one PDF. */

@@ -44,7 +44,7 @@ public final class Invoices {
 			LocalDate invoiceDate, LocalDate dueDate, Recipient recipient, Snapshot snapshot, List<Line> lines,
 			List<UUID> memberIds, BigDecimal total, BigDecimal paid, BigDecimal openAmount, LocalDate lastPaymentDate,
 			String deliveryStatus, String deliveryError, OffsetDateTime issuedAt, OffsetDateTime cancelledAt,
-			String cancelReason, int reminderLevel) {
+			String cancelReason, int reminderLevel, LocalDate expectedSendDate) {
 
 		public boolean issued() {
 			return ISSUED.equals(status);
@@ -52,10 +52,19 @@ public final class Invoices {
 
 	}
 
-	/** A row of the invoice overview. */
+	/**
+	 * A row of the invoice overview. {@code expectedSendDate} is set while the mail waits for a later day of the mail
+	 * quota (spec mail-delivery).
+	 */
 	public record Row(UUID id, UUID runId, String runTitle, Long number, String recipientName, String title,
 			BigDecimal total, BigDecimal paid, BigDecimal openAmount, LocalDate dueDate, String status, State state,
-			String deliveryStatus, int reminderLevel) {
+			String deliveryStatus, int reminderLevel, LocalDate expectedSendDate) {
+
+		Row withExpectedSendDate(LocalDate date) {
+			return new Row(id, runId, runTitle, number, recipientName, title, total, paid, openAmount, dueDate, status,
+					state, deliveryStatus, reminderLevel, date);
+		}
+
 	}
 
 	/** Changes to a draft. Null fields stay as they are; {@code lines} replaces all lines. */
@@ -76,7 +85,7 @@ public final class Invoices {
 	public record Run(UUID id, String title, LocalDate referenceDate, LocalDate invoiceDate, LocalDate dueDate,
 			List<UUID> groupIds, String status, int issueTotal, int issueDone, String issueError, int drafts,
 			int issued, int emails, int print, int failed, BigDecimal total, OffsetDateTime createdAt,
-			OffsetDateTime issuedAt) {
+			OffsetDateTime issuedAt, int draftEmails) {
 	}
 
 	/** Result of creating a run: the run, how many members were skipped, and the cases to check. */

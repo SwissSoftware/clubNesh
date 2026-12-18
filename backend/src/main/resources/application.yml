@@ -53,6 +53,18 @@ clubnesh:
     # Mails per scheduler run (rate limit) and pause between runs.
     batch-size: ${CLUBNESH_MAIL_BATCH_SIZE:30}
     interval: 10s
+    # Quota of the mail provider for the whole instance (all clubs); 0 = unlimited. Mails over the quota wait for the
+    # next day or month. See README, "Resend-Gratiskonto".
+    daily-limit: ${CLUBNESH_MAIL_DAILY_LIMIT:0}
+    monthly-limit: ${CLUBNESH_MAIL_MONTHLY_LIMIT:0}
+    # Mails per second handed to the provider; 0 = unlimited.
+    rate-per-second: ${CLUBNESH_MAIL_RATE_PER_SECOND:0}
+    # Part of the daily quota kept for invitations, password resets and data export links.
+    priority-reserve: ${CLUBNESH_MAIL_PRIORITY_RESERVE:0}
+    # Time zone in which the provider's day and month start.
+    quota-zone: UTC
+    # A mail not sent this long after it was queued is marked as failed.
+    max-age: 7d
   db:
     url: ${CLUBNESH_DB_URL:jdbc:postgresql://localhost:5433/clubnesh}
     # Platform operator actions: create and delete clubs, login before a club is chosen.

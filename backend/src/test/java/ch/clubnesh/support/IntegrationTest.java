@@ -80,6 +80,9 @@ public abstract class IntegrationTest {
 	protected ch.clubnesh.mail.MailOutbox outbox;
 
 	@Autowired
+	protected ch.clubnesh.mail.MailQuota mailQuota;
+
+	@Autowired
 	private PostgreSQLContainer postgres;
 
 	private JdbcClient superuser;
@@ -92,6 +95,9 @@ public abstract class IntegrationTest {
 		superuser().sql("DELETE FROM login_attempt").update();
 		superuser().sql("DELETE FROM mail_outbox").update();
 		mails.reset();
+		mailQuota.reset();
+		outbox.sleeper(d -> {
+		});
 	}
 
 	/** Sends all queued mails now (the scheduler is off in tests) and returns what was sent. */

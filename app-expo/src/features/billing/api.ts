@@ -107,6 +107,8 @@ export type Invoice = {
   cancelledAt: string | null;
   cancelReason: string | null;
   reminderLevel: number;
+  /** Set while the e-mail waits for a later day of the sending quota (spec mail-delivery). */
+  expectedSendDate?: string | null;
 };
 /** A row of the overview (`Invoices.Row`). */
 export type InvoiceRow = {
@@ -124,6 +126,7 @@ export type InvoiceRow = {
   state: InvoiceState;
   deliveryStatus: DeliveryStatus;
   reminderLevel: number;
+  expectedSendDate?: string | null;
 };
 export type DraftInput = {
   title?: string;
@@ -161,6 +164,8 @@ export type Run = {
   total: number;
   createdAt: string;
   issuedAt: string | null;
+  /** Drafts that will go by e-mail when issued. */
+  draftEmails?: number;
 };
 export type RunCreated = { run: Run; created: number; skippedMembers: number; reviews: PreviewReview[] };
 export type RunDetail = { run: Run; invoices: InvoiceRow[] };

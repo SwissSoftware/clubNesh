@@ -20,12 +20,13 @@ public class RecordingMailSender extends JavaMailSenderImpl {
 
 	private final List<Sent> sent = new ArrayList<>();
 	private final AtomicInteger failures = new AtomicInteger();
+	private volatile RuntimeException failure = new MailSendException("550 simulated SMTP failure");
 
 	@Override
 	public synchronized void send(MimeMessage message) {
 		if (failures.get() > 0) {
 			failures.decrementAndGet();
-			throw new MailSendException("550 simulated SMTP failure");
+			throw failure;
 		}
 		try {
 			message.saveChanges();
@@ -79,8 +80,21 @@ public class RecordingMailSender extends JavaMailSenderImpl {
 		return List.copyOf(sent);
 	}
 
-	/** The next {@code count} sends fail. */
+	/** The next {@code count} sends fail permanently (550). */
 	public void failNext(int count) {
+		failNext(count, 550, "simulated SMTP failure");
+	}
+
+	/** The next {@code count} sends fail with this SMTP code and text, e.g. {@code 451 "rate limit"}. */
+	public void failNext(int count, int code, String text) {
+		failure = new MailSendException(code + " " + text);
+		failures.set(count);
+	}
+
+	/** The next {@code count} sends fail because the SMTP server cannot be reached. */
+	public void failConnectionNext(int count) {
+		failure = new MailSendException("Mail server connection failed",
+				new jakarta.mail.MessagingException("Could not connect", new java.net.ConnectException("refused")));
 		failures.set(count);
 	}
 

@@ -69,6 +69,19 @@ describe('Open items', () => {
     expect(downloadFile).toHaveBeenCalledWith('/api/reminders/batches/batch-1/pdf', 'Erinnerungen-Druck.pdf');
   });
 
+  it('shows the sending quota forecast before sending reminders', async () => {
+    mockFetch({
+      'GET /api/open-items': { body: openItems },
+      'GET /api/invoice-runs': { body: [] },
+      'GET /api/mail/forecast': { body: { limited: true, today: 1, lastDay: '2026-12-19' } },
+    });
+    await render(<OpenItemsScreen />, { wrapper: withSession(testSession({}, ['TREASURER'])) });
+
+    await fireEvent.press(await screen.findByTestId('select-all'));
+    await fireEvent.press(screen.getByTestId('send-level-1'));
+    expect(await screen.findByText(/Heute gehen noch 1 E-Mails raus, die übrigen 1 voraussichtlich bis 19\.12\.2026/)).toBeTruthy();
+  });
+
   it('sends nothing without a selection', async () => {
     mockFetch({ 'GET /api/open-items': { body: openItems }, 'GET /api/invoice-runs': { body: [] } });
     await render(<OpenItemsScreen />, { wrapper: withSession(testSession({}, ['TREASURER'])) });
