@@ -24,7 +24,7 @@
 ## 4. E-Mails
 
 - [x] 4.1 Mail-Arten `EVENT_SIGNUP_CONFIRMATION`, `EVENT_SIGNUP_REMOVED` und `EVENT_CANCELLED` (Priorität 1, Antwortadresse des Vereins, eine Mail pro Person) mit Texten in `backend/src/main/resources/i18n` (de als Vorlage) anlegen. Prüfen mit Tests, die die Outbox-Einträge für Eintrag, Löschen einer Schicht, Entfernen durch den Admin und Absage des Anlasses zählen und prüfen
-- [ ] 4.2 Bestätigungs-Mail mit Anlass, Ort, Schichten in Europe/Zurich und persönlichem Link auf `CLUBNESH_APP_URL/e/signup/<token>`. Prüfen mit einem Test, der den gerenderten Text auf Zeiten und Link prüft, und von Hand in Mailpit
+- [x] 4.2 Bestätigungs-Mail mit Anlass, Ort, Schichten in Europe/Zurich und persönlichem Link auf `CLUBNESH_APP_URL/e/signup/<token>`. Prüfen mit einem Test, der den gerenderten Text auf Zeiten und Link prüft, und von Hand in Mailpit
 
 ## 5. Datenschutz und Export
 
@@ -34,21 +34,21 @@
 
 ## 6. App: Eventverwaltung
 
-- [ ] 6.1 API-Typen und Hooks unter `app-expo/src/features/events/` anlegen. Prüfen mit `npm run typecheck`
-- [ ] 6.2 Tab "Events" nur für ADMIN in `src/app/(app)/_layout.tsx` und Screen `events/index` (Liste mit Status, Datum und Besetzung) einbauen. Prüfen mit einem Jest-Test, dass der Tab nur bei ADMIN erscheint
-- [ ] 6.3 Screens `events/new` und `events/[id]` bauen: Anlass bearbeiten, Schichten verwalten, Statuswechsel mit Rückfrage bei Absage und beim Löschen einer besetzten Schicht, Besetzung mit Hervorhebung von Unterbesetzung, Mitglied-Markierung, Einträge von Hand, Link kopieren bzw. neu erzeugen, CSV-Download. Prüfen mit Jest-Tests unter `__tests__/events/` für Formularvalidierung und Unterbesetzung
-- [ ] 6.4 Texte in `de.json` und `en.json` ergänzen. Prüfen mit `__tests__/i18n.test.ts` (gleiche Schlüssel in beiden Sprachen)
+- [x] 6.1 API-Typen und Hooks unter `app-expo/src/features/events/` anlegen. Prüfen mit `npm run typecheck`
+- [x] 6.2 Tab "Events" nur für ADMIN in `src/app/(app)/_layout.tsx` und Screen `events/index` (Liste mit Status, Datum und Besetzung) einbauen. Prüfen mit einem Jest-Test, dass der Tab nur bei ADMIN erscheint
+- [x] 6.3 Screens `events/new` und `events/[id]` bauen: Anlass bearbeiten, Schichten verwalten, Statuswechsel mit Rückfrage bei Absage und beim Löschen einer besetzten Schicht, Besetzung mit Hervorhebung von Unterbesetzung, Mitglied-Markierung, Einträge von Hand, Link kopieren bzw. neu erzeugen, CSV-Download. Prüfen mit Jest-Tests unter `__tests__/events/` für Formularvalidierung und Unterbesetzung
+- [x] 6.4 Texte in `de.json` und `en.json` ergänzen. Prüfen mit `__tests__/i18n.test.ts` (gleiche Schlüssel in beiden Sprachen)
 
 ## 7. App: Öffentliche Seiten
 
-- [ ] 7.1 Seite `src/app/e/[token].tsx` ohne Session bauen: Vereinslogo und -name, Anlass, Schichten mit "noch X von Y frei" bzw. "voll", Formular mit Pflichtfeldern, Zustimmung mit Datenschutzhinweis inkl. 90-Tage-Frist, Honeypot, Meldungen bei voller Schicht bzw. doppeltem Eintrag, Zustand bei geschlossenem und abgesagtem Anlass. Prüfen mit Jest-Tests für Validierung und die Zustände
-- [ ] 7.2 Seite `src/app/e/signup/[token].tsx` bauen (eigene Einträge, Austragen einzeln bzw. alle, Hinweis nach dem Anmeldeschluss). Prüfen mit Jest-Tests für beide Zustände
-- [ ] 7.3 Sicherstellen, dass das Root-Layout die `/e/...`-Routen nicht auf den Login umleitet. Prüfen mit einem Jest-Test für die Navigation ohne Session
+- [x] 7.1 Seite `src/app/e/[token].tsx` ohne Session bauen: Vereinslogo und -name, Anlass, Schichten mit "noch X von Y frei" bzw. "voll", Formular mit Pflichtfeldern, Zustimmung mit Datenschutzhinweis inkl. 90-Tage-Frist, Honeypot, Meldungen bei voller Schicht bzw. doppeltem Eintrag, Zustand bei geschlossenem und abgesagtem Anlass. Prüfen mit Jest-Tests für Validierung und die Zustände
+- [x] 7.2 Seite `src/app/e/signup/[token].tsx` bauen (eigene Einträge, Austragen einzeln bzw. alle, Hinweis nach dem Anmeldeschluss). Prüfen mit Jest-Tests für beide Zustände
+- [x] 7.3 Sicherstellen, dass das Root-Layout die `/e/...`-Routen nicht auf den Login umleitet. Prüfen mit einem Jest-Test für die Navigation ohne Session
 
 ## 8. Integration
 
-- [ ] 8.1 End-to-End-Test im Backend: Anlass mit 2 Schichten anlegen, veröffentlichen, öffentlich eintragen, bis voll füllen, austragen, absagen, Outbox prüfen und Löschlauf ausführen. Prüfen mit `./mvnw verify` (grün)
-- [ ] 8.2 Manuell im Web (`npm run web` mit Backend und Mailpit) den ganzen Ablauf auf Handy-Breite prüfen: Link öffnen, eintragen, Bestätigung in Mailpit, Austrag über den Link, Besetzung beim Admin. Prüfen mit `npm run lint`, `npm run typecheck` und `npm test` (grün)
+- [x] 8.1 End-to-End-Test im Backend: Anlass mit 2 Schichten anlegen, veröffentlichen, öffentlich eintragen, bis voll füllen, austragen, absagen, Outbox prüfen und Löschlauf ausführen. Prüfen mit `./mvnw verify` (grün)
+- [x] 8.2 Manuell im Web (`npm run web` mit Backend und Mailpit) den ganzen Ablauf auf Handy-Breite prüfen: Link öffnen, eintragen, Bestätigung in Mailpit, Austrag über den Link, Besetzung beim Admin. Prüfen mit `npm run lint`, `npm run typecheck` und `npm test` (grün)
 
 ## Workflow follow-up
 

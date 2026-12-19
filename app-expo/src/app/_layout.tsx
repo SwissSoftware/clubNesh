@@ -2,7 +2,7 @@ import '@/i18n';
 
 import { Stack, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -22,15 +22,17 @@ function hashToken(): string | null {
 function RootNavigator() {
   const { t } = useTranslation();
   const { status, club } = useSession();
-  const [pendingToken, setPendingToken] = useState(hashToken);
+  // Only once: setting the password signs in, and a status change must not lead back to the used link.
+  const pendingToken = useRef<string | null | undefined>(undefined);
+  if (pendingToken.current === undefined) pendingToken.current = hashToken();
 
   useEffect(() => {
-    if (status === 'loading' || !pendingToken) return;
+    const token = pendingToken.current;
+    if (status === 'loading' || !token) return;
+    pendingToken.current = null;
     window.history.replaceState(null, '', window.location.pathname);
-    router.replace({ pathname: '/token/[token]', params: { token: pendingToken } });
-    // Only once: setting the password signs in, and a status change must not lead back to the used link.
-    setPendingToken(null);
-  }, [status, pendingToken]);
+    router.replace({ pathname: '/token/[token]', params: { token } });
+  }, [status]);
 
   if (status === 'loading') return <Loading />;
 
@@ -42,6 +44,9 @@ function RootNavigator() {
         <Stack.Screen name="forgot-password" options={{ title: t('auth.forgot.title') }} />
       </Stack.Protected>
       <Stack.Screen name="token/[token]" options={{ title: t('appTitle') }} />
+      {/* Public event pages (change add-event-staffing): open with or without login, never redirected. */}
+      <Stack.Screen name="e/[token]" options={{ title: t('events.public.pageTitle') }} />
+      <Stack.Screen name="e/signup/[token]" options={{ title: t('events.personal.pageTitle') }} />
       <Stack.Protected guard={signedIn && !club}>
         <Stack.Screen name="select-club" options={{ title: t('auth.club.title'), headerShown: false }} />
       </Stack.Protected>

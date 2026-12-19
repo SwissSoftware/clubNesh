@@ -14,11 +14,12 @@ import { colors } from '@/ui';
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
 /** Main navigation; each tab is shown only to the roles that may use it (the server checks the rights again). */
-const TABS: { name: string; label: string; icon: IconName; roles: Role[] | 'all' }[] = [
+export const TABS: { name: string; label: string; icon: IconName; roles: Role[] | 'all' }[] = [
   { name: 'index', label: 'nav.start', icon: 'home-outline', roles: 'all' },
   { name: 'members', label: 'nav.members', icon: 'people-outline', roles: ['ADMIN', 'TREASURER'] },
   { name: 'groups', label: 'nav.groups', icon: 'calendar-outline', roles: ['ADMIN', 'TRAINER'] },
   { name: 'finance', label: 'nav.finance', icon: 'cash-outline', roles: ['ADMIN', 'TREASURER'] },
+  { name: 'events', label: 'nav.events', icon: 'flag-outline', roles: ['ADMIN'] },
   { name: 'club', label: 'nav.club', icon: 'settings-outline', roles: 'all' },
 ];
 

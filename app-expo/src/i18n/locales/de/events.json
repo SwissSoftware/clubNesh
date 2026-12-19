@@ -1,0 +1,139 @@
+{
+  "adminOnly": "Anlässe sind nur für Admins sichtbar.",
+  "occupancy": "{{taken}}/{{needed}}",
+  "status": {
+    "DRAFT": "Entwurf",
+    "PUBLISHED": "Veröffentlicht",
+    "CLOSED": "Geschlossen",
+    "CANCELLED": "Abgesagt"
+  },
+  "list": {
+    "title": "Anlässe",
+    "new": "Neuer Anlass",
+    "empty": "Noch keine Anlässe. Lege einen Anlass an und füge Schichten hinzu."
+  },
+  "form": {
+    "newTitle": "Neuer Anlass",
+    "editTitle": "Anlass bearbeiten",
+    "title": "Titel",
+    "location": "Ort",
+    "description": "Beschreibung",
+    "startDate": "Beginn (Datum)",
+    "startTime": "Beginn (Zeit)",
+    "endDate": "Ende (Datum)",
+    "endTime": "Ende (Zeit)",
+    "deadlineDate": "Anmeldeschluss (Datum, optional)",
+    "deadlineTime": "Anmeldeschluss (Zeit)"
+  },
+  "detail": {
+    "title": "Anlass",
+    "when": "Wann",
+    "deadline": "Anmeldeschluss",
+    "noDeadline": "keiner (bis Beginn der Schicht)",
+    "publish": "Veröffentlichen",
+    "close": "Schliessen",
+    "reopen": "Wieder öffnen",
+    "toDraft": "Zurück zu Entwurf",
+    "cancel": "Absagen",
+    "cancelConfirm_one": "Anlass absagen? Die eingetragene Person erhält eine Absage per E-Mail. Das kann nicht rückgängig gemacht werden.",
+    "cancelConfirm_other": "Anlass absagen? Alle {{count}} Einträge erhalten eine Absage per E-Mail (eine pro Person). Das kann nicht rückgängig gemacht werden.",
+    "deleteConfirm": "\"{{title}}\" mit allen Schichten und Einträgen löschen? Es werden keine E-Mails versendet.",
+    "purged": "Die Kontaktdaten der Helfer wurden am {{date}} gelöscht. Die Besetzung bleibt sichtbar.",
+    "exportCsv": "CSV exportieren",
+    "notify": "Betroffene beim Entfernen per E-Mail informieren"
+  },
+  "link": {
+    "title": "Link für Helfer",
+    "copy": "Link kopieren",
+    "copied": "Link kopiert.",
+    "renew": "Neuen Link erzeugen",
+    "renewConfirm": "Neuen Link erzeugen? Der bisherige Link funktioniert danach nicht mehr.",
+    "draftHint": "Der Link funktioniert erst, wenn der Anlass veröffentlicht ist."
+  },
+  "shift": {
+    "sectionTitle": "Schichten",
+    "empty": "Noch keine Schichten. Zum Veröffentlichen braucht es mindestens eine.",
+    "newTitle": "Schicht hinzufügen",
+    "editTitle": "Schicht bearbeiten",
+    "task": "Aufgabe",
+    "taskPlaceholder": "z. B. Bar, Kasse, Aufbau",
+    "description": "Beschreibung (optional)",
+    "date": "Datum",
+    "from": "Von",
+    "to": "Bis",
+    "needed": "Personen",
+    "overMidnight": "Das Ende liegt vor dem Beginn: Die Schicht endet am nächsten Tag.",
+    "add": "Schicht hinzufügen",
+    "understaffed": "Unterbesetzt",
+    "missing_one": "Es fehlt noch 1 Person.",
+    "missing_other": "Es fehlen noch {{count}} Personen.",
+    "up": "Nach oben",
+    "down": "Nach unten",
+    "deleteConfirm": "Schicht \"{{task}}\" löschen?",
+    "deleteOccupiedConfirm_one": "In \"{{task}}\" ist 1 Person eingetragen. Schicht löschen? Die Person erhält eine E-Mail, dass ihr Einsatz entfällt.",
+    "deleteOccupiedConfirm_other": "In \"{{task}}\" sind {{count}} Personen eingetragen. Schicht löschen? Alle erhalten eine E-Mail, dass ihr Einsatz entfällt.",
+    "deleteOccupiedSilentConfirm_one": "In \"{{task}}\" ist 1 Person eingetragen. Schicht ohne E-Mail löschen?",
+    "deleteOccupiedSilentConfirm_other": "In \"{{task}}\" sind {{count}} Personen eingetragen. Schicht ohne E-Mail löschen?"
+  },
+  "signup": {
+    "anonymous": "(Daten gelöscht)",
+    "at": "eingetragen {{date}}",
+    "member": "Mitglied: {{name}}",
+    "guardianOf": "Erziehungsberechtigt: {{name}}",
+    "byAdmin": "von Hand",
+    "remove": "Entfernen",
+    "removeConfirm": "{{name}} aus der Schicht entfernen?",
+    "removeConfirmMail": "{{name}} aus der Schicht entfernen? Die Person erhält eine E-Mail, dass ihr Einsatz entfällt."
+  },
+  "manual": {
+    "title": "Person eintragen",
+    "add": "Person eintragen",
+    "save": "Eintragen",
+    "sendMail": "Bestätigung per E-Mail senden"
+  },
+  "signupForm": {
+    "firstName": "Vorname",
+    "lastName": "Nachname",
+    "email": "E-Mail",
+    "phone": "Telefon",
+    "comment": "Bemerkung (optional)"
+  },
+  "public": {
+    "pageTitle": "Helfereinsatz",
+    "notFound": "Anlass nicht gefunden. Bitte prüfe den Link oder frage beim Verein nach.",
+    "deadline": "Anmeldeschluss: {{date}}",
+    "cancelled": "Dieser Anlass wurde abgesagt.",
+    "closed": "Für diesen Anlass sind keine Einträge mehr möglich.",
+    "shifts": "Schichten",
+    "free": "noch {{free}} von {{needed}} frei",
+    "full": "voll",
+    "formTitle": "Eintragen",
+    "privacy": "Datenschutz: {{club}} verwendet deinen Namen, deine E-Mail-Adresse und Telefonnummer nur für die Organisation dieses Anlasses. Andere Helfer sehen deine Daten nicht. {{days}} Tage nach dem Anlass werden sie automatisch gelöscht. Über den Link in der Bestätigungs-E-Mail kannst du dich bis zum Anmeldeschluss wieder austragen.",
+    "consent": "Ich bin mit dem Datenschutzhinweis einverstanden.",
+    "submit": "Eintragen",
+    "thanks": "Danke! Du bist eingetragen. Eine Bestätigung ist an {{email}} unterwegs."
+  },
+  "personal": {
+    "pageTitle": "Meine Einsätze",
+    "notFound": "Dieser Link ist ungültig oder abgelaufen.",
+    "title": "Meine Einsätze",
+    "for": "Eingetragen als {{name}}",
+    "none": "Du bist in keiner Schicht mehr eingetragen.",
+    "withdraw": "Austragen",
+    "withdrawAll": "Aus allen Schichten austragen",
+    "withdrawConfirm": "Aus der Schicht \"{{task}}\" austragen?",
+    "withdrawAllConfirm": "Aus allen Schichten austragen?",
+    "tooLate": "Austragen ist nicht mehr möglich. Bitte melde dich bei {{club}}."
+  },
+  "errors": {
+    "required": "Pflichtfeld.",
+    "dateAndTime": "Datum und Zeit angeben oder beide leer lassen.",
+    "endBeforeStart": "Das Ende muss nach dem Beginn liegen.",
+    "neededMin": "Mindestens 1 Person.",
+    "email": "Bitte eine gültige E-Mail-Adresse angeben.",
+    "emailOrPhone": "Bitte E-Mail oder Telefon angeben.",
+    "consent": "Bitte dem Datenschutzhinweis zustimmen.",
+    "noShift": "Bitte mindestens eine Schicht wählen.",
+    "tooManyShifts": "Höchstens {{max}} Schichten auf einmal."
+  }
+}

@@ -19,7 +19,16 @@
     "PAYMENT_IMPORT_UNDONE": "Payment import undone",
     "PAYMENT_MANUAL": "Payment recorded",
     "PAYMENT_SETTLED": "Payment settled",
-    "REMINDERS_SENT": "Reminders sent"
+    "REMINDERS_SENT": "Reminders sent",
+    "EVENT_PUBLISHED": "Event published",
+    "EVENT_CLOSED": "Event closed",
+    "EVENT_CANCELLED": "Event cancelled",
+    "EVENT_STATUS_CHANGED": "Event status changed",
+    "EVENT_DELETED": "Event deleted",
+    "EVENT_LINK_RENEWED": "Event link renewed",
+    "EVENT_SHIFT_DELETED": "Staffed shift deleted",
+    "EVENT_SIGNUP_ADDED": "Helper added",
+    "EVENT_SIGNUP_REMOVED": "Helper removed"
   },
   "detail": {
     "amount": "Amount",
@@ -37,6 +46,12 @@
     "anonymized": "anonymized",
     "importId": "Import",
     "runId": "Run",
-    "admin": "Admin"
+    "admin": "Admin",
+    "title": "Event",
+    "from": "from",
+    "to": "to",
+    "shift": "Shift",
+    "signups": "Entries",
+    "name": "Name"
   }
 }

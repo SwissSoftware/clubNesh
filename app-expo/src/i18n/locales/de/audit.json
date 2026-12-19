@@ -19,7 +19,16 @@
     "PAYMENT_IMPORT_UNDONE": "Zahlungsimport rückgängig",
     "PAYMENT_MANUAL": "Zahlung erfasst",
     "PAYMENT_SETTLED": "Zahlung erledigt",
-    "REMINDERS_SENT": "Erinnerungen versendet"
+    "REMINDERS_SENT": "Erinnerungen versendet",
+    "EVENT_PUBLISHED": "Anlass veröffentlicht",
+    "EVENT_CLOSED": "Anlass geschlossen",
+    "EVENT_CANCELLED": "Anlass abgesagt",
+    "EVENT_STATUS_CHANGED": "Status des Anlasses geändert",
+    "EVENT_DELETED": "Anlass gelöscht",
+    "EVENT_LINK_RENEWED": "Link des Anlasses neu erzeugt",
+    "EVENT_SHIFT_DELETED": "Besetzte Schicht gelöscht",
+    "EVENT_SIGNUP_ADDED": "Helfer eingetragen",
+    "EVENT_SIGNUP_REMOVED": "Helfer entfernt"
   },
   "detail": {
     "amount": "Betrag",
@@ -37,6 +46,12 @@
     "anonymized": "anonymisiert",
     "importId": "Import",
     "runId": "Lauf",
-    "admin": "Admin"
+    "admin": "Admin",
+    "title": "Anlass",
+    "from": "von",
+    "to": "zu",
+    "shift": "Schicht",
+    "signups": "Einträge",
+    "name": "Name"
   }
 }

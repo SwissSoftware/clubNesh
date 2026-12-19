@@ -6,6 +6,7 @@ import de from './locales/de.json';
 import deAttendance from './locales/de/attendance.json';
 import deAudit from './locales/de/audit.json';
 import deBilling from './locales/de/billing.json';
+import deEvents from './locales/de/events.json';
 import deGroups from './locales/de/groups.json';
 import deMembers from './locales/de/members.json';
 import dePayments from './locales/de/payments.json';
@@ -13,6 +14,7 @@ import en from './locales/en.json';
 import enAttendance from './locales/en/attendance.json';
 import enAudit from './locales/en/audit.json';
 import enBilling from './locales/en/billing.json';
+import enEvents from './locales/en/events.json';
 import enGroups from './locales/en/groups.json';
 import enMembers from './locales/en/members.json';
 import enPayments from './locales/en/payments.json';
@@ -32,6 +34,7 @@ export const resources = {
       billing: deBilling,
       payments: dePayments,
       audit: deAudit,
+      events: deEvents,
     },
   },
   en: {
@@ -43,6 +46,7 @@ export const resources = {
       billing: enBilling,
       payments: enPayments,
       audit: enAudit,
+      events: enEvents,
     },
   },
 } as const;

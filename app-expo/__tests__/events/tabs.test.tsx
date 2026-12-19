@@ -1,0 +1,42 @@
+import { Text } from 'react-native';
+import { renderRouter, screen } from 'expo-router/testing-library';
+
+import AppLayout from '@/app/(app)/_layout';
+import type { Role } from '@/auth/types';
+
+import { mockFetch } from '../support/fetch';
+import { testSession, withSession } from '../support/session';
+
+const page = (name: string) => () => <Text>{name}</Text>;
+
+async function renderTabs(roles: Role[]) {
+  mockFetch({ 'GET /api/events': { body: [] } });
+  await renderRouter(
+    {
+      '(app)/_layout': AppLayout,
+      '(app)/index': page('Startseite'),
+      '(app)/members/index': page('Mitgliederliste'),
+      '(app)/groups/index': page('Gruppenliste'),
+      '(app)/finance/index': page('Finanzseite'),
+      '(app)/events/index': page('Eventliste'),
+      '(app)/club/index': page('Vereinsseite'),
+      '(app)/trainings/index': page('Training'),
+    },
+    { initialUrl: '/', wrapper: withSession(testSession({}, roles)) },
+  );
+}
+
+describe('Events tab', () => {
+  it('is shown to admins', async () => {
+    await renderTabs(['ADMIN']);
+    expect(await screen.findByText('Startseite')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Events/ })).toBeTruthy();
+  });
+
+  it.each<Role[]>([['TRAINER'], ['TREASURER'], ['TRAINER', 'TREASURER']])('is hidden for %s', async (...roles) => {
+    await renderTabs(roles);
+    expect(await screen.findByText('Startseite')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Events/ })).toBeNull();
+    expect(screen.getByRole('button', { name: /Verein/ })).toBeTruthy();
+  });
+});

@@ -83,7 +83,22 @@ class EventMailTest extends EventTestSupport {
 			.contains("Samstag, 19.06.2027, 14:00–Sonntag, 20.06.2027, 00:00\nTurnhalle Nord")
 			.contains("- Bar: Samstag, 19.06.2027, 18:00–21:00\n- Abbau: Samstag, 19.06.2027, 23:00–Sonntag, 20.06.2027, 00:00")
 			.contains("http://localhost:5180/e/signup/" + personal + "\n")
-			.endsWith("Freundliche Grüsse\nTanzverein Muster");
+			.endsWith("\n\nBei Fragen antworten Sie einfach auf diese E-Mail.\n\nFreundliche Grüsse\nTanzverein Muster");
+	}
+
+	@Test
+	void withoutContactAddressNoReplyHint() throws Exception {
+		superuser().sql("UPDATE club SET contact_email = NULL WHERE id = ?").param(club).update();
+		signup(token, "Lea", "Helfer", "lea@example.ch", bar).andExpect(status().isCreated());
+		setStatus(event, "CANCELLED").andExpect(status().isOk());
+
+		var sent = deliverMails();
+
+		assertThat(sent).hasSize(2).allSatisfy(mail -> {
+			assertThat(mail.replyTo()).isNull();
+			assertThat(mail.body()).doesNotContain("antworten").doesNotContain("\n\n\n")
+				.endsWith("\n\nFreundliche Grüsse\nTanzverein Muster");
+		});
 	}
 
 }

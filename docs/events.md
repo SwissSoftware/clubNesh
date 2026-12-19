@@ -43,7 +43,8 @@ bis zum selben Zeitpunkt, auch wenn der Admin den Anlass geschlossen hat.
 
 `EVENT_SIGNUP_CONFIRMATION` (Eintrag), `EVENT_SIGNUP_REMOVED` (Schicht gelöscht oder Eintrag vom Admin entfernt) und
 `EVENT_CANCELLED` (Absage, eine pro Person) laufen mit Priorität 1 über die Outbox und zählen zum Mail-Kontingent.
-Antwortadresse ist die Kontaktadresse des Vereins. Die Texte stehen in
+Antwortadresse ist die Kontaktadresse des Vereins. Hat der Verein keine, fehlt die Antwortadresse, und der Satz
+"Bei Fragen antworten Sie einfach auf diese E-Mail." entfällt (`mail.event.replyHint`). Die Texte stehen in
 `backend/src/main/resources/i18n/messages.properties` (`mail.event.*`).
 
 ## Löschlauf

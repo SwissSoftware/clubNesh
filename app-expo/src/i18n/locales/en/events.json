@@ -1,0 +1,139 @@
+{
+  "adminOnly": "Events are only visible to admins.",
+  "occupancy": "{{taken}}/{{needed}}",
+  "status": {
+    "DRAFT": "Draft",
+    "PUBLISHED": "Published",
+    "CLOSED": "Closed",
+    "CANCELLED": "Cancelled"
+  },
+  "list": {
+    "title": "Events",
+    "new": "New event",
+    "empty": "No events yet. Create an event and add shifts."
+  },
+  "form": {
+    "newTitle": "New event",
+    "editTitle": "Edit event",
+    "title": "Title",
+    "location": "Location",
+    "description": "Description",
+    "startDate": "Start (date)",
+    "startTime": "Start (time)",
+    "endDate": "End (date)",
+    "endTime": "End (time)",
+    "deadlineDate": "Signup deadline (date, optional)",
+    "deadlineTime": "Signup deadline (time)"
+  },
+  "detail": {
+    "title": "Event",
+    "when": "When",
+    "deadline": "Signup deadline",
+    "noDeadline": "none (until the shift starts)",
+    "publish": "Publish",
+    "close": "Close",
+    "reopen": "Reopen",
+    "toDraft": "Back to draft",
+    "cancel": "Cancel event",
+    "cancelConfirm_one": "Cancel the event? The person signed up gets a cancellation by e-mail. This cannot be undone.",
+    "cancelConfirm_other": "Cancel the event? All {{count}} entries get a cancellation by e-mail (one per person). This cannot be undone.",
+    "deleteConfirm": "Delete \"{{title}}\" with all shifts and entries? No e-mails are sent.",
+    "purged": "The helpers' contact data was deleted on {{date}}. The staffing numbers remain.",
+    "exportCsv": "Export CSV",
+    "notify": "Inform people by e-mail when removing them"
+  },
+  "link": {
+    "title": "Link for helpers",
+    "copy": "Copy link",
+    "copied": "Link copied.",
+    "renew": "Create new link",
+    "renewConfirm": "Create a new link? The current link stops working.",
+    "draftHint": "The link only works once the event is published."
+  },
+  "shift": {
+    "sectionTitle": "Shifts",
+    "empty": "No shifts yet. Publishing needs at least one.",
+    "newTitle": "Add shift",
+    "editTitle": "Edit shift",
+    "task": "Task",
+    "taskPlaceholder": "e.g. bar, cash desk, setup",
+    "description": "Description (optional)",
+    "date": "Date",
+    "from": "From",
+    "to": "To",
+    "needed": "People",
+    "overMidnight": "The end is before the start: the shift ends on the next day.",
+    "add": "Add shift",
+    "understaffed": "Understaffed",
+    "missing_one": "1 more person needed.",
+    "missing_other": "{{count}} more people needed.",
+    "up": "Move up",
+    "down": "Move down",
+    "deleteConfirm": "Delete shift \"{{task}}\"?",
+    "deleteOccupiedConfirm_one": "1 person is signed up for \"{{task}}\". Delete the shift? The person gets an e-mail that the shift is cancelled.",
+    "deleteOccupiedConfirm_other": "{{count}} people are signed up for \"{{task}}\". Delete the shift? Everyone gets an e-mail that the shift is cancelled.",
+    "deleteOccupiedSilentConfirm_one": "1 person is signed up for \"{{task}}\". Delete the shift without e-mail?",
+    "deleteOccupiedSilentConfirm_other": "{{count}} people are signed up for \"{{task}}\". Delete the shift without e-mail?"
+  },
+  "signup": {
+    "anonymous": "(data deleted)",
+    "at": "signed up {{date}}",
+    "member": "Member: {{name}}",
+    "guardianOf": "Guardian of: {{name}}",
+    "byAdmin": "by hand",
+    "remove": "Remove",
+    "removeConfirm": "Remove {{name}} from the shift?",
+    "removeConfirmMail": "Remove {{name}} from the shift? The person gets an e-mail that the shift is cancelled."
+  },
+  "manual": {
+    "title": "Add a person",
+    "add": "Add a person",
+    "save": "Add",
+    "sendMail": "Send confirmation by e-mail"
+  },
+  "signupForm": {
+    "firstName": "First name",
+    "lastName": "Last name",
+    "email": "E-mail",
+    "phone": "Phone",
+    "comment": "Comment (optional)"
+  },
+  "public": {
+    "pageTitle": "Volunteering",
+    "notFound": "Event not found. Please check the link or ask the club.",
+    "deadline": "Signup deadline: {{date}}",
+    "cancelled": "This event has been cancelled.",
+    "closed": "Signing up for this event is no longer possible.",
+    "shifts": "Shifts",
+    "free": "{{free}} of {{needed}} places free",
+    "full": "full",
+    "formTitle": "Sign up",
+    "privacy": "Privacy: {{club}} uses your name, e-mail address and phone number only to organise this event. Other helpers do not see your data. It is deleted automatically {{days}} days after the event. With the link in the confirmation e-mail you can withdraw until the signup deadline.",
+    "consent": "I agree to the privacy notice.",
+    "submit": "Sign up",
+    "thanks": "Thank you! You are signed up. A confirmation is on its way to {{email}}."
+  },
+  "personal": {
+    "pageTitle": "My shifts",
+    "notFound": "This link is invalid or has expired.",
+    "title": "My shifts",
+    "for": "Signed up as {{name}}",
+    "none": "You are no longer signed up for any shift.",
+    "withdraw": "Withdraw",
+    "withdrawAll": "Withdraw from all shifts",
+    "withdrawConfirm": "Withdraw from the shift \"{{task}}\"?",
+    "withdrawAllConfirm": "Withdraw from all shifts?",
+    "tooLate": "Withdrawing is no longer possible. Please contact {{club}}."
+  },
+  "errors": {
+    "required": "Required.",
+    "dateAndTime": "Enter date and time or leave both empty.",
+    "endBeforeStart": "The end must be after the start.",
+    "neededMin": "At least 1 person.",
+    "email": "Please enter a valid e-mail address.",
+    "emailOrPhone": "Please enter an e-mail or phone number.",
+    "consent": "Please agree to the privacy notice.",
+    "noShift": "Please choose at least one shift.",
+    "tooManyShifts": "At most {{max}} shifts at once."
+  }
+}

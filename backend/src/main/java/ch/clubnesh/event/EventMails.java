@@ -59,7 +59,7 @@ class EventMails {
 		var club = club();
 		var event = event(eventId);
 		String body = texts.get("mail.event.confirmation.body", greeting(firstName), event.title(), club.name(),
-				place(event), shiftList(shifts), personalUrl(accessToken), club.name());
+				place(event), shiftList(shifts), personalUrl(accessToken), club.name(), replyHint(club));
 		queue(club, CONFIRMATION, personId, email, texts.get("mail.event.confirmation.subject", event.title()), body);
 	}
 
@@ -86,7 +86,7 @@ class EventMails {
 		var club = club();
 		var event = event(eventId);
 		String body = texts.get("mail.event.removed.body", greeting(firstName), event.title(), shiftList(List.of(shift)),
-				club.name());
+				club.name(), replyHint(club));
 		queue(club, REMOVED, refId, email, texts.get("mail.event.removed.subject", event.title()), body);
 	}
 
@@ -106,7 +106,7 @@ class EventMails {
 			.query(Helper.class)
 			.list()
 			.forEach(h -> queue(club, CANCELLED, h.personId(), h.email(), subject, texts.get("mail.event.cancelled.body",
-					greeting(h.firstName()), event.title(), place(event), club.name())));
+					greeting(h.firstName()), event.title(), place(event), club.name(), replyHint(club))));
 	}
 
 	String personalUrl(String token) {
@@ -115,6 +115,11 @@ class EventMails {
 
 	private void queue(Club club, String kind, UUID refId, String to, String subject, String body) {
 		outbox.queue(new OutgoingMail(TenantContext.require(), kind, refId, to, club.contactEmail(), subject, body));
+	}
+
+	/** "Reply to this mail" only makes sense if the club has a contact address for the Reply-To. */
+	private String replyHint(Club club) {
+		return club.contactEmail() == null || club.contactEmail().isBlank() ? "" : texts.get("mail.event.replyHint");
 	}
 
 	private String greeting(String firstName) {
