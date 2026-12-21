@@ -14,7 +14,7 @@
 
 ## 3. Integration
 
-- [ ] 3.1 Im Browser (`npm run web`) und in einer nativen Vorschau (Expo Go oder Simulator) alle Tabs und je eine Unterseite durchgehen. Prüfen: Web zeigt rechts oben auf jeder Seite das Logo mit Schriftzug, die App nur die Bildmarke. Web zeigt auf allen Tabs ausser Start links das Vereinslogo vor dem Seitentitel (ohne Vereinsnamen), die Startseite Vereinslogo und Namen. Zurück-Pfeil und Titel bleiben links, die Startseite zeigt die Marke nicht doppelt, und Login sowie Vereinsauswahl sehen in der App unverändert aus. `npm run lint`, `npm run typecheck`, `npm test` und `npm run build:web` sind grün.
+- [x] 3.1 Im Browser (`npm run web`) und in einer nativen Vorschau (Expo Go oder Simulator) alle Tabs und je eine Unterseite durchgehen. Prüfen: Web zeigt rechts oben auf jeder Seite das Logo mit Schriftzug, die App nur die Bildmarke. Web zeigt auf allen Tabs ausser Start links das Vereinslogo vor dem Seitentitel (ohne Vereinsnamen), die Startseite Vereinslogo und Namen. Zurück-Pfeil und Titel bleiben links, die Startseite zeigt die Marke nicht doppelt, und Login sowie Vereinsauswahl sehen in der App unverändert aus. `npm run lint`, `npm run typecheck`, `npm test` und `npm run build:web` sind grün.
 - [x] 3.2 `openspec validate show-brand-on-all-tabs --strict` ausführen. Prüfen: Das Ergebnis ist "valid".
 
 ## Workflow follow-up
