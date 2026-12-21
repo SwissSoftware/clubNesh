@@ -28,6 +28,14 @@
       "invalidDate": "Enter the date as DD.MM.YYYY.",
       "invalidAmount": "Enter the amount as a number, e.g. 1'600.00.",
       "required": "Required."
+    },
+    "datePicker": {
+      "open": "{{label}}: open calendar",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "chooseYear": "Choose year",
+      "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+      "weekdays": ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
     }
   },
   "roles": {

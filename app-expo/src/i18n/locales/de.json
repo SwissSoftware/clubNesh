@@ -28,6 +28,14 @@
       "invalidDate": "Datum im Format TT.MM.JJJJ eingeben.",
       "invalidAmount": "Betrag als Zahl eingeben, z. B. 1'600.00.",
       "required": "Pflichtfeld."
+    },
+    "datePicker": {
+      "open": "{{label}}: Kalender öffnen",
+      "previousMonth": "Vorheriger Monat",
+      "nextMonth": "Nächster Monat",
+      "chooseYear": "Jahr wählen",
+      "months": ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
+      "weekdays": ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]
     }
   },
   "roles": {

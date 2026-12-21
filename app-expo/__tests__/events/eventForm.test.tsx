@@ -39,6 +39,23 @@ describe('Event form', () => {
     );
   });
 
+  it('fills the empty end date when the start is chosen in the calendar', async () => {
+    await render(<EventForm onSave={jest.fn()} onCancel={jest.fn()} />, { wrapper: withSession(testSession()) });
+    await fireEvent.press(screen.getByLabelText('Beginn (Datum): Kalender öffnen'));
+    // The calendar opens at today's month: jump to 2027, then step to June.
+    await fireEvent.press(screen.getByText(/^\S+ \d{4}$/));
+    await fireEvent.press(screen.getByText('2027'));
+    const months = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+    const shown = months.indexOf(screen.getByText(/^\S+ 2027$/).props.children.split(' ')[0]);
+    const step = shown < 5 ? 'Nächster Monat' : 'Vorheriger Monat';
+    for (let i = 0; i < Math.abs(5 - shown); i++) await fireEvent.press(screen.getByLabelText(step));
+    expect(screen.getByText('Juni 2027')).toBeTruthy();
+
+    await fireEvent.press(screen.getByLabelText('19.06.2027'));
+    expect(screen.getByLabelText('Beginn (Datum)')).toHaveDisplayValue('19.06.2027');
+    expect(screen.getByLabelText('Ende (Datum)')).toHaveDisplayValue('19.06.2027');
+  });
+
   it('shows field errors of the server', async () => {
     const onSave = jest.fn().mockRejectedValue(new ApiError(400, 'Die Eingaben sind ungültig.', { endsAt: 'Ende vom Server.' }));
     await render(<EventForm onSave={onSave} onCancel={jest.fn()} />, { wrapper: withSession(testSession()) });
