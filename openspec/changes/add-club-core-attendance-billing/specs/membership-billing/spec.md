@@ -43,7 +43,7 @@ Das System SHALL Entwürfe änderbar halten (Positionen hinzufügen, ändern, en
 - **THEN** zeigen der Entwurf und seine PDF-Vorschau das neue Total
 
 ### Requirement: Freigeben und versenden per Knopfdruck
-Das System SHALL alle Entwürfe eines Laufs mit einer Aktion freigeben und versenden. Bei der Freigabe erhält jede Rechnung die nächste Rechnungsnummer und eine Zahlungsreferenz und ist danach unveränderlich. Rechnungen an Empfänger mit Versandart E-Mail und E-Mail-Adresse gehen per E-Mail; alle übrigen kommen in ein Sammel-PDF zum Drucken.
+Das System SHALL alle Entwürfe eines Laufs mit einer Aktion freigeben und versenden. Bei der Freigabe erhält jede Rechnung die nächste Rechnungsnr und eine Zahlungsreferenz und ist danach unveränderlich. Rechnungen an Empfänger mit Versandart E-Mail und E-Mail-Adresse gehen per E-Mail; alle übrigen kommen in ein Sammel-PDF zum Drucken.
 
 #### Scenario: Ein Klick
 - **WHEN** der Kassier im Lauf mit 120 Entwürfen "Freigeben und versenden" bestätigt, wobei 70 Empfänger eine E-Mail-Adresse haben
@@ -62,10 +62,10 @@ Das System SHALL dem Kassier erlauben, ausserhalb eines Laufs eine Rechnung an e
 
 #### Scenario: Sponsorenrechnung
 - **WHEN** der Kassier für den Sponsor "Gasthof Muster" eine Rechnung "Sponsoring 2027" über CHF 500 erstellt und freigibt
-- **THEN** erhält sie die nächste Rechnungsnummer und eine Referenz und erscheint in den offenen Posten
+- **THEN** erhält sie die nächste Rechnungsnr und eine Referenz und erscheint in den offenen Posten
 
 ### Requirement: Rechnungs-PDF mit QR-Zahlteil
-Das System SHALL pro Rechnung ein einseitiges A4-PDF erzeugen. Es enthält Logo und Vereinsname oben rechts, die Absenderzeile über der Empfängeradresse (für Fensterkuverts links), Anrede, Rechnungsnummer, Datum und "Zahlbar bis", den Titel, den Einleitungstext, die Positionstabelle mit Total, die Grussformel und unten den QR-Zahlteil mit Empfangsschein. Die zusätzlichen Informationen MUST "Rechnungsnummer: <Nr>" und den Titel enthalten.
+Das System SHALL pro Rechnung ein einseitiges A4-PDF erzeugen. Es enthält Logo und Vereinsname oben rechts, die Absenderzeile über der Empfängeradresse (für Fensterkuverts links), Anrede, Rechnungsnr, Datum und "Zahlbar bis", den Titel, den Einleitungstext, die Positionstabelle mit Total, die Grussformel und unten den QR-Zahlteil mit Empfangsschein. Die zusätzlichen Informationen MUST "Rechnungsnr: <Nr>" und den Titel enthalten.
 
 #### Scenario: Zahlteil gemäss Standard
 - **WHEN** eine Rechnung über das Standardkonto mit QR-IBAN freigegeben wird
@@ -90,7 +90,7 @@ Das System SHALL pro Rechnung den Versandstatus anzeigen (per E-Mail versandt, V
 - **THEN** wird die Rechnung als "Versand fehlgeschlagen" markiert und kann nach Korrektur der Adresse erneut versendet werden
 
 ### Requirement: Storno
-Das System SHALL dem Kassier erlauben, eine freigegebene, nicht bezahlte Rechnung mit Grund zu stornieren. Die Rechnungsnummer MUST erhalten bleiben und darf nicht neu vergeben werden.
+Das System SHALL dem Kassier erlauben, eine freigegebene, nicht bezahlte Rechnung mit Grund zu stornieren. Die Rechnungsnr MUST erhalten bleiben und darf nicht neu vergeben werden.
 
 #### Scenario: Austritt vor Zahlung
 - **WHEN** der Kassier die offene Rechnung eines ausgetretenen Mitglieds mit Grund "Austritt" storniert

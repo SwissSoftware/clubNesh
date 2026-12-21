@@ -51,7 +51,7 @@ Das System SHALL mehrere Zahlungskonten pro Verein verwalten, jeweils mit Bezeic
 - **THEN** beginnen alle danach vergebenen QR-Referenzen mit diesem Präfix
 
 ### Requirement: Nummernkreis für Rechnungen
-Das System SHALL dem Vereinsadmin erlauben, die nächste Rechnungsnummer festzulegen. Sie MUST grösser sein als jede bereits in ClubNesh vergebene Nummer.
+Das System SHALL dem Vereinsadmin erlauben, die nächste Rechnungsnr festzulegen. Sie MUST grösser sein als jede bereits in ClubNesh vergebene Nummer.
 
 #### Scenario: Clubdesk-Nummern fortführen
 - **WHEN** der Vereinsadmin vor der ersten Rechnung die nächste Nummer auf 1100 setzt

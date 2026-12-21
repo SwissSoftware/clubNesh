@@ -18,7 +18,7 @@
 - [x] 2.4 Plattform-Endpunkte "Verein anlegen" (eindeutiges Kürzel, Einladung an den Admin) und "Verein löschen" (Cascade) umsetzen. Prüfen: Integrationstests für Anlage, doppeltes Kürzel und Löschung von A, wobei B unverändert bleibt.
 - [x] 2.5 Vereinseinstellungen umsetzen: Name, Adresse, Logo-Upload (PNG/JPG ≤ 2 MB), Kontakt-E-Mail, Einleitungs- und Grusstext. Prüfen: Test zum Szenario "Logo ändern" (das Logo erscheint in einem danach erzeugten PDF, sobald 8.6 umgesetzt ist; bis dahin prüft der Test die gespeicherte Datei).
 - [x] 2.6 Zahlungskonten umsetzen: mehrere pro Verein, IBAN- und QR-IBAN-Validierung (IID 30000–31999), Kontoinhaber mit Adresse, Referenz-Präfix (nur Ziffern), genau ein Standardkonto für Rechnungen. Prüfen: Tests für "Ungültige IBAN", "Vereinskonto und TWINT-Konto" und "Referenz-Präfix der Bank".
-- [x] 2.7 Nächste Rechnungsnummer einstellbar machen, mit Prüfung gegen die höchste vergebene Nummer. Prüfen: Tests für "Clubdesk-Nummern fortführen" und "Nummer zurücksetzen".
+- [x] 2.7 Nächste Rechnungsnr einstellbar machen, mit Prüfung gegen die höchste vergebene Nummer. Prüfen: Tests für "Clubdesk-Nummern fortführen" und "Nummer zurücksetzen".
 - [x] 2.8 `audit_event` und `Audit.record(...)` einführen, dazu einen Endpunkt und eine Admin-Ansicht für das Protokoll. Prüfen: Ein Test zeigt, dass ein Export einen Audit-Eintrag erzeugt und dass Verein B ihn nicht sieht.
 - [x] 2.9 Datenexport als Hintergrundjob umsetzen (ZIP, Download-Link 24 h gültig). Die Tabellen späterer Gruppen werden in ihren eigenen Tasks aufgenommen. Prüfen: Der Integrationstest öffnet das ZIP und findet nur Daten des eigenen Vereins.
 

@@ -316,7 +316,7 @@ class InvoiceTest extends BillingTest {
 		var reader = new PdfReader(pdf);
 		assertThat(reader.getNumberOfPages()).isEqualTo(1);
 		String text = new PdfTextExtractor(reader).getTextFromPage(1);
-		assertThat(text).contains("KUD Folklore", "Ana Eins", "Rechnungsnummer", "1100", "Zahlbar bis", "31.01.2027",
+		assertThat(text).contains("KUD Folklore", "Ana Eins", "Rechnungsnr", "1100", "Zahlbar bis", "31.01.2027",
 				"Clanarina 2027", "1. Ansambl", "360.00", "Herzliche Grüsse", "Zahlteil", "Empfangsschein",
 				"Kassier Muster");
 
@@ -329,7 +329,7 @@ class InvoiceTest extends BillingTest {
 		assertThat(parsed.getAmount()).isEqualByComparingTo(new BigDecimal("360.00"));
 		assertThat(parsed.getReference()).startsWith(PREFIX + "7").hasSize(27)
 			.isEqualTo(JsonPath.read(invoice(id), "$.reference"));
-		assertThat(parsed.getUnstructuredMessage()).isEqualTo("Rechnungsnummer: 1100 / Clanarina 2027");
+		assertThat(parsed.getUnstructuredMessage()).isEqualTo("Rechnungsnr: 1100 / Clanarina 2027");
 		assertThat(parsed.getDebtor().getName()).isEqualTo("Ana Eins");
 	}
 

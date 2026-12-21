@@ -138,7 +138,7 @@ public class InvoicePdf {
 		var info = new PdfPTable(new float[] { 45, 55 });
 		info.setTotalWidth(mm(70));
 		String number = invoice.number() == null ? "Entwurf" : String.valueOf(invoice.number());
-		infoRow(info, reminder == null ? "Rechnungsnummer" : "Rechnung", number, normal);
+		infoRow(info, reminder == null ? "Rechnungsnr" : "Rechnung", number, normal);
 		infoRow(info, "Datum", InvoiceService.DATE.format(invoice.invoiceDate()), normal);
 		infoRow(info, "Zahlbar bis", InvoiceService.DATE.format(invoice.dueDate()), normal);
 		info.writeSelectedRows(0, -1, RIGHT - mm(70), PageSize.A4.getHeight() - mm(50), cb);
@@ -235,9 +235,9 @@ public class InvoicePdf {
 		return bill;
 	}
 
-	/** "Rechnungsnummer: <Nr>" and the title (spec membership-billing). */
+	/** "Rechnungsnr: <Nr>" and the title (spec membership-billing). */
 	static String additionalInformation(Invoice invoice) {
-		return "Rechnungsnummer: " + (invoice.number() == null ? "Entwurf" : invoice.number()) + " / "
+		return "Rechnungsnr: " + (invoice.number() == null ? "Entwurf" : invoice.number()) + " / "
 				+ invoice.title();
 	}
 

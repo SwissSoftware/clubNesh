@@ -11,7 +11,7 @@ ClubNesh bündelt das in einer eigenen Software. Diese soll später wie PayNesh 
 ## What Changes
 
 - Neues Produkt ClubNesh: Backend (Java 25, Spring Boot 4, PostgreSQL) und App (React Native mit Expo und TypeScript; zuerst Web, danach Android/iOS), Oberfläche zuerst auf Deutsch und mehrsprachig vorbereitet.
-- Mandantenfähigkeit: Alle Vereine laufen auf einer gemeinsamen Instanz und Datenbank. PostgreSQL Row-Level Security trennt die Daten. Ein Verein kann mehrere Zahlungskonten haben (z. B. Vereinskonto mit QR-IBAN und TWINT-Konto). Das Präfix für QR-Referenzen der Bank und die nächste Rechnungsnummer sind einstellbar, damit die Nummern von Clubdesk weitergeführt werden können.
+- Mandantenfähigkeit: Alle Vereine laufen auf einer gemeinsamen Instanz und Datenbank. PostgreSQL Row-Level Security trennt die Daten. Ein Verein kann mehrere Zahlungskonten haben (z. B. Vereinskonto mit QR-IBAN und TWINT-Konto). Das Präfix für QR-Referenzen der Bank und die nächste Rechnungsnr sind einstellbar, damit die Nummern von Clubdesk weitergeführt werden können.
 - Benutzer und Rollen: Login per E-Mail und Passwort. Rollen sind Vereinsadmin, Kassier und Trainer. Trainer sehen nur ihre eigenen Gruppen.
 - Mitgliederverwaltung: alle Felder des Clubdesk-Exports, Zusatzfelder (z. B. Schuhgrösse) und Erziehungsberechtigte. Haushalte werden automatisch erkannt (Adresse, Nachname, Geburtsdatum). Import und Export als CSV, kompatibel mit dem Clubdesk-Export inklusive Gruppen und Funktionen, und der Export lässt sich wieder importieren.
 - Trainingsgruppen: Trainingsgruppen und Organisationsgruppen (Vorstand, Passive, Sponsoren), Funktionen in Gruppen (z. B. Leiter), wiederkehrende Trainingszeiten, Absagen.
@@ -43,4 +43,4 @@ ClubNesh bündelt das in einer eigenen Software. Diese soll später wie PayNesh 
 - Abhängigkeiten: Spring Boot 4 (Web, Security, JDBC, Mail), Flyway, PostgreSQL 17, Testcontainers, `net.codecrete.qrbill:qrbill-generator`, OpenPDF sowie Expo (React Native, TypeScript).
 - Betrieb: ein gehosteter Server in der Schweiz mit Caddy (HTTPS), Backend, PostgreSQL und täglichem Backup. Die App läuft unter `app.clubnesh.ch`. `clubnesh.com` ist für die spätere Produktseite reserviert, wie bei PayNesh.
 - Datenschutz (revDSG): Personendaten von Minderjährigen und Bankdaten werden verarbeitet. Die echten Beispieldateien in `openspec/inputDocs/` dienen nur der Analyse. Sie gehören nicht ins Repository, und Tests verwenden synthetische Daten mit gleicher Struktur.
-- Migration: Mitglieder werden mit Gruppen per CSV aus Clubdesk importiert. Die Rechnungsnummern werden fortgeführt. Offene Clubdesk-Rechnungen werden in Clubdesk zu Ende abgewickelt.
+- Migration: Mitglieder werden mit Gruppen per CSV aus Clubdesk importiert. Die Rechnungsnrn werden fortgeführt. Offene Clubdesk-Rechnungen werden in Clubdesk zu Ende abgewickelt.

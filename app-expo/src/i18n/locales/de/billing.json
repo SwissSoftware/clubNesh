@@ -125,7 +125,7 @@
     "issueError": "Fehler beim Freigeben oder Versenden: {{error}}",
     "failedHint": "{{count}} E-Mails konnten nicht zugestellt werden. In der Rechnung die Adresse korrigieren und erneut senden oder zum Drucken markieren.",
     "issue": "Freigeben und versenden",
-    "issueHint": "Alle Entwürfe erhalten eine Rechnungsnummer und eine Zahlungsreferenz und sind danach unveränderlich. Empfänger mit E-Mail erhalten die Rechnung per E-Mail, die übrigen kommen ins Sammel-PDF zum Drucken.",
+    "issueHint": "Alle Entwürfe erhalten eine Rechnungsnr und eine Zahlungsreferenz und sind danach unveränderlich. Empfänger mit E-Mail erhalten die Rechnung per E-Mail, die übrigen kommen ins Sammel-PDF zum Drucken.",
     "issueConfirm": "{{count}} Entwürfe jetzt freigeben und versenden? Das kann nicht rückgängig gemacht werden.",
     "issueReviewWarning": "Achtung: {{count}} Fälle sind noch zu prüfen. Ihre Mitglieder werden einzeln verrechnet.",
     "toClubSettings": "Zu den Vereinseinstellungen",
