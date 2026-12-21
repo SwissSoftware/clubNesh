@@ -2,5 +2,5 @@
 /// `--dart-define=API_BASE_URL=https://app.clubnesh.ch`.
 const String apiBaseUrl = String.fromEnvironment(
   'API_BASE_URL',
-  defaultValue: 'http://localhost:8082',
+  defaultValue: 'http://localhost:8090',
 );

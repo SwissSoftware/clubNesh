@@ -32,11 +32,18 @@ docker-compose -f deploy/docker-compose.dev.yml up -d
 
 Mailpit zeigt alle versendeten E-Mails unter <http://localhost:8025> (SMTP auf `localhost:1025`).
 
-Backend starten (Port 8082):
+Backend starten (Port 8090):
 
 ```sh
 cd backend
 ./mvnw spring-boot:run
+```
+
+Für eine andere lokale Portwahl, z. B. bei mehreren parallelen Instanzen:
+
+```sh
+cd backend
+CLUBNESH_PORT=8091 ./mvnw spring-boot:run
 ```
 
 Oder ohne lokale Datenbank, mit einer Testcontainers-Datenbank: `TestBackendApplication` aus der IDE starten.
@@ -49,9 +56,16 @@ npm install
 npm run web
 ```
 
-Die Adresse des Backends kommt aus `EXPO_PUBLIC_API_BASE_URL` (Standard `http://localhost:8082`). Android und iOS
-starten mit `npm run android` bzw. `npm run ios` (Expo Go oder Emulator). Pakete immer mit `npx expo install <paket>`
-hinzufügen, damit die Versionen zum Expo SDK passen.
+Die Adresse des Backends kommt aus `EXPO_PUBLIC_API_BASE_URL` (Standard `http://localhost:8090`). Läuft das Backend auf
+einem anderen Port, muss die Expo-App dieselbe Adresse verwenden, z. B.:
+
+```sh
+cd app-expo
+EXPO_PUBLIC_API_BASE_URL=http://localhost:8091 npm run web
+```
+
+Android und iOS starten mit `npm run android` bzw. `npm run ios` (Expo Go oder Emulator). Pakete immer mit
+`npx expo install <paket>` hinzufügen, damit die Versionen zum Expo SDK passen.
 
 ## Umgebungsvariablen
 
@@ -63,7 +77,7 @@ Alle Einstellungen des Backends haben das Präfix `CLUBNESH_`. Die Standardwerte
 | `CLUBNESH_DB_OWNER_USER` / `CLUBNESH_DB_OWNER_PASSWORD` | `clubnesh_owner` | Rolle für die Flyway-Migrationen (Eigentümer der Tabellen) |
 | `CLUBNESH_DB_APP_USER` / `CLUBNESH_DB_APP_PASSWORD` | `clubnesh_app` | Laufzeitrolle, durch Row-Level Security auf einen Verein beschränkt |
 | `CLUBNESH_DB_PLATFORM_USER` / `CLUBNESH_DB_PLATFORM_PASSWORD` | `clubnesh_platform` | Rolle für Plattformaufgaben (Login, Vereine anlegen und löschen, Mailversand) |
-| `CLUBNESH_PORT` | `8082` | HTTP-Port des Backends |
+| `CLUBNESH_PORT` | `8090` | HTTP-Port des Backends |
 | `CLUBNESH_API_DOCS` | `true` | OpenAPI-Beschreibung unter `/v3/api-docs` |
 | `CLUBNESH_APP_URL` | `http://localhost:5180` | Adresse der App, für Links in E-Mails |
 | `CLUBNESH_SMTP_HOST` / `CLUBNESH_SMTP_PORT` | `localhost` / `1025` | SMTP-Server (lokal Mailpit; im Betrieb 587 mit STARTTLS) |

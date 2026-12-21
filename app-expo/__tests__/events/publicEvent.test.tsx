@@ -50,7 +50,7 @@ describe('Public event page', () => {
     expect(screen.getByText('noch 3 von 4 frei')).toBeTruthy();
     expect(screen.getByText('voll')).toBeTruthy();
     expect(screen.getByTestId('public-shift-kasse')).toBeDisabled();
-    expect(screen.getByTestId('club-logo').props.source).toEqual({ uri: 'http://localhost:8082/api/public/events/tok/logo' });
+    expect(screen.getByTestId('club-logo').props.source).toEqual({ uri: 'http://localhost:8090/api/public/events/tok/logo' });
     expect(screen.getByText(/90 Tage nach dem Anlass werden sie automatisch gelöscht/)).toBeTruthy();
     expect(screen.getByTestId('honeypot', { includeHiddenElements: true })).toBeTruthy();
     // No session headers on the public API.
