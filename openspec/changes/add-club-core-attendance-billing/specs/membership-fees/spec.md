@@ -7,7 +7,7 @@ Berechnet die Beiträge jedes Mitglieds bzw. Haushalts aus Gruppenzugehörigkeit
 ## ADDED Requirements
 
 ### Requirement: Gruppenbeitrag
-Das System SHALL pro Gruppe einen optionalen Jahresbeitrag in CHF verwalten. Ein Mitglied ohne Funktion in einer Gruppe mit Beitrag MUST deren Beitrag schulden. Ist ein Mitglied in mehreren Gruppen mit Beitrag, MUST es jeden dieser Beiträge schulden.
+Das System SHALL pro Gruppe einen optionalen Jahresbeitrag in CHF verwalten. Ein Mitglied ohne Funktion in einer Gruppe mit Beitrag MUST deren Beitrag schulden, ausser es schuldet einen Leiterbeitrag (siehe "Beitrag für Funktionen"). Ist ein Mitglied in mehreren Gruppen mit Beitrag, MUST es jeden dieser Beiträge schulden.
 
 #### Scenario: Beitrag gemäss Gruppe
 - **WHEN** die Gruppenbeiträge Deciji Ansambl 200, Pripremni Ansambl 280, 1. Ansambl 360 und Rekreativni Ansambl 200 betragen und ein erwachsenes Mitglied ohne Haushalt nur in "1. Ansambl" tanzt
@@ -18,11 +18,19 @@ Das System SHALL pro Gruppe einen optionalen Jahresbeitrag in CHF verwalten. Ein
 - **THEN** schuldet es keinen Beitrag
 
 ### Requirement: Beitrag für Funktionen
-Das System SHALL pro Funktion einen optionalen Funktionsbeitrag verwalten (z. B. Leiter CHF 100). Er MUST die Gruppenbeiträge der Gruppen ersetzen, in denen das Mitglied diese Funktion hat, und pro Mitglied höchstens einmal anfallen, auch wenn es die Funktion in mehreren Gruppen hat.
+Das System SHALL pro Funktion einen optionalen Funktionsbeitrag verwalten (z. B. Leiter CHF 100). Er MUST pro Mitglied höchstens einmal anfallen, auch wenn es die Funktion in mehreren Gruppen hat. Der Beitrag einer Leiterfunktion MUST alle Gruppenbeiträge des Mitglieds in den ausgewählten Gruppen ersetzen, auch in Gruppen, in denen es ohne Funktion ist. Der Beitrag einer anderen Funktion MUST nur die Gruppenbeiträge der Gruppen ersetzen, in denen das Mitglied diese Funktion hat.
 
 #### Scenario: Leiter zweier Gruppen
 - **WHEN** ein Mitglied in "Pripremni Ansambl" und "1. Ansambl" die Funktion "Umetnicki Rukovodilac" mit Funktionsbeitrag CHF 100 hat
 - **THEN** schuldet es CHF 100 mit der Position "Leiterbeitrag" und keine Gruppenbeiträge für diese zwei Gruppen
+
+#### Scenario: Leiter tanzt in einer weiteren Gruppe
+- **WHEN** ein Mitglied in "Pripremni Ansambl" (Beitrag CHF 200) die Leiterfunktion "Trainer" mit Funktionsbeitrag CHF 100 hat und in "1. Ansambl" (Beitrag CHF 360) ohne Funktion tanzt
+- **THEN** schuldet es nur CHF 100 mit der Position "Leiterbeitrag" und keinen Gruppenbeitrag
+
+#### Scenario: Funktion ohne Leiterkennzeichen
+- **WHEN** ein Mitglied in "Sponsoren" eine Funktion ohne Leiterkennzeichen mit Funktionsbeitrag CHF 50 hat und in "1. Ansambl" ohne Funktion tanzt
+- **THEN** schuldet es CHF 50 für die Funktion und CHF 360 für "1. Ansambl"
 
 ### Requirement: Familienpakete definieren
 Das System SHALL dem Kassier erlauben, Familienpakete mit Name, Betrag, Anzahl abgedeckter Erwachsener und mindestens einem Kind zu definieren, zusammen mit Altersgrenzen (Kinder bis 16, Erwachsene ab 18) und einem Rabatt pro Leiter im Paket.

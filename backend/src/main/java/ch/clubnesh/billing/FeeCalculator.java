@@ -26,7 +26,9 @@ import java.util.stream.Collectors;
  * <li>Per household with at least one liable child and one liable adult: the package with the most adults that still
  * fit. It covers all children and as many adults as it allows, leaders first; one discount line per covered
  * leader.</li>
- * <li>Everybody else pays individually: each function fee once, group fees for groups without a fee function.</li>
+ * <li>Everybody else pays individually: each function fee once. A leader function with a fee replaces all group fees
+ * in the selected groups, also of groups where the member dances without a function; any other fee function only
+ * replaces the fee of its own group.</li>
  * </ol>
  */
 public final class FeeCalculator {
@@ -118,7 +120,10 @@ public final class FeeCalculator {
 
 	// ---------------------------------------------------------------- calculation
 
-	/** Individual fees of one member: function fees once each, group fees where he has no fee function. */
+	/**
+	 * Individual fees of one member: function fees once each; group fees only without a leader fee and only for groups
+	 * where he has no fee function.
+	 */
 	private record Liability(FeeMember member, List<Line> lines, boolean leader) {
 
 		BigDecimal total() {
@@ -229,7 +234,10 @@ public final class FeeCalculator {
 		return new Result(List.copyOf(assignments), List.copyOf(reviews));
 	}
 
-	/** Null if the member owes nothing in the selected groups. */
+	/**
+	 * Null if the member owes nothing in the selected groups. A leader function with a fee replaces every group fee
+	 * (leaders only pay the leader fee); other fee functions replace the fee of the group they are held in.
+	 */
 	private static Liability liability(Input in, FeeMember m) {
 		if (m.left()) {
 			return null;
@@ -237,6 +245,7 @@ public final class FeeCalculator {
 		var lines = new ArrayList<Line>();
 		var feeFunctions = new LinkedHashSet<UUID>();
 		boolean leader = false;
+		boolean leaderFee = false;
 		var selected = m.memberships().stream().filter(ms -> in.selectedGroups().contains(ms.groupId()))
 			.sorted(Comparator.comparing((Membership ms) -> name(in, ms.groupId())).thenComparing(Membership::groupId))
 			.toList();
@@ -247,6 +256,7 @@ public final class FeeCalculator {
 			}
 			if (f != null && positive(f.fee())) {
 				feeFunctions.add(f.id());
+				leaderFee |= f.leader();
 			}
 		}
 		for (UUID fid : feeFunctions) {
@@ -257,7 +267,7 @@ public final class FeeCalculator {
 		var seenGroups = new HashSet<UUID>();
 		for (Membership ms : selected) {
 			GroupFee g = in.groups().get(ms.groupId());
-			boolean replaced = ms.functionId() != null && feeFunctions.contains(ms.functionId());
+			boolean replaced = leaderFee || ms.functionId() != null && feeFunctions.contains(ms.functionId());
 			if (g != null && positive(g.annualFee()) && !replaced && seenGroups.add(g.id())) {
 				lines.add(new Line(LineKind.GROUP_FEE, g.name(), g.annualFee(), List.of(m.id()), g.id(), null, null));
 			}

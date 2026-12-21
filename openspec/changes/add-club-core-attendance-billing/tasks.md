@@ -75,6 +75,7 @@
 - [x] 7.3 `FeeCalculator` als reine Funktion: beitragspflichtige Mitglieder bestimmen, Einteilung nach Alter am Stichtag, Paketwahl mit Leitern zuerst, Leiterrabatt, Funktionsbeitrag einmal pro Mitglied, Einzelbeiträge, Kinder ohne Erwachsenen einzeln, "zu prüfen". Prüfen: Unit-Tests für alle Szenarien der Spec `membership-fees` ("Beitrag gemäss Gruppe" bis "Fehlendes Geburtsdatum").
 - [x] 7.4 Regressionstest mit dem synthetischen Datensatz in der Struktur des echten Exports. Prüfen: Er ergibt 11 × Familienpaket 1, 7 × Familienpaket 2 und 34 Einzelrechnungen für Kinder, und kein Mitglied ist sowohl im Paket als auch einzeln enthalten.
 - [x] 7.5 Endpunkt und App-Ansicht für die Beitragsvorschau (Stichtag, Gruppenauswahl, Empfänger mit Regeln, Summen, "zu prüfen"; speichert nichts). Prüfen: Tests für "Vorschau Hauptlauf" und "Separater Lauf für Passivmitglieder".
+- [x] 7.6 Leiterbeitrag ersetzt alle Gruppenbeiträge: In `FeeCalculator.liability` entfallen alle Gruppenbeiträge, sobald das Mitglied in einer ausgewählten Gruppe eine Leiterfunktion mit Funktionsbeitrag hat; Funktionen ohne Leiterkennzeichen ersetzen weiterhin nur ihre Gruppe. Javadoc anpassen. Prüfen: Unit-Tests für "Leiter tanzt in einer weiteren Gruppe" und "Funktion ohne Leiterkennzeichen"; "Leiter zweier Gruppen", "Leiterin mit Kind" und der Regressionstest aus 7.4 bleiben grün; die Vorschau zeigt für einen Trainer in "Pripremni Ansambl", der zusätzlich in "1. Ansambl" tanzt, nur CHF 100.
 
 ## 8. Rechnungen (membership-billing)
 

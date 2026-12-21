@@ -32,7 +32,7 @@ import ch.clubnesh.fixtures.SyntheticClub;
 import ch.clubnesh.support.IntegrationTest;
 
 /**
- * Tasks 7.2, 7.4 and 7.5: fee rules via the API, the regression with the synthetic dataset in the structure of the
+ * Tasks 7.2, 7.4, 7.5 and 7.6: fee rules via the API, the regression with the synthetic dataset in the structure of the
  * real export, and the preview.
  */
 class FeeTest extends IntegrationTest {
@@ -194,6 +194,27 @@ class FeeTest extends IntegrationTest {
 		preview("2027-01-01", group).andExpect(status().isOk())
 			.andExpect(jsonPath("$.recipients.length()").value(1))
 			.andExpect(jsonPath("$.missingEmail.length()").value(0));
+	}
+
+	/** Task 7.6: a trainer in "Pripremni Ansambl" who also dances in "1. Ansambl" only owes the leader fee. */
+	@Test
+	void trainerDancingInAnotherGroupOnlyPaysLeaderFee() throws Exception {
+		String prvi = groupWithFeesAndPackages();
+		String pripremni = id(send(admin, post("/api/groups"), "{\"name\":\"Pripremni Ansambl\"}"));
+		send(treasurer, put("/api/fees/groups/" + pripremni), "{\"annualFee\":200}").andExpect(status().isOk());
+		String trainer = id(send(admin, post("/api/functions"), "{\"name\":\"Trainer\",\"leader\":true}"));
+		send(treasurer, put("/api/fees/functions/" + trainer), "{\"fee\":100}").andExpect(status().isOk());
+		String lena = person("Lena", "Leiter", "1986-04-01", "Leiterweg 2", "lena@example.ch", "EMAIL");
+		send(admin, post("/api/groups/" + pripremni + "/members"), "{\"memberId\":\"" + lena + "\",\"functionId\":\""
+				+ trainer + "\",\"validFrom\":\"2026-09-01\"}")
+			.andExpect(status().isCreated());
+		join(prvi, lena);
+
+		preview("2027-01-01", pripremni, prvi).andExpect(status().isOk())
+			.andExpect(jsonPath("$.recipients.length()").value(1))
+			.andExpect(jsonPath("$.recipients[0].total").value(100.0))
+			.andExpect(jsonPath("$.recipients[0].lines.length()").value(1))
+			.andExpect(jsonPath("$.recipients[0].lines[0].description").value("Leiterbeitrag"));
 	}
 
 	private String groupWithFeesAndPackages() throws Exception {

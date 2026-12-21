@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -88,13 +89,32 @@ class FeeCalculatorTest {
 		});
 	}
 
+	/** Scenario "Leiter tanzt in einer weiteren Gruppe" (task 7.6). */
 	@Test
-	void leaderPaysGroupFeeWhereHeIsNoLeader() {
-		member("Lena", 40, new Membership(prvi.id(), leader.id()), in(rekreativni));
+	void leaderDancingInAnotherGroupOnlyPaysLeaderFee() {
+		FunctionFee trainer = new FunctionFee(UUID.randomUUID(), "Trainer", new BigDecimal("100"), true);
+		functions.put(trainer.id(), trainer);
+		member("Lena", 40, new Membership(pripremni.id(), trainer.id()), in(prvi));
 
 		assertThat(calculate().assignments()).singleElement().satisfies(a -> {
-			assertThat(a.total()).isEqualByComparingTo("300");
-			assertThat(a.lines()).extracting(l -> l.description()).containsExactly("Leiterbeitrag", "Rekreativni Ansambl");
+			assertThat(a.total()).isEqualByComparingTo("100");
+			assertThat(a.lines()).extracting(l -> l.description()).containsExactly("Leiterbeitrag");
+		});
+	}
+
+	/** Scenario "Funktion ohne Leiterkennzeichen" (task 7.6). */
+	@Test
+	void functionWithoutLeaderFlagOnlyReplacesItsGroup() {
+		GroupFee sponsoren = new GroupFee(UUID.randomUUID(), "Sponsoren", new BigDecimal("80"));
+		FunctionFee sponsor = new FunctionFee(UUID.randomUUID(), "Sponsor", new BigDecimal("50"), false);
+		groups.put(sponsoren.id(), sponsoren);
+		functions.put(sponsor.id(), sponsor);
+		selected = Set.of(prvi.id(), sponsoren.id());
+		member("Sandro", 45, new Membership(sponsoren.id(), sponsor.id()), in(prvi));
+
+		assertThat(calculate().assignments()).singleElement().satisfies(a -> {
+			assertThat(a.total()).isEqualByComparingTo("410");
+			assertThat(a.lines()).extracting(l -> l.description()).containsExactly("Beitrag Sponsor", "1. Ansambl");
 		});
 	}
 
@@ -282,10 +302,11 @@ class FeeCalculatorTest {
 		packages = List.of(p);
 	}
 
+	final Map<UUID, GroupFee> groups = new HashMap<>(Map.of(deciji.id(), deciji, pripremni.id(), pripremni, prvi.id(),
+			prvi, rekreativni.id(), rekreativni, vorstand.id(), vorstand, pasivni.id(), pasivni));
+	final Map<UUID, FunctionFee> functions = new HashMap<>(Map.of(leader.id(), leader, president.id(), president));
+
 	Result calculate() {
-		var groups = Map.of(deciji.id(), deciji, pripremni.id(), pripremni, prvi.id(), prvi, rekreativni.id(),
-				rekreativni, vorstand.id(), vorstand, pasivni.id(), pasivni);
-		var functions = Map.of(leader.id(), leader, president.id(), president);
 		return FeeCalculator.calculate(new Input(REFERENCE, selected, groups, functions, members, households,
 				suggestions, new Rules(16, 18, new BigDecimal("100"), packages)));
 	}
