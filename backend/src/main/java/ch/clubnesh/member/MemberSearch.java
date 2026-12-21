@@ -27,12 +27,15 @@ public class MemberSearch {
 		this.clock = clock;
 	}
 
-	/** Filters; all optional. {@code customFields} maps a field name to the exact value. */
+	/**
+	 * Filters; all optional. {@code customFields} maps a field name to the exact value. {@code missingEmail}: only
+	 * members without e-mail whose first guardian (or his linked member) has none either.
+	 */
 	public record Filter(String q, String status, UUID groupId, UUID functionId, Integer birthYear, UUID householdId,
-			Map<String, String> customFields) {
+			Map<String, String> customFields, boolean missingEmail) {
 
 		public static Filter none() {
-			return new Filter(null, null, null, null, null, null, Map.of());
+			return new Filter(null, null, null, null, null, null, Map.of(), false);
 		}
 
 	}
@@ -86,6 +89,9 @@ public class MemberSearch {
 			where.add(householdFilter());
 			params.add(f.householdId());
 		}
+		if (f.missingEmail()) {
+			where.add(missingEmailFilter());
+		}
 		if (f.customFields() != null) {
 			for (var e : f.customFields().entrySet()) {
 				where.add("""
@@ -116,6 +122,19 @@ public class MemberSearch {
 					rs.getString("phone_mobile"), rs.getString("postal_code"), rs.getString("city"),
 					rs.getString("groups"), rs.getObject("household_id", UUID.class)))
 			.list();
+	}
+
+	/**
+	 * No own e-mail and no e-mail at the first guardian, neither his own nor that of his linked member. Like the
+	 * invoice to a child, but for every member with a guardian; {@code email_alt} does not count.
+	 */
+	private static String missingEmailFilter() {
+		return """
+				coalesce(btrim(m.email), '') = ''
+				AND NOT EXISTS (SELECT 1 FROM guardian g LEFT JOIN member lm ON lm.id = g.linked_member_id
+				    WHERE g.member_id = m.id
+				      AND g.position = (SELECT min(g2.position) FROM guardian g2 WHERE g2.member_id = m.id)
+				      AND (coalesce(btrim(g.email), '') <> '' OR coalesce(btrim(lm.email), '') <> ''))""";
 	}
 
 	private static String householdColumn() {

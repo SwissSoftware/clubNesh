@@ -53,7 +53,10 @@
     "empty": "No recipients.",
     "child": "Child",
     "for": "For:",
-    "recipientTotal": "Recipient total"
+    "recipientTotal": "Recipient total",
+    "missingEmail": "Without e-mail: {{count}}",
+    "missingEmailHint": "No e-mail address is recorded for these recipients. Their invoice goes by post into the collective PDF. The fee does not change.",
+    "byPost": "goes by post"
   },
   "review": {
     "BIRTH_DATE_MISSING": "Birth date missing",
@@ -103,7 +106,10 @@
     "showPreview": "Show preview",
     "reviewWarning": "{{count}} cases need checking. Their members are billed individually if you create the run now.",
     "createHint": "{{count}} draft invoices totalling {{total}} will be created. You can check and change them afterwards; nothing is sent until “Issue and send”.",
-    "create": "Create drafts"
+    "create": "Create drafts",
+    "missingEmailWarning": "{{count}} invoices have no e-mail address and go by post.",
+    "noFees": "None of the chosen groups has an annual fee, so no invoices are created. First enter the groups' fees (and the family packages if needed).",
+    "toFees": "Enter fees"
   },
   "run": {
     "title": "Invoice run",
@@ -130,7 +136,12 @@
     "pdfAll": "Collective PDF (all)",
     "zip": "ZIP with single PDFs",
     "invoices": "Invoices ({{count}})",
-    "noInvoices": "This run has no invoices."
+    "noInvoices": "This run has no invoices.",
+    "missingEmailCreated": "{{count}} invoices without e-mail address – see the list “Without e-mail – will be printed”.",
+    "shippingSplit": "{{email}} by e-mail, {{post}} by post",
+    "missingEmailList": "Without e-mail – will be printed ({{count}})",
+    "missingEmailListHint": "Enter an e-mail address in the draft so the invoice goes by e-mail.",
+    "issueMissingEmail": "{{count}} invoices without e-mail will be printed."
   },
   "invoice": {
     "screenTitle": "Invoice",

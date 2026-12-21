@@ -85,14 +85,23 @@ public class FeeService {
 			BigDecimal total, int recipients) {
 	}
 
+	/**
+	 * A recipient with shipping by e-mail but no address (spec membership-fees, "Empfänger ohne E-Mail in der
+	 * Vorschau"): the invoice will be printed. {@code recipient} carries the name the invoice is addressed to.
+	 */
+	public record MissingEmail(Rule rule, UUID householdId, MemberRef recipient, List<MemberRef> members) {
+	}
+
 	public record Preview(LocalDate referenceDate, List<UUID> groupIds, List<PreviewRecipient> recipients,
-			Totals totals, List<PreviewReview> reviews) {
+			Totals totals, List<PreviewReview> reviews, List<MissingEmail> missingEmail) {
 	}
 
 	private final JdbcClient jdbc;
+	private final InvoiceRecipients invoiceRecipients;
 
-	FeeService(JdbcClient jdbc) {
+	FeeService(JdbcClient jdbc, InvoiceRecipients invoiceRecipients) {
 		this.jdbc = jdbc;
+		this.invoiceRecipients = invoiceRecipients;
 	}
 
 	// ---------------------------------------------------------------- rules
@@ -319,7 +328,13 @@ public class FeeService {
 		Function<UUID, MemberRef> ref = id -> new MemberRef(id, names.get(id));
 
 		var recipients = new ArrayList<PreviewRecipient>();
+		var missingEmail = new ArrayList<MissingEmail>();
 		for (FeeAssignment a : result.assignments()) {
+			Invoices.Recipient r = invoiceRecipients.forAssignment(a);
+			if (!"POST".equals(r.shipping()) && (r.email() == null || r.email().isBlank())) {
+				missingEmail.add(new MissingEmail(a.rule(), a.householdId(), new MemberRef(r.memberId(), r.name()),
+						a.memberIds().stream().map(ref).toList()));
+			}
 			recipients.add(new PreviewRecipient(a.rule(), a.householdId(), ref.apply(a.recipientMemberId()),
 					a.memberIds().stream().map(ref).toList(),
 					a.lines().stream().map(l -> new PreviewLine(l.kind(), l.description(), l.amount())).toList(),
@@ -330,7 +345,9 @@ public class FeeService {
 		var reviews = result.reviews().stream()
 			.map(r -> new PreviewReview(r.reason(), r.householdId(), r.memberIds().stream().map(ref).toList()))
 			.toList();
-		return new Preview(referenceDate, List.copyOf(groupIds), recipients, totals(result, input), reviews);
+		missingEmail.sort(java.util.Comparator.comparing(m -> String.valueOf(m.recipient().name()).toLowerCase()));
+		return new Preview(referenceDate, List.copyOf(groupIds), recipients, totals(result, input), reviews,
+				missingEmail);
 	}
 
 	private static Totals totals(Result result, Input input) {

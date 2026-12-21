@@ -19,12 +19,14 @@ type Props = {
   /** Result of the wizard, shown once after creating the run. */
   created?: number;
   skipped?: number;
+  /** Drafts without e-mail address, shown once after creating the run. */
+  missingEmail?: number;
   /** Poll interval while the run is being issued. */
   pollMs?: number;
 };
 
 /** A run with its drafts or invoices: check, "Freigeben und versenden", downloads (task 8.10). */
-export function RunDetail({ runId, created, skipped, pollMs = 2000 }: Props) {
+export function RunDetail({ runId, created, skipped, missingEmail, pollMs = 2000 }: Props) {
   const { t } = useTranslation();
   const confirm = useConfirm();
   const { data, error, reload, setData } = useLoad(() => runsApi.get(runId), [runId]);
@@ -47,12 +49,22 @@ export function RunDetail({ runId, created, skipped, pollMs = 2000 }: Props) {
   );
   const reviewCount = reviews.data?.length ?? 0;
 
+  // Drafts with shipping by e-mail but without address: they go to print when issued. Reloads with the run's counts.
+  const draftPrint = run?.draftPrint ?? 0;
+  const missing = useLoad(
+    () => (run && draft && draftPrint ? invoicesApi.list({ runId: run.id, missingEmail: true }) : Promise.resolve([] as InvoiceRow[])),
+    [run?.id, draft, draftPrint, run?.draftEmails],
+  );
+  const missingRows = missing.data ?? [];
+
   if (!data || !run) {
     return <Screen>{error ? <ErrorBanner error={error} onRetry={reload} /> : <Loading />}</Screen>;
   }
 
   const issue = async () => {
-    const warning = reviewCount ? `\n\n${t('billing.run.issueReviewWarning', { count: reviewCount })}` : '';
+    const warning =
+      (reviewCount ? `\n\n${t('billing.run.issueReviewWarning', { count: reviewCount })}` : '') +
+      (missingRows.length ? `\n\n${t('billing.run.issueMissingEmail', { count: missingRows.length })}` : '');
     const quota = await quotaHint(t, run.draftEmails ?? 0);
     const ok = await confirm(`${t('billing.run.issueConfirm', { count: run.drafts })}${warning}${quota ? `\n\n${quota}` : ''}`, {
       title: t('billing.run.issue'),
@@ -96,6 +108,7 @@ export function RunDetail({ runId, created, skipped, pollMs = 2000 }: Props) {
       </Card>
 
       {created !== undefined ? <Notice tone="success" text={t('billing.run.created', { count: created, skipped: skipped ?? 0 })} /> : null}
+      {draft && missingEmail ? <Notice tone="warning" text={t('billing.run.missingEmailCreated', { count: missingEmail })} /> : null}
 
       {issuing ? <Progress run={run} /> : null}
       {run.issueError ? <Notice tone="warning" text={t('billing.run.issueError', { error: run.issueError })} /> : null}
@@ -113,6 +126,22 @@ export function RunDetail({ runId, created, skipped, pollMs = 2000 }: Props) {
       {draft ? (
         <Card title={t('billing.run.issue')}>
           <Text style={styles.text}>{t('billing.run.issueHint')}</Text>
+          {run.draftEmails !== undefined && run.draftPrint !== undefined ? (
+            <Text style={styles.split} testID="run-shipping-split">
+              {t('billing.run.shippingSplit', { email: run.draftEmails, post: run.draftPrint })}
+            </Text>
+          ) : null}
+          {missingRows.length ? (
+            <View style={styles.missing} testID="run-missing-email">
+              <Text style={styles.missingTitle}>{t('billing.run.missingEmailList', { count: missingRows.length })}</Text>
+              <Text style={styles.muted}>{t('billing.run.missingEmailListHint')}</Text>
+              {missingRows.map((row) => (
+                <Text key={row.id} style={styles.missingLink} accessibilityRole="link" onPress={() => router.push(`/finance/invoices/${row.id}`)}>
+                  {row.recipientName}
+                </Text>
+              ))}
+            </View>
+          ) : null}
           <Row justify="flex-end">
             <Button label={t('billing.run.delete')} variant="danger" onPress={removeRun} loading={action.busy === 'delete'} disabled={run.issued > 0} />
             <Button label={t('billing.run.issue')} onPress={issue} loading={action.busy === 'issue'} disabled={!run.drafts} testID="run-issue" />
@@ -180,6 +209,11 @@ function Progress({ run }: { run: Run }) {
 const styles = StyleSheet.create({
   title: { fontSize: 20, fontWeight: '700', color: colors.text, flexShrink: 1 },
   text: { fontSize: 14, color: colors.text },
+  split: { fontSize: 15, fontWeight: '600', color: colors.text },
+  muted: { fontSize: 13, color: colors.muted },
+  missing: { gap: spacing.xs, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, paddingTop: spacing.sm },
+  missingTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
+  missingLink: { fontSize: 14, color: colors.primary, textDecorationLine: 'underline' },
   invoice: { backgroundColor: colors.surface, borderRadius: 10, borderWidth: 1, borderColor: colors.border, padding: spacing.md, gap: spacing.sm },
   recipient: { fontSize: 16, fontWeight: '600', color: colors.primary, flexShrink: 1 },
   amount: { fontSize: 15, fontWeight: '600', color: colors.text },

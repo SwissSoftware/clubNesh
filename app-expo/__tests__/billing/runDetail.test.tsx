@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
 import { RunDetail } from '@/features/billing/RunDetail';
@@ -123,5 +123,49 @@ describe('RunDetail', () => {
     await render(<RunDetail runId="run-1" />, { wrapper: withSession(testSession({}, ['TREASURER'])) });
 
     expect(await screen.findByText('E-Mail in Warteschlange, voraussichtlich am 19.12.2026')).toBeTruthy();
+  });
+
+  it('shows the split by e-mail and post, lists the drafts without e-mail and names them in the confirmation', async () => {
+    const run = { ...baseRun, drafts: 3, draftEmails: 1, draftPrint: 2 };
+    const missingRows = [row('i-2', 'Tim Beispiel', 200)];
+    const { calls, fetchMock } = mockFetch({
+      'GET /api/invoice-runs/run-1': { body: { run, invoices: [...drafts, row('i-3', 'Paul Post', 100)] } },
+      'GET /api/invoices': { body: missingRows },
+      'POST /api/fees/preview': { body: { ...previewBody, reviews: [] } },
+      'POST /api/invoice-runs/run-1/issue': { status: 202, body: { ...run, status: 'ISSUING', issueTotal: 3, issueDone: 0 } },
+    });
+    await render(<RunDetail runId="run-1" created={3} skipped={0} missingEmail={1} />, {
+      wrapper: withSession(testSession({}, ['TREASURER'])),
+    });
+
+    // Hint after creating the run.
+    expect(await screen.findByText(/1 Rechnungen ohne E-Mail-Adresse/)).toBeTruthy();
+    expect(screen.getByTestId('run-shipping-split')).toHaveTextContent('1 per E-Mail, 2 per Post');
+    const list = await screen.findByTestId('run-missing-email');
+    expect(list).toHaveTextContent(/Ohne E-Mail – wird gedruckt \(1\)/);
+    expect(fetchMock.mock.calls.map(([url]) => String(url))).toContainEqual(
+      expect.stringContaining('/api/invoices?runId=run-1&missingEmail=true'),
+    );
+
+    await fireEvent.press(within(list).getByText('Tim Beispiel'));
+    expect(router.push).toHaveBeenCalledWith('/finance/invoices/i-2');
+
+    await fireEvent.press(screen.getByTestId('run-issue'));
+    expect(await screen.findByText(/1 Rechnungen ohne E-Mail werden gedruckt\./)).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('confirm-ok'));
+    // Issuing stays possible.
+    await waitFor(() => expect(calls.some((c) => c.method === 'POST' && c.path === '/api/invoice-runs/run-1/issue')).toBe(true));
+  });
+
+  it('does not ask for the list when every draft goes by e-mail', async () => {
+    const { calls } = mockFetch({
+      'GET /api/invoice-runs/run-1': { body: { run: { ...baseRun, draftEmails: 2, draftPrint: 0 }, invoices: drafts } },
+      'POST /api/fees/preview': { body: { ...previewBody, reviews: [] } },
+    });
+    await render(<RunDetail runId="run-1" />, { wrapper: withSession(testSession({}, ['TREASURER'])) });
+
+    expect(await screen.findByTestId('run-shipping-split')).toHaveTextContent('2 per E-Mail, 0 per Post');
+    expect(screen.queryByTestId('run-missing-email')).toBeNull();
+    expect(calls.some((c) => c.path === '/api/invoices')).toBe(false);
   });
 });

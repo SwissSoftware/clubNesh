@@ -153,9 +153,34 @@ type CardProps = {
 function HouseholdCard({ household: h, isAdmin, busy, onRecipient, onAdd, onRemove }: CardProps) {
   const { t } = useTranslation();
   const [adding, setAdding] = useState(false);
+  const suggested = h.suggestedRecipientId ? h.members.find((m) => m.id === h.suggestedRecipientId) : undefined;
+  // Older backends do not send recipientHasEmail: no hint then.
+  const noEmailAtAll = h.recipientHasEmail === false && !h.members.some((m) => m.email?.trim());
   return (
     <Card testID={`household-${h.id}`}>
       <Text style={styles.title}>{address(h) || t('members.households.noAddress')}</Text>
+      {h.recipientHasEmail === false ? (
+        <View style={styles.emailHint} testID={`household-email-${h.id}`}>
+          <Badge
+            label={
+              noEmailAtAll
+                ? t('members.households.noEmail')
+                : suggested
+                  ? t('members.households.recipientNoEmailSuggest', { name: suggested.displayName })
+                  : t('members.households.recipientNoEmail')
+            }
+            tone="warning"
+          />
+          {isAdmin && suggested ? (
+            <Button
+              label={t('members.households.useSuggested', { name: suggested.displayName })}
+              compact
+              loading={busy === `p${suggested.id}`}
+              onPress={() => onRecipient(suggested.id)}
+            />
+          ) : null}
+        </View>
+      ) : null}
       {h.members.map((m) => {
         const recipient = m.id === h.recipientId;
         return (
@@ -205,5 +230,6 @@ const styles = StyleSheet.create({
   title: { fontSize: 16, fontWeight: '700', color: colors.text },
   text: { fontSize: 15, color: colors.text, flexShrink: 1 },
   muted: { fontSize: 13, color: colors.muted },
+  emailHint: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },
   member: { gap: spacing.xs, paddingVertical: spacing.xs, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
 });

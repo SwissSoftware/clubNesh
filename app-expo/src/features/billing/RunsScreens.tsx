@@ -72,13 +72,20 @@ export function RunWizard() {
 
   const create = async () => {
     const result = await action.run('create', () => runsApi.create({ ...input, title: input.title.trim() }));
-    if (result) router.replace(`/finance/runs/${result.run.id}?created=${result.created}&skipped=${result.skippedMembers}`);
+    if (result) {
+      router.replace(`/finance/runs/${result.run.id}?created=${result.created}&skipped=${result.skippedMembers}&missing=${result.missingEmail ?? 0}`);
+    }
   };
 
   if (!rules.data) {
     return <Screen>{rules.loading ? <Loading /> : <ErrorBanner error={rules.error} onRetry={rules.reload} />}</Screen>;
   }
   const err = (field: string) => fieldError(action.error, field);
+  // No recipients because none of the chosen groups has a fee: point to the fee rules instead of a dead end.
+  const noFees =
+    preview !== null &&
+    preview.recipients.length === 0 &&
+    !rules.data.groups.some((g) => input.groupIds.includes(g.id) && g.annualFee !== null && g.annualFee > 0);
   return (
     <Screen>
       <Card title={t('billing.wizard.step1')}>
@@ -116,6 +123,15 @@ export function RunWizard() {
           <FeePreviewResult preview={preview} />
           <Card title={t('billing.wizard.step3')}>
             {preview.reviews.length ? <Notice tone="warning" text={t('billing.wizard.reviewWarning', { count: preview.reviews.length })} /> : null}
+            {preview.missingEmail?.length ? <Notice text={t('billing.wizard.missingEmailWarning', { count: preview.missingEmail.length })} /> : null}
+            {noFees ? (
+              <View style={styles.noFees} testID="wizard-no-fees">
+                <Notice tone="warning" text={t('billing.wizard.noFees')} />
+                <Row>
+                  <Button label={t('billing.wizard.toFees')} variant="secondary" compact onPress={() => router.push('/finance/fees')} />
+                </Row>
+              </View>
+            ) : null}
             <Text style={styles.text}>{t('billing.wizard.createHint', { count: preview.recipients.length, total: formatChf(preview.totals.total) })}</Text>
             <ErrorBanner error={action.error} />
             <Row justify="flex-end">
@@ -133,4 +149,5 @@ const styles = StyleSheet.create({
   date: { flexBasis: 200, flexGrow: 1 },
   step: { fontSize: 17, fontWeight: '700', color: colors.text },
   text: { fontSize: 14, color: colors.text },
+  noFees: { gap: spacing.sm },
 });

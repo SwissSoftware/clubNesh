@@ -61,7 +61,8 @@ class MemberController {
 	}
 
 	/** Filters: {@code q}, {@code status} (ACTIVE, PASSIVE, LEFT, ALL), {@code groupId}, {@code functionId},
-	 * {@code birthYear}, {@code householdId}, and {@code cf.<Feldname>=<Wert>} for custom fields. */
+	 * {@code birthYear}, {@code householdId}, {@code missingEmail=true}, and {@code cf.<Feldname>=<Wert>} for custom
+	 * fields. */
 	@GetMapping("/api/members")
 	@PreAuthorize("hasAnyRole('ADMIN', 'TREASURER')")
 	List<MemberRow> list(@RequestParam Map<String, String> params) {
@@ -78,7 +79,7 @@ class MemberController {
 		return new Filter(params.get("q"), params.get("status"), uuid(params.get("groupId")),
 				uuid(params.get("functionId")), params.get("birthYear") == null || params.get("birthYear").isBlank()
 						? null : Integer.valueOf(params.get("birthYear")),
-				uuid(params.get("householdId")), custom);
+				uuid(params.get("householdId")), custom, Boolean.parseBoolean(params.get("missingEmail")));
 	}
 
 	@GetMapping("/api/members/{id}")

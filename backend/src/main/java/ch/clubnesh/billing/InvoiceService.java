@@ -28,7 +28,6 @@ import ch.clubnesh.billing.FeeCalculator.FeeMember;
 import ch.clubnesh.billing.FeeCalculator.Input;
 import ch.clubnesh.billing.FeeCalculator.Line;
 import ch.clubnesh.billing.FeeCalculator.Result;
-import ch.clubnesh.billing.FeeCalculator.Rule;
 import ch.clubnesh.billing.Invoices.DraftInput;
 import ch.clubnesh.billing.Invoices.Invoice;
 import ch.clubnesh.billing.Invoices.LineInput;
@@ -48,7 +47,6 @@ import ch.clubnesh.common.TenantContext;
 import ch.clubnesh.mail.MailOutbox;
 import ch.clubnesh.mail.MailQuota;
 import ch.clubnesh.mail.OutgoingMail;
-import ch.clubnesh.member.MemberService;
 
 /**
  * Invoices (spec membership-billing, design decision 7): drafts from the fee calculation or by hand, issue with a
@@ -67,6 +65,7 @@ public class InvoiceService {
 
 	private final JdbcClient jdbc;
 	private final FeeService fees;
+	private final InvoiceRecipients recipients;
 	private final Counters counters;
 	private final PaymentAccountService accounts;
 	private final MailOutbox outbox;
@@ -74,9 +73,10 @@ public class InvoiceService {
 	private final Audit audit;
 	private final Clock clock;
 
-	InvoiceService(JdbcClient jdbc, FeeService fees, Counters counters, PaymentAccountService accounts,
-			MailOutbox outbox, MailQuota mailQuota, Audit audit, Clock clock) {
+	InvoiceService(JdbcClient jdbc, FeeService fees, InvoiceRecipients recipients, Counters counters,
+			PaymentAccountService accounts, MailOutbox outbox, MailQuota mailQuota, Audit audit, Clock clock) {
 		this.jdbc = jdbc;
+		this.recipients = recipients;
 		this.mailQuota = mailQuota;
 		this.fees = fees;
 		this.counters = counters;
@@ -104,9 +104,23 @@ public class InvoiceService {
 			.param(runId).query(this::invoice).list();
 	}
 
-	/** Filters: state (also OVERDUE), run, invoice date period, text in recipient or title. */
+	/** Drafts that should go by e-mail but have no address; issuing them sends them to print. */
+	static String missingEmail(String alias) {
+		return "%1$s.status = 'DRAFT' AND %1$s.shipping = 'EMAIL' AND coalesce(%1$s.recipient_email, '') = ''"
+			.formatted(alias);
+	}
+
 	@Transactional(readOnly = true)
 	public List<Row> list(String state, UUID runId, LocalDate from, LocalDate to, String q) {
+		return list(state, runId, from, to, q, false);
+	}
+
+	/**
+	 * Filters: state (also OVERDUE), run, invoice date period, text in recipient or title, and {@code missingEmail}
+	 * (only drafts with shipping by e-mail but without address).
+	 */
+	@Transactional(readOnly = true)
+	public List<Row> list(String state, UUID runId, LocalDate from, LocalDate to, String q, boolean missingEmail) {
 		LocalDate today = today();
 		List<Row> rows = jdbc.sql("""
 				SELECT i.id, i.run_id, r.title AS run_title, i.number, i.recipient_name, i.title, i.total, s.paid,
@@ -118,6 +132,7 @@ public class InvoiceService {
 				  AND (CAST(? AS date) IS NULL OR i.invoice_date <= ?)
 				  AND (CAST(? AS text) IS NULL OR lower(i.recipient_name || ' ' || i.title || ' ' || coalesce(i.number::text, ''))
 				       LIKE '%' || lower(?) || '%')
+				""" + (missingEmail ? "  AND " + missingEmail("i") + "\n" : "") + """
 				ORDER BY i.number DESC NULLS FIRST, lower(i.recipient_name)""")
 			.params(runId, runId, from, from, to, to, blank(q), blank(q))
 			.query((rs, n) -> new Row(rs.getObject("id", UUID.class), rs.getObject("run_id", UUID.class),
@@ -228,7 +243,9 @@ public class InvoiceService {
 				       count(*) FILTER (WHERE delivery_status = 'EMAIL_FAILED') AS failed,
 				       coalesce(sum(total) FILTER (WHERE status <> 'CANCELLED'), 0) AS total,
 				       count(*) FILTER (WHERE status = 'DRAFT' AND shipping = 'EMAIL'
-				                        AND coalesce(recipient_email, '') <> '') AS draft_emails
+				                        AND coalesce(recipient_email, '') <> '') AS draft_emails,
+				       count(*) FILTER (WHERE status = 'DRAFT' AND NOT (shipping = 'EMAIL'
+				                        AND coalesce(recipient_email, '') <> '')) AS draft_print
 				FROM invoice WHERE run_id = ?""")
 			.param(id)
 			.query()
@@ -236,7 +253,7 @@ public class InvoiceService {
 		return new Run(r.id(), r.title(), r.referenceDate(), r.invoiceDate(), r.dueDate(), List.of(r.groupIds()),
 				r.status(), r.issueTotal(), r.issueDone(), r.issueError(), num(c.get("drafts")), num(c.get("issued")),
 				num(c.get("emails")), num(c.get("print")), num(c.get("failed")), (BigDecimal) c.get("total"),
-				r.createdAt(), r.issuedAt(), num(c.get("draft_emails")));
+				r.createdAt(), r.issuedAt(), num(c.get("draft_emails")), num(c.get("draft_print")));
 	}
 
 	/**
@@ -277,8 +294,7 @@ public class InvoiceService {
 			.query(UUID.class)
 			.single();
 		for (FeeAssignment a : result.assignments()) {
-			Recipient recipient = a.rule() == Rule.PACKAGE ? householdRecipient(a.householdId(), a.recipientMemberId())
-					: a.child() ? childRecipient(a.recipientMemberId()) : memberRecipient(a.recipientMemberId());
+			Recipient recipient = recipients.forAssignment(a);
 			var lines = a.lines().stream()
 				.map(l -> new LineInput(l.description(), BigDecimal.ONE, l.amount()))
 				.toList();
@@ -293,7 +309,11 @@ public class InvoiceService {
 		audit.record(Audit.INVOICE_RUN, title, Map.of("runId", runId.toString(), "drafts",
 				result.assignments().size(), "skippedMembers", skipped));
 		var preview = fees.preview(in.referenceDate(), Set.copyOf(in.groupIds()));
-		return new RunCreated(run(runId), result.assignments().size(), skipped, preview.reviews());
+		int missingEmail = jdbc.sql("SELECT count(*) FROM invoice i WHERE i.run_id = ? AND " + missingEmail("i"))
+			.param(runId)
+			.query(Integer.class)
+			.single();
+		return new RunCreated(run(runId), result.assignments().size(), skipped, preview.reviews(), missingEmail);
 	}
 
 	/** Deletes a run that has no issued invoices. */
@@ -305,96 +325,6 @@ public class InvoiceService {
 			throw ApiException.conflict("error.invoice.runIssued");
 		}
 		jdbc.sql("DELETE FROM invoice_run WHERE id = ?").param(runId).update();
-	}
-
-	// ---------------------------------------------------------------- recipients
-
-	record MemberAddress(UUID id, String salutation, String firstName, String lastName, String company, String street,
-			String addressExtra, String postalCode, String city, String country, String email, String shipping) {
-
-		String name() {
-			return MemberService.displayName(firstName, lastName, company);
-		}
-
-	}
-
-	private MemberAddress address(UUID memberId) {
-		return jdbc.sql("""
-				SELECT id, salutation, first_name, last_name, company, street, address_extra, postal_code, city, country,
-				       email, shipping FROM member WHERE id = ?""")
-			.param(memberId)
-			.query(MemberAddress.class)
-			.optional()
-			.orElseThrow(() -> ApiException.validation("memberId", "error.member.unknown"));
-	}
-
-	/** The member himself; companies by their name. */
-	Recipient memberRecipient(UUID memberId) {
-		MemberAddress m = address(memberId);
-		String person = (nz(m.firstName()) + " " + nz(m.lastName())).trim();
-		String name = m.company() != null && !m.company().isBlank() && person.isEmpty() ? m.company() : person;
-		String attention = m.company() != null && !m.company().isBlank() && !person.isEmpty() ? m.company() : null;
-		return new Recipient("MEMBER", m.id(), null, greeting(m.salutation(), m.lastName(), m.company()),
-				attention == null ? name : attention, attention == null ? null : person, m.street(), m.addressExtra(),
-				m.postalCode(), m.city(), m.country(), m.email(), m.shipping());
-	}
-
-	/**
-	 * A child's invoice goes to the first guardian (a linked member with his own data); without guardian to the
-	 * child's address with "An die Eltern von ...".
-	 */
-	Recipient childRecipient(UUID childId) {
-		MemberAddress child = address(childId);
-		record G(UUID linkedMemberId, String relation, String name, String email, String street, String postalCode,
-				String city) {
-		}
-		var guardian = jdbc.sql("""
-				SELECT linked_member_id, relation, name, email, street, postal_code, city FROM guardian
-				WHERE member_id = ? ORDER BY position LIMIT 1""")
-			.param(childId)
-			.query(G.class)
-			.optional();
-		if (guardian.isPresent() && guardian.get().linkedMemberId() != null) {
-			Recipient r = memberRecipient(guardian.get().linkedMemberId());
-			return new Recipient("MEMBER", childId, null, r.salutation(), r.name(), r.attention(), r.street(),
-					r.addressExtra(), r.postalCode(), r.city(), r.country(), r.email(), child.shipping());
-		}
-		if (guardian.isPresent()) {
-			G g = guardian.get();
-			boolean ownAddress = g.street() != null && !g.street().isBlank() && g.city() != null;
-			return new Recipient("MEMBER", childId, null, "Guten Tag " + g.name(), g.name(), null,
-					ownAddress ? g.street() : child.street(), ownAddress ? null : child.addressExtra(),
-					ownAddress ? g.postalCode() : child.postalCode(), ownAddress ? g.city() : child.city(),
-					child.country(), g.email() != null && !g.email().isBlank() ? g.email() : child.email(),
-					child.shipping());
-		}
-		String full = (nz(child.firstName()) + " " + nz(child.lastName())).trim();
-		return new Recipient("MEMBER", childId, null, "Liebe Eltern", "An die Eltern von " + full, null,
-				child.street(), child.addressExtra(), child.postalCode(), child.city(), child.country(), child.email(),
-				child.shipping());
-	}
-
-	/** The household's recipient (falls back to the given member). */
-	Recipient householdRecipient(UUID householdId, UUID fallbackMember) {
-		UUID recipient = householdId == null ? fallbackMember
-				: jdbc.sql("SELECT recipient_member_id FROM household WHERE id = ?").param(householdId)
-					.query(UUID.class).optional().orElse(fallbackMember);
-		Recipient r = memberRecipient(recipient == null ? fallbackMember : recipient);
-		return new Recipient("HOUSEHOLD", r.memberId(), householdId, r.salutation(), r.name(), r.attention(),
-				r.street(), r.addressExtra(), r.postalCode(), r.city(), r.country(), r.email(), r.shipping());
-	}
-
-	private static String greeting(String salutation, String lastName, String company) {
-		String s = salutation == null ? "" : salutation.trim();
-		if (lastName != null && !lastName.isBlank()) {
-			if (s.equalsIgnoreCase("Frau")) {
-				return "Sehr geehrte Frau " + lastName.trim();
-			}
-			if (s.equalsIgnoreCase("Herr")) {
-				return "Sehr geehrter Herr " + lastName.trim();
-			}
-		}
-		return "Sehr geehrte Damen und Herren";
 	}
 
 	// ---------------------------------------------------------------- drafts
@@ -422,10 +352,10 @@ public class InvoiceService {
 				.query(UUID.class)
 				.optional()
 				.orElseThrow(() -> ApiException.validation("householdId", "error.invoice.recipient"));
-			recipient = householdRecipient(in.householdId(), first);
+			recipient = recipients.householdRecipient(in.householdId(), first);
 		}
 		else {
-			recipient = memberRecipient(in.memberId());
+			recipient = recipients.memberRecipient(in.memberId());
 		}
 		UUID id = insertDraft(null, in.title().trim(), in.invoiceDate(), in.dueDate(), recipient);
 		writeLines(id, in.lines(), null);

@@ -28,6 +28,8 @@ export type PreviewRecipient = {
 };
 export type ReviewReason = 'BIRTH_DATE_MISSING' | 'HOUSEHOLD_SUGGESTION';
 export type PreviewReview = { reason: ReviewReason; householdId: string | null; members: MemberRef[] };
+/** A recipient with shipping by e-mail but without address; the invoice will be printed. */
+export type MissingEmail = { rule: 'PACKAGE' | 'INDIVIDUAL'; householdId: string | null; recipient: MemberRef; members: MemberRef[] };
 export type PackageTotal = { name: string; count: number; amount: number };
 export type PreviewTotals = {
   packages: PackageTotal[];
@@ -47,6 +49,8 @@ export type FeePreview = {
   recipients: PreviewRecipient[];
   totals: PreviewTotals;
   reviews: PreviewReview[];
+  /** Missing in older backends; read with `?? []`. */
+  missingEmail?: MissingEmail[];
 };
 
 export const feesApi = {
@@ -166,10 +170,20 @@ export type Run = {
   issuedAt: string | null;
   /** Drafts that will go by e-mail when issued. */
   draftEmails?: number;
+  /** Drafts that will be printed when issued (shipping by post or no address). */
+  draftPrint?: number;
 };
-export type RunCreated = { run: Run; created: number; skippedMembers: number; reviews: PreviewReview[] };
+export type RunCreated = { run: Run; created: number; skippedMembers: number; reviews: PreviewReview[]; missingEmail?: number };
 export type RunDetail = { run: Run; invoices: InvoiceRow[] };
-export type InvoiceFilter = { state?: InvoiceState | null; runId?: string | null; from?: string | null; to?: string | null; q?: string };
+export type InvoiceFilter = {
+  state?: InvoiceState | null;
+  runId?: string | null;
+  from?: string | null;
+  to?: string | null;
+  q?: string;
+  /** Only drafts with shipping by e-mail but without address. */
+  missingEmail?: boolean;
+};
 
 export const runsApi = {
   list: () => api.get<Run[]>('/api/invoice-runs'),
@@ -182,7 +196,14 @@ export const runsApi = {
   zipPath: (id: string) => `/api/invoice-runs/${id}/zip`,
 };
 
-export const filterQuery = (f: InvoiceFilter): Query => ({ state: f.state, runId: f.runId, from: f.from, to: f.to, q: f.q?.trim() });
+export const filterQuery = (f: InvoiceFilter): Query => ({
+  state: f.state,
+  runId: f.runId,
+  from: f.from,
+  to: f.to,
+  q: f.q?.trim(),
+  missingEmail: f.missingEmail || undefined,
+});
 
 export const invoicesApi = {
   list: (filter: InvoiceFilter) => api.get<InvoiceRow[]>('/api/invoices', filterQuery(filter)),

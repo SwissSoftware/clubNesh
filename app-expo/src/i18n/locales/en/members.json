@@ -23,7 +23,9 @@
     "customField": "Custom field",
     "customValue": "Value for “{{name}}”",
     "household": "Filtered by household",
-    "clearHousehold": "Remove household filter"
+    "clearHousehold": "Remove household filter",
+    "missingEmail": "Without e-mail",
+    "missingEmailHint": "Members without an e-mail address; for children the e-mail of the first guardian counts too. The binding list is “Without e-mail” in the fee preview and the invoice run."
   },
   "sections": {
     "person": "Person or company",
@@ -156,7 +158,11 @@
     "add": "Add member",
     "create": "Form household",
     "createHint": "Choose at least two members who form a household.",
-    "pick": "Search member"
+    "pick": "Search member",
+    "recipientNoEmail": "Recipient without e-mail – invoice goes by post",
+    "recipientNoEmailSuggest": "Recipient without e-mail – suggest {{name}}",
+    "noEmail": "No e-mail in the household – invoice goes by post",
+    "useSuggested": "Make {{name}} the recipient"
   },
   "import": {
     "title": "Import",

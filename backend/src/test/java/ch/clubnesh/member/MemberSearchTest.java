@@ -1,9 +1,11 @@
 package ch.clubnesh.member;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.hamcrest.Matchers;
@@ -103,6 +105,52 @@ class MemberSearchTest extends IntegrationTest {
 	@Test
 	void byCustomField() throws Exception {
 		search("cf.Schuhgrösse", "38").andExpect(jsonPath("$[*].id", Matchers.contains(muelli)));
+	}
+
+	// ---------------------------------------------------------------- missing e-mail
+
+	@Test
+	void activeWithoutEmail() throws Exception {
+		String without = create("{\"lastName\":\"Ohne\",\"firstName\":\"Olga\",\"status\":\"ACTIVE\"}");
+		String with = create("{\"lastName\":\"Mit\",\"firstName\":\"Mia\",\"status\":\"ACTIVE\",\"email\":\"mia@example.ch\"}");
+
+		String body = mvc.perform(as(get("/api/members").param("missingEmail", "true").param("status", "ACTIVE"), admin,
+				club)).andReturn().getResponse().getContentAsString();
+
+		List<String> ids = JsonPath.read(body, "$[*].id");
+		assertThat(ids).contains(without, mueller, muelli).doesNotContain(with, passive);
+		List<String> statuses = JsonPath.read(body, "$[*].status");
+		assertThat(statuses).containsOnly("ACTIVE");
+	}
+
+	@Test
+	void childWithGuardianEmail() throws Exception {
+		String guardianEmail = create("""
+				{"lastName":"Kind","firstName":"Leo","birthDate":"2016-03-01",
+				 "guardians":[{"relation":"Mutter","name":"Ana Kind","email":"ana@example.ch"}]}""");
+		String parent = create("{\"lastName\":\"Eltern\",\"firstName\":\"Eva\",\"email\":\"eva@example.ch\"}");
+		String linkedGuardian = create("""
+				{"lastName":"Eltern","firstName":"Tim","birthDate":"2017-03-01",
+				 "guardians":[{"relation":"Mutter","linkedMemberId":"%s"}]}""".formatted(parent));
+		String guardianWithoutEmail = create("""
+				{"lastName":"Kind","firstName":"Ida","birthDate":"2016-04-01",
+				 "guardians":[{"relation":"Vater","name":"Ivo Kind"},
+				              {"relation":"Mutter","name":"Ina Kind","email":"ina@example.ch"}]}""");
+
+		String body = mvc.perform(as(get("/api/members").param("missingEmail", "true"), admin, club)).andReturn()
+			.getResponse().getContentAsString();
+
+		List<String> ids = JsonPath.read(body, "$[*].id");
+		// Only the first guardian counts, as for the invoice.
+		assertThat(ids).contains(guardianWithoutEmail)
+			.doesNotContain(guardianEmail, linkedGuardian, parent);
+	}
+
+	@Test
+	void onlyAlternativeEmail() throws Exception {
+		String alt = create("{\"lastName\":\"Alt\",\"firstName\":\"Alma\",\"emailAlt\":\"alma@example.ch\"}");
+
+		search("missingEmail", "true").andExpect(jsonPath("$[*].id", Matchers.hasItem(alt)));
 	}
 
 	private ResultActions search(String param, String value) throws Exception {

@@ -136,6 +136,88 @@ class FeeTest extends IntegrationTest {
 			.andExpect(jsonPath("$.errors.referenceDate").exists());
 	}
 
+	// ---------------------------------------------------------------- missing e-mail (check-missing-invoice-emails)
+
+	@Test
+	void householdWithEmailAtTheRecipientIsNotMissing() throws Exception {
+		String group = groupWithFeesAndPackages();
+		String father = person("Goran", "Haus", "1980-02-01", "Hausweg 1", null, "EMAIL");
+		String mother = person("Vesna", "Haus", "1984-05-01", "Hausweg 1", "vesna@example.ch", "EMAIL");
+		String kid = person("Lara", "Haus", "2016-05-01", "Hausweg 1", null, "EMAIL");
+		join(group, father);
+		join(group, mother);
+		join(group, kid);
+
+		preview("2027-01-01", group).andExpect(status().isOk())
+			.andExpect(jsonPath("$.recipients.length()").value(1))
+			.andExpect(jsonPath("$.recipients[0].rule").value("PACKAGE"))
+			.andExpect(jsonPath("$.missingEmail.length()").value(0));
+	}
+
+	@Test
+	void singleMemberWithoutEmailIsListed() throws Exception {
+		String group = groupWithFeesAndPackages();
+		String solo = person("Sina", "Solo", "1990-06-01", "Bergweg 1", null, "EMAIL");
+		join(group, solo);
+
+		preview("2027-01-01", group).andExpect(status().isOk())
+			.andExpect(jsonPath("$.missingEmail.length()").value(1))
+			.andExpect(jsonPath("$.missingEmail[0].rule").value("INDIVIDUAL"))
+			.andExpect(jsonPath("$.missingEmail[0].recipient.id").value(solo))
+			.andExpect(jsonPath("$.missingEmail[0].recipient.name").value("Sina Solo"))
+			.andExpect(jsonPath("$.missingEmail[0].members[0].id").value(solo))
+			// The fee is unchanged.
+			.andExpect(jsonPath("$.recipients[0].total").value(360.0))
+			.andExpect(jsonPath("$.reviews.length()").value(0));
+	}
+
+	@Test
+	void childWithGuardianEmailIsNotMissing() throws Exception {
+		String group = groupWithFeesAndPackages();
+		String kid = id(send(admin, post("/api/members"), """
+				{"firstName":"Leo","lastName":"Kind","birthDate":"2016-03-01","street":"Kinderweg 9","postalCode":"4500",
+				 "city":"Solothurn","shipping":"EMAIL",
+				 "guardians":[{"relation":"Mutter","name":"Ana Kind","email":"ana.kind@example.ch"}]}"""));
+		join(group, kid);
+
+		preview("2027-01-01", group).andExpect(status().isOk())
+			.andExpect(jsonPath("$.recipients[0].child").value(true))
+			.andExpect(jsonPath("$.missingEmail.length()").value(0));
+	}
+
+	@Test
+	void shippingByPostIsNotMissing() throws Exception {
+		String group = groupWithFeesAndPackages();
+		String post = person("Paul", "Post", "1970-06-01", "Postweg 3", null, "POST");
+		join(group, post);
+
+		preview("2027-01-01", group).andExpect(status().isOk())
+			.andExpect(jsonPath("$.recipients.length()").value(1))
+			.andExpect(jsonPath("$.missingEmail.length()").value(0));
+	}
+
+	private String groupWithFeesAndPackages() throws Exception {
+		String group = id(send(admin, post("/api/groups"), "{\"name\":\"1. Ansambl\"}"));
+		send(treasurer, put("/api/fees/groups/" + group), "{\"annualFee\":360}").andExpect(status().isOk());
+		send(treasurer, post("/api/fees/packages"), "{\"name\":\"Familienpaket 1\",\"amount\":400,\"adults\":1}");
+		send(treasurer, post("/api/fees/packages"), "{\"name\":\"Familienpaket 2\",\"amount\":600,\"adults\":2}");
+		send(treasurer, put("/api/fees/settings"), "{\"childMaxAge\":16,\"adultMinAge\":18,\"leaderDiscount\":100}");
+		return group;
+	}
+
+	private String person(String first, String last, String birthDate, String street, String email, String shipping)
+			throws Exception {
+		return id(send(admin, post("/api/members"), json("firstName", first, "lastName", last, "birthDate", birthDate,
+				"street", street, "postalCode", "4500", "city", "Solothurn", "email", email, "shipping", shipping))
+			.andExpect(status().isCreated()));
+	}
+
+	private void join(String group, String member) throws Exception {
+		send(admin, post("/api/groups/" + group + "/members"),
+				"{\"memberId\":\"" + member + "\",\"validFrom\":\"2026-09-01\"}")
+			.andExpect(status().isCreated());
+	}
+
 	// ---------------------------------------------------------------- helpers
 
 	/** Imports the synthetic Clubdesk file and enters the club's values (200/280/360/200, leader 100, 400/600, 100). */

@@ -453,6 +453,60 @@ class InvoiceTest extends BillingTest {
 		assertThat(csv).contains("Ana Eins", "OVERDUE", "1100");
 	}
 
+	// ---------------------------------------------------------------- missing e-mail (check-missing-invoice-emails)
+
+	@Test
+	void runSplitsDraftsByEmailAndPost() throws Exception {
+		String withEmail = member("Ana", "Mail", 1990, "Weg 1", "ana@example.ch");
+		String withoutEmail = member("Bea", "Ohne", 1991, "Weg 2", null);
+		String byPost = id(send(admin, post("/api/members"), json("firstName", "Cleo", "lastName", "Post", "birthDate",
+				"1992-06-01", "street", "Weg 3", "postalCode", "4500", "city", "Solothurn", "shipping", "POST"))
+			.andExpect(status().isCreated()));
+		join(prvi, withEmail, null);
+		join(prvi, withoutEmail, null);
+		join(prvi, byPost, null);
+
+		String created = createRun("Clanarina 2027", prvi);
+
+		assertThat((Integer) JsonPath.read(created, "$.missingEmail")).isEqualTo(1);
+		String run = JsonPath.read(created, "$.run.id");
+		String detail = runInvoices(run);
+		assertThat((Integer) JsonPath.read(detail, "$.run.draftEmails")).isEqualTo(1);
+		assertThat((Integer) JsonPath.read(detail, "$.run.draftPrint")).isEqualTo(2);
+		List<String> missing = JsonPath.read(missingEmailList(run), "$[*].recipientName");
+		assertThat(missing).containsExactly("Bea Ohne");
+	}
+
+	@Test
+	void addingAnAddressInTheDraftRemovesItFromTheList() throws Exception {
+		String withoutEmail = member("Bea", "Ohne", 1991, "Weg 2", null);
+		String other = member("Dora", "Auch", 1993, "Weg 4", null);
+		join(prvi, withoutEmail, null);
+		join(prvi, other, null);
+		String run = JsonPath.read(createRun("Clanarina 2027", prvi), "$.run.id");
+		assertThat(JsonPath.<List<String>>read(missingEmailList(run), "$[*].id")).hasSize(2);
+		String draft = JsonPath.<List<String>>read(missingEmailList(run), "$[?(@.recipientName == 'Bea Ohne')].id")
+			.getFirst();
+
+		send(treasurer, put("/api/invoices/" + draft), "{\"recipientEmail\":\"bea@example.ch\"}")
+			.andExpect(status().isOk());
+
+		assertThat(JsonPath.<List<String>>read(missingEmailList(run), "$[*].recipientName")).containsExactly("Dora Auch");
+		String detail = runInvoices(run);
+		assertThat((Integer) JsonPath.read(detail, "$.run.draftEmails")).isEqualTo(1);
+		assertThat((Integer) JsonPath.read(detail, "$.run.draftPrint")).isEqualTo(1);
+		// The unfiltered list still has both drafts.
+		assertThat(JsonPath.<List<String>>read(detail, "$.invoices[*].id")).hasSize(2);
+	}
+
+	private String missingEmailList(String run) throws Exception {
+		return mvc.perform(as(get("/api/invoices?runId=" + run + "&missingEmail=true"), treasurer, club))
+			.andExpect(status().isOk())
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+	}
+
 	// ---------------------------------------------------------------- helpers
 
 	private org.springframework.test.web.servlet.ResultActions invoiceJson(String id) throws Exception {

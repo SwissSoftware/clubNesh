@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { formatChf, formatDate } from '@/lib/format';
 import { Badge, Button, Card, DateField, EmptyState, KeyValue, MultiChips, Row, SectionTitle, TextField, colors, spacing } from '@/ui';
 
-import type { FeePreview, GroupFee, MemberRef, PreviewRecipient, PreviewReview } from './api';
+import type { FeePreview, GroupFee, MemberRef, MissingEmail, PreviewRecipient, PreviewReview } from './api';
 import { fieldError } from './common';
 
 export type PreviewParams = { referenceDate: string | null; groupIds: string[] };
@@ -71,6 +71,7 @@ export function FeePreviewResult({ preview }: { preview: FeePreview }) {
       </Card>
 
       {preview.reviews.length ? <ReviewList reviews={preview.reviews} /> : null}
+      {preview.missingEmail?.length ? <MissingEmailList entries={preview.missingEmail} /> : null}
 
       <SectionTitle>{t('billing.preview.recipientList', { count: preview.recipients.length })}</SectionTitle>
       {preview.recipients.length > 5 ? <TextField label={t('common.search')} value={query} onChangeText={setQuery} /> : null}
@@ -93,6 +94,26 @@ export function ReviewList({ reviews }: { reviews: PreviewReview[] }) {
         <View key={`${r.reason}-${r.householdId ?? i}`} style={styles.review}>
           <Badge label={t(`billing.review.${r.reason}`)} tone="warning" />
           <MemberLinks members={r.members} />
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** Recipients with shipping by e-mail but no address: their invoice goes by post. Separate from "zu prüfen". */
+export function MissingEmailList({ entries }: { entries: MissingEmail[] }) {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.missing} testID="preview-missing-email">
+      <Text style={styles.missingTitle}>{t('billing.preview.missingEmail', { count: entries.length })}</Text>
+      <Text style={styles.reviewHint}>{t('billing.preview.missingEmailHint')}</Text>
+      {entries.map((e) => (
+        <View key={`${e.recipient.id}-${e.householdId ?? ''}`} style={styles.review}>
+          <View style={styles.cardHeader}>
+            <Text style={styles.name}>{e.recipient.name ?? '?'}</Text>
+            <Badge label={t('billing.preview.byPost')} tone="neutral" />
+          </View>
+          <MemberLinks members={e.members} />
         </View>
       ))}
     </View>
@@ -153,6 +174,8 @@ const styles = StyleSheet.create({
   muted: { fontSize: 13, color: colors.muted },
   reviews: { backgroundColor: '#FEF3E0', borderColor: colors.warning, borderWidth: 1, borderRadius: 10, padding: spacing.lg, gap: spacing.sm },
   reviewTitle: { fontSize: 17, fontWeight: '700', color: colors.warning },
+  missing: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: 10, padding: spacing.lg, gap: spacing.sm },
+  missingTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
   reviewHint: { fontSize: 13, color: colors.text },
   review: { gap: spacing.xs, paddingTop: spacing.xs },
   members: { fontSize: 14, color: colors.text, flexShrink: 1 },

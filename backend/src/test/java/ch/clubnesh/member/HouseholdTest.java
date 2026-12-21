@@ -118,6 +118,52 @@ class HouseholdTest extends IntegrationTest {
 			.andExpect(jsonPath("$.households[0].recipientChosen").value(true));
 	}
 
+	// ---------------------------------------------------------------- recipient without e-mail
+
+	@Test
+	void chosenRecipientWithoutEmailSuggestsTheOther() throws Exception {
+		String father = create("Muster", "Hans", "1980-01-01", "Hauptstrasse 5", null);
+		String mother = create("Muster", "Ana", "1982-01-01", "Hauptstrasse 5", "ana@example.ch");
+		String household = JsonPath.read(overview().andReturn().getResponse().getContentAsString(), "$.households[0].id");
+
+		setRecipient(household, father).andExpect(jsonPath("$.households[0].recipientId").value(father))
+			.andExpect(jsonPath("$.households[0].recipientHasEmail").value(false))
+			.andExpect(jsonPath("$.households[0].suggestedRecipientId").value(mother));
+
+		// The quick action is the existing recipient endpoint.
+		setRecipient(household, mother).andExpect(jsonPath("$.households[0].recipientId").value(mother))
+			.andExpect(jsonPath("$.households[0].recipientHasEmail").value(true))
+			.andExpect(jsonPath("$.households[0].suggestedRecipientId").value(Matchers.nullValue()));
+	}
+
+	@Test
+	void householdWithoutAnyEmail() throws Exception {
+		create("Muster", "Hans", "1980-01-01", "Hauptstrasse 5", null);
+		create("Muster", "Ana", "1982-01-01", "Hauptstrasse 5", null);
+		create("Muster", "Mia", "2016-01-01", "Hauptstrasse 5", null);
+
+		overview().andExpect(jsonPath("$.households[0].recipientHasEmail").value(false))
+			.andExpect(jsonPath("$.households[0].suggestedRecipientId").value(Matchers.nullValue()));
+	}
+
+	@Test
+	void severalEmailsWithoutChoice() throws Exception {
+		String father = create("Muster", "Hans", "1980-01-01", "Hauptstrasse 5", "hans@example.ch");
+		create("Muster", "Ana", "1982-01-01", "Hauptstrasse 5", "ana@example.ch");
+
+		overview().andExpect(jsonPath("$.households[0].recipientId").value(father))
+			.andExpect(jsonPath("$.households[0].recipientChosen").value(false))
+			.andExpect(jsonPath("$.households[0].recipientHasEmail").value(true))
+			.andExpect(jsonPath("$.households[0].suggestedRecipientId").value(Matchers.nullValue()));
+	}
+
+	private org.springframework.test.web.servlet.ResultActions setRecipient(String household, String member)
+			throws Exception {
+		return mvc.perform(as(put("/api/households/" + household + "/recipient"), admin, club)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("{\"memberId\":\"" + member + "\"}")).andExpect(status().isOk());
+	}
+
 	@Test
 	void recipientRule() {
 		var at = LocalDate.of(2027, 1, 1);

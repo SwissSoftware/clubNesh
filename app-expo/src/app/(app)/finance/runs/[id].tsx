@@ -6,11 +6,16 @@ import { RunDetail } from '@/features/billing/RunDetail';
 
 export default function RunScreen() {
   const { t } = useTranslation();
-  const { id, created, skipped } = useLocalSearchParams<{ id: string; created?: string; skipped?: string }>();
+  const { id, created, skipped, missing } = useLocalSearchParams<{ id: string; created?: string; skipped?: string; missing?: string }>();
   return (
     <BillingGuard>
       <Stack.Screen options={{ title: t('billing.run.title') }} />
-      <RunDetail runId={id} created={created ? Number(created) : undefined} skipped={skipped ? Number(skipped) : undefined} />
+      <RunDetail
+        runId={id}
+        created={created ? Number(created) : undefined}
+        skipped={skipped ? Number(skipped) : undefined}
+        missingEmail={missing ? Number(missing) : undefined}
+      />
     </BillingGuard>
   );
 }

@@ -60,4 +60,28 @@ describe('member list', () => {
     expect(path).toBe('/api/members/export');
     expect(query).toMatchObject({ groupId: 'g-1' });
   });
+
+  it('filters members without e-mail, combined with the status', async () => {
+    const { fetchMock } = mockFetch({
+      'GET /api/members': { body: [row('m-1', 'Lea', 'Müller')] },
+      'GET /api/groups': { body: [] },
+      'GET /api/functions': { body: [] },
+      'GET /api/custom-fields': { body: [] },
+    });
+    await render(<MemberListScreen />, { wrapper: withSession(testSession()) });
+    expect(await screen.findByText('Lea Müller')).toBeTruthy();
+
+    await fireEvent.press(screen.getByText('Filter'));
+    await fireEvent.press(screen.getByText('Aktiv'));
+    fetchMock.mockClear();
+    await fireEvent(screen.getByTestId('filter-missing-email'), 'valueChange', true);
+
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.map(([url]) => String(url))).toContainEqual(
+        expect.stringMatching(/\/api\/members\?.*status=ACTIVE.*missingEmail=true/),
+      ),
+    );
+    expect(screen.getByText(/Verbindlich ist die Liste/)).toBeTruthy();
+    expect(screen.getByText('Filter (2)')).toBeTruthy();
+  });
 });

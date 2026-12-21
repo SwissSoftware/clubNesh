@@ -99,8 +99,8 @@ class InvoiceController {
 	List<Row> list(@RequestParam(required = false) String state, @RequestParam(required = false) UUID runId,
 			@RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate from,
 			@RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate to,
-			@RequestParam(required = false) String q) {
-		return invoices.list(state, runId, from, to, q);
+			@RequestParam(required = false) String q, @RequestParam(defaultValue = "false") boolean missingEmail) {
+		return invoices.list(state, runId, from, to, q, missingEmail);
 	}
 
 	/** The overview with the same filters as CSV. */

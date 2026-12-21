@@ -300,8 +300,13 @@ public class HouseholdService {
 	public record HouseholdMember(UUID id, String displayName, LocalDate birthDate, String email, boolean manual) {
 	}
 
+	/**
+	 * A household. {@code recipientHasEmail} is false if the invoice recipient has no e-mail; then
+	 * {@code suggestedRecipientId} names the oldest adult with e-mail, if there is one.
+	 */
 	public record Household(UUID id, String street, String postalCode, String city, UUID recipientId,
-			boolean recipientChosen, List<HouseholdMember> members) {
+			boolean recipientChosen, List<HouseholdMember> members, boolean recipientHasEmail,
+			UUID suggestedRecipientId) {
 	}
 
 	public record Suggestion(UUID id, HouseholdMember memberA, HouseholdMember memberB, String street,
@@ -336,8 +341,19 @@ public class HouseholdService {
 				.toList();
 			Row first = list.getFirst();
 			UUID chosen = first.recipient();
-			households.add(new Household(id, first.street(), first.postalCode(), first.city(),
-					chosen != null ? chosen : defaultRecipient(members, LocalDate.now(clock)), chosen != null, members));
+			LocalDate today = LocalDate.now(clock);
+			UUID fallback = defaultRecipient(members, today);
+			UUID recipient = chosen != null ? chosen : fallback;
+			boolean recipientHasEmail = members.stream().anyMatch(m -> m.id().equals(recipient) && hasEmail(m));
+			UUID suggested = recipientHasEmail ? null
+					: members.stream()
+						.filter(m -> m.id().equals(fallback) && !m.id().equals(recipient) && hasEmail(m)
+								&& adult(m, today))
+						.map(HouseholdMember::id)
+						.findFirst()
+						.orElse(null);
+			households.add(new Household(id, first.street(), first.postalCode(), first.city(), recipient,
+					chosen != null, members, recipientHasEmail, suggested));
 		});
 		var suggestions = jdbc.sql("""
 				SELECT s.id, a.id AS a_id, a.first_name AS a_first, a.last_name AS a_last, a.birth_date AS a_birth,
@@ -370,13 +386,21 @@ public class HouseholdService {
 		Comparator<HouseholdMember> oldestFirst = Comparator.comparing(HouseholdMember::birthDate,
 				Comparator.nullsLast(Comparator.naturalOrder()));
 		var adults = members.stream()
-			.filter(m -> m.birthDate() != null && Period.between(m.birthDate(), at).getYears() >= 18)
+			.filter(m -> adult(m, at))
 			.sorted(oldestFirst)
 			.toList();
-		return adults.stream().filter(m -> m.email() != null && !m.email().isBlank()).findFirst()
+		return adults.stream().filter(HouseholdService::hasEmail).findFirst()
 			.or(() -> adults.stream().findFirst())
 			.map(HouseholdMember::id)
 			.orElse(members.getFirst().id());
+	}
+
+	private static boolean adult(HouseholdMember m, LocalDate at) {
+		return m.birthDate() != null && Period.between(m.birthDate(), at).getYears() >= 18;
+	}
+
+	private static boolean hasEmail(HouseholdMember m) {
+		return m.email() != null && !m.email().isBlank();
 	}
 
 	// ---------------------------------------------------------------- helpers

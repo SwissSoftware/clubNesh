@@ -23,7 +23,9 @@
     "customField": "Zusatzfeld",
     "customValue": "Wert für «{{name}}»",
     "household": "Gefiltert nach Haushalt",
-    "clearHousehold": "Haushaltsfilter entfernen"
+    "clearHousehold": "Haushaltsfilter entfernen",
+    "missingEmail": "Ohne E-Mail",
+    "missingEmailHint": "Mitglieder ohne E-Mail-Adresse; bei Kindern zählt auch die E-Mail des ersten Erziehungsberechtigten. Verbindlich ist die Liste «Ohne E-Mail» in der Beitragsvorschau und im Rechnungslauf."
   },
   "sections": {
     "person": "Person oder Firma",
@@ -156,7 +158,11 @@
     "add": "Mitglied hinzufügen",
     "create": "Haushalt bilden",
     "createHint": "Mindestens zwei Mitglieder wählen, die einen Haushalt bilden.",
-    "pick": "Mitglied suchen"
+    "pick": "Mitglied suchen",
+    "recipientNoEmail": "Empfänger ohne E-Mail – Rechnung geht per Post",
+    "recipientNoEmailSuggest": "Empfänger ohne E-Mail – {{name}} vorschlagen",
+    "noEmail": "Keine E-Mail im Haushalt – Rechnung geht per Post",
+    "useSuggested": "{{name}} als Empfänger"
   },
   "import": {
     "title": "Import",

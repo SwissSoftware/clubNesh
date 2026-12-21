@@ -89,6 +89,34 @@ describe('PreviewScreen', () => {
     expect(reviews).toHaveTextContent(/Ana Test, Ivo Test/);
   });
 
+  it('lists recipients without e-mail separately from the cases to check', async () => {
+    const missingEmail = [{ rule: 'INDIVIDUAL', householdId: null, recipient: ref('m-tim', 'Tim Beispiel'), members: [ref('m-tim', 'Tim Beispiel')] }];
+    mockFetch({ 'GET /api/fees': { body: rules }, 'POST /api/fees/preview': { body: { ...preview, missingEmail } } });
+    await render(<PreviewScreen />, { wrapper: withSession(testSession({}, ['TREASURER'])) });
+
+    await fireEvent.changeText(await screen.findByLabelText('Stichtag'), '1.1.2027');
+    await fireEvent.press(screen.getByLabelText('Rekreativni Ansambl (CHF 200.00)'));
+    await fireEvent.press(screen.getByTestId('preview-calculate'));
+
+    const list = await screen.findByTestId('preview-missing-email');
+    expect(list).toHaveTextContent(/Ohne E-Mail: 1/);
+    expect(list).toHaveTextContent(/Tim Beispiel/);
+    expect(list).toHaveTextContent(/geht per Post/);
+    // Separate from "zu prüfen", and the total is unchanged.
+    expect(screen.getByTestId('preview-reviews')).not.toHaveTextContent(/Tim Beispiel/);
+    expect(screen.getByTestId('preview-total')).toHaveTextContent('CHF 500.00');
+  });
+
+  it('shows no list when every recipient has an e-mail', async () => {
+    mockFetch({ 'GET /api/fees': { body: rules }, 'POST /api/fees/preview': { body: { ...preview, missingEmail: [] } } });
+    await render(<PreviewScreen />, { wrapper: withSession(testSession({}, ['TREASURER'])) });
+    await fireEvent.changeText(await screen.findByLabelText('Stichtag'), '1.1.2027');
+    await fireEvent.press(screen.getByLabelText('Rekreativni Ansambl (CHF 200.00)'));
+    await fireEvent.press(screen.getByTestId('preview-calculate'));
+    expect(await screen.findByTestId('fee-preview')).toBeTruthy();
+    expect(screen.queryByTestId('preview-missing-email')).toBeNull();
+  });
+
   it('needs at least one group', async () => {
     mockFetch({ 'GET /api/fees': { body: rules } });
     await render(<PreviewScreen />, { wrapper: withSession(testSession({}, ['TREASURER'])) });

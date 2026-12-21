@@ -85,11 +85,15 @@ public final class Invoices {
 	public record Run(UUID id, String title, LocalDate referenceDate, LocalDate invoiceDate, LocalDate dueDate,
 			List<UUID> groupIds, String status, int issueTotal, int issueDone, String issueError, int drafts,
 			int issued, int emails, int print, int failed, BigDecimal total, OffsetDateTime createdAt,
-			OffsetDateTime issuedAt, int draftEmails) {
+			OffsetDateTime issuedAt, int draftEmails, int draftPrint) {
 	}
 
-	/** Result of creating a run: the run, how many members were skipped, and the cases to check. */
-	public record RunCreated(Run run, int created, int skippedMembers, List<FeeService.PreviewReview> reviews) {
+	/**
+	 * Result of creating a run: the run, how many members were skipped, the cases to check and how many drafts go by
+	 * e-mail without an address (they will be printed).
+	 */
+	public record RunCreated(Run run, int created, int skippedMembers, List<FeeService.PreviewReview> reviews,
+			int missingEmail) {
 	}
 
 }

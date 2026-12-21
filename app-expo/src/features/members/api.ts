@@ -102,6 +102,10 @@ export type Household = {
   recipientId: string | null;
   recipientChosen: boolean;
   members: HouseholdMember[];
+  /** False if the invoice recipient has no e-mail (missing in older backends). */
+  recipientHasEmail?: boolean;
+  /** Oldest adult with e-mail, suggested when the recipient has none. */
+  suggestedRecipientId?: string | null;
 };
 export type Suggestion = {
   id: string;
@@ -167,6 +171,8 @@ export type MemberFilter = {
   birthYear?: string;
   householdId?: string;
   custom?: Record<string, string>;
+  /** Members without e-mail (for children also without e-mail of the first guardian). */
+  missingEmail?: boolean;
 };
 
 export function filterQuery(filter: MemberFilter): Query {
@@ -177,6 +183,7 @@ export function filterQuery(filter: MemberFilter): Query {
     functionId: filter.functionId,
     birthYear: filter.birthYear?.trim(),
     householdId: filter.householdId,
+    missingEmail: filter.missingEmail || undefined,
   };
   for (const [name, value] of Object.entries(filter.custom ?? {})) {
     if (value.trim()) query[`cf.${name}`] = value.trim();

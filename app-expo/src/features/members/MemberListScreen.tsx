@@ -17,6 +17,7 @@ import {
   Loading,
   Row,
   Screen,
+  SwitchRow,
   TextField,
   colors,
   spacing,
@@ -42,6 +43,7 @@ export function MemberListScreen() {
   const [householdId, setHouseholdId] = useState(params.householdId ?? '');
   const [customName, setCustomName] = useState('');
   const [customValue, setCustomValue] = useState('');
+  const [missingEmail, setMissingEmail] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<unknown>(null);
@@ -69,8 +71,9 @@ export function MemberListScreen() {
       birthYear: validYear,
       householdId,
       custom: customName && customValue.trim() ? { [customName]: customValue } : {},
+      missingEmail,
     }),
-    [query, status, groupId, functionId, validYear, householdId, customName, customValue],
+    [query, status, groupId, functionId, validYear, householdId, customName, customValue, missingEmail],
   );
 
   const members = useLoad(() => membersApi.list(filter), [filter]);
@@ -78,7 +81,7 @@ export function MemberListScreen() {
   const functions = useLoad(() => membersApi.functions(), []);
   const fields = useLoad(() => membersApi.customFields(), []);
 
-  const activeFilters = [status, groupId, functionId, validYear, householdId, customValue.trim()].filter(Boolean).length;
+  const activeFilters = [status, groupId, functionId, validYear, householdId, customValue.trim(), missingEmail].filter(Boolean).length;
 
   const exportCsv = async () => {
     setExporting(true);
@@ -100,6 +103,7 @@ export function MemberListScreen() {
     setHouseholdId('');
     setCustomName('');
     setCustomValue('');
+    setMissingEmail(false);
   };
 
   const statusOptions: { value: StatusFilter; label: string }[] = [
@@ -188,6 +192,8 @@ export function MemberListScreen() {
               ) : null}
             </>
           ) : null}
+          <SwitchRow label={t('members.filter.missingEmail')} value={missingEmail} onChange={setMissingEmail} testID="filter-missing-email" />
+          {missingEmail ? <Text style={styles.hint}>{t('members.filter.missingEmailHint')}</Text> : null}
           {householdId ? (
             <Row>
               <Badge label={t('members.filter.household')} tone="info" />
@@ -232,5 +238,6 @@ export function MemberListScreen() {
 
 const styles = StyleSheet.create({
   list: { borderRadius: 10, overflow: 'hidden', borderWidth: 1, borderColor: colors.border },
+  hint: { fontSize: 13, color: colors.muted },
   count: { padding: spacing.sm, color: colors.muted, fontSize: 13, backgroundColor: colors.surface },
 });

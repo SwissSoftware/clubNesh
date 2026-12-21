@@ -53,7 +53,10 @@
     "empty": "Keine Empfänger.",
     "child": "Kind",
     "for": "Für:",
-    "recipientTotal": "Total Empfänger"
+    "recipientTotal": "Total Empfänger",
+    "missingEmail": "Ohne E-Mail: {{count}}",
+    "missingEmailHint": "Für diese Empfänger ist keine E-Mail-Adresse erfasst. Ihre Rechnung geht per Post ins Sammel-PDF. Am Beitrag ändert sich nichts.",
+    "byPost": "geht per Post"
   },
   "review": {
     "BIRTH_DATE_MISSING": "Geburtsdatum fehlt",
@@ -103,7 +106,10 @@
     "showPreview": "Vorschau anzeigen",
     "reviewWarning": "{{count}} Fälle sind zu prüfen. Ihre Mitglieder werden einzeln verrechnet, wenn du den Lauf jetzt erstellst.",
     "createHint": "Es entstehen {{count}} Rechnungsentwürfe über total {{total}}. Entwürfe lassen sich danach prüfen und ändern; versendet wird erst mit «Freigeben und versenden».",
-    "create": "Entwürfe erstellen"
+    "create": "Entwürfe erstellen",
+    "missingEmailWarning": "{{count}} Rechnungen haben keine E-Mail-Adresse und gehen per Post.",
+    "noFees": "Keine der gewählten Gruppen hat einen Jahresbeitrag, deshalb entstehen keine Rechnungen. Erfasse zuerst die Beiträge der Gruppen (und bei Bedarf die Familienpakete).",
+    "toFees": "Beiträge erfassen"
   },
   "run": {
     "title": "Rechnungslauf",
@@ -130,7 +136,12 @@
     "pdfAll": "Sammel-PDF (alle)",
     "zip": "ZIP mit Einzel-PDFs",
     "invoices": "Rechnungen ({{count}})",
-    "noInvoices": "Dieser Lauf enthält keine Rechnungen."
+    "noInvoices": "Dieser Lauf enthält keine Rechnungen.",
+    "missingEmailCreated": "{{count}} Rechnungen ohne E-Mail-Adresse – siehe Liste «Ohne E-Mail – wird gedruckt».",
+    "shippingSplit": "{{email}} per E-Mail, {{post}} per Post",
+    "missingEmailList": "Ohne E-Mail – wird gedruckt ({{count}})",
+    "missingEmailListHint": "Im Entwurf eine E-Mail-Adresse eintragen, damit die Rechnung per E-Mail geht.",
+    "issueMissingEmail": "{{count}} Rechnungen ohne E-Mail werden gedruckt."
   },
   "invoice": {
     "screenTitle": "Rechnung",
