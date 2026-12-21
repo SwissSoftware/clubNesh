@@ -59,10 +59,10 @@ public class SecurityConfig {
 		return http.build();
 	}
 
-	/** Browser origins allowed to call the API (Flutter web dev server; in production the app is same-origin). */
+	/** Browser origins allowed to call the API (Expo web dev server on 8081, old Flutter web on 5180; in production the app is same-origin). */
 	@Bean
 	CorsConfigurationSource corsConfigurationSource(
-			@Value("${clubnesh.cors-allowed-origins:http://localhost:5180}") List<String> origins) {
+			@Value("${clubnesh.cors-allowed-origins:http://localhost:8081,http://localhost:5180}") List<String> origins) {
 		var config = new CorsConfiguration();
 		config.setAllowedOrigins(origins);
 		config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE"));
