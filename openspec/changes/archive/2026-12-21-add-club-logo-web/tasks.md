@@ -26,7 +26,7 @@
 
 ## 4. Integration
 
-- [ ] 4.1 Ende-zu-Ende im Browser gegen das lokale Backend prüfen: Der Admin lädt ein PNG hoch, ein Trainer desselben Vereins sieht es auf der Startseite und im Tab "Verein". Nach dem Wechsel in einen Verein ohne Logo ist keines mehr sichtbar, und nach dem Entfernen zeigt der Kopf nur den Namen. Prüfen: Alle Schritte gelingen wie beschrieben, und `npm run lint`, `npm run typecheck`, `npm test` und `npm run build:web` sind grün.
+- [x] 4.1 Ende-zu-Ende im Browser gegen das lokale Backend prüfen: Der Admin lädt ein PNG hoch, ein Trainer desselben Vereins sieht es auf der Startseite und im Tab "Verein". Nach dem Wechsel in einen Verein ohne Logo ist keines mehr sichtbar, und nach dem Entfernen zeigt der Kopf nur den Namen. Prüfen: Alle Schritte gelingen wie beschrieben, und `npm run lint`, `npm run typecheck`, `npm test` und `npm run build:web` sind grün.
 - [x] 4.2 `openspec validate add-club-logo-web --strict` ausführen. Prüfen: Das Ergebnis ist "valid".
 
 ## Workflow follow-up

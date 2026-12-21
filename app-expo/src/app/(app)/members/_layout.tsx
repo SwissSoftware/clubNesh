@@ -1,12 +1,12 @@
 import { Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { stackScreenOptions } from '@/ui';
+import { tabStackScreenOptions } from '@/features/club/tabStackScreenOptions';
 
 export default function MembersLayout() {
   const { t } = useTranslation();
   return (
-    <Stack screenOptions={stackScreenOptions}>
+    <Stack screenOptions={tabStackScreenOptions}>
       <Stack.Screen name="index" options={{ title: t('nav.members') }} />
       <Stack.Screen name="new" options={{ title: t('members.detail.newTitle') }} />
       <Stack.Screen name="[id]" options={{ title: t('members.detail.title') }} />

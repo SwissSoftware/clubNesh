@@ -40,3 +40,11 @@ describe('Events tab', () => {
     expect(screen.getByRole('button', { name: /Verein/ })).toBeTruthy();
   });
 });
+
+describe('Start page header', () => {
+  it('shows the ClubNesh logo once, on the right', async () => {
+    await renderTabs(['TRAINER']);
+    expect(await screen.findByText('Startseite')).toBeTruthy();
+    expect(screen.getAllByTestId('header-brand')).toHaveLength(1);
+  });
+});

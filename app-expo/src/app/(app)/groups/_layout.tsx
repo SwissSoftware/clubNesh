@@ -1,12 +1,12 @@
 import { Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { stackScreenOptions } from '@/ui';
+import { tabStackScreenOptions } from '@/features/club/tabStackScreenOptions';
 
 export default function GroupsLayout() {
   const { t } = useTranslation();
   return (
-    <Stack screenOptions={stackScreenOptions}>
+    <Stack screenOptions={tabStackScreenOptions}>
       <Stack.Screen name="index" options={{ title: t('nav.groups') }} />
       <Stack.Screen name="new" options={{ title: t('groups.form.newTitle') }} />
       <Stack.Screen name="functions" options={{ title: t('groups.functions.title') }} />

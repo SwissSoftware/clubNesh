@@ -23,22 +23,24 @@ describe('start page header on the web', () => {
   runAsWeb();
   mockObjectUrls();
 
-  it('shows the ClubNesh mark, the club logo and the name', async () => {
+  it('shows the club logo and the name, without the ClubNesh mark', async () => {
     mockFetch({ 'GET /api/club/logo': { body: 'png' } });
     await renderTitle();
 
     expect(await screen.findByLabelText('Logo von Turnverein A')).toBeTruthy();
-    expect(screen.getByLabelText('ClubNesh')).toBeTruthy();
     expect(screen.getByText('Turnverein A')).toBeTruthy();
+    expect(screen.queryByLabelText('ClubNesh')).toBeNull();
+    expect(JSON.stringify(screen.toJSON())).not.toContain('clubnesh-mark');
   });
 
-  it('shows the ClubNesh mark and the name when the club has no logo', async () => {
+  it('shows only the name when the club has no logo', async () => {
     const { calls } = mockFetch({ 'GET /api/club/logo': { status: 404 } });
     await renderTitle();
 
     await waitFor(() => expect(calls).toHaveLength(1));
     expect(screen.getByText('Turnverein A')).toBeTruthy();
     expect(screen.queryByTestId('club-header-logo')).toBeNull();
-    expect(screen.getByLabelText('ClubNesh')).toBeTruthy();
+    expect(screen.queryByLabelText('ClubNesh')).toBeNull();
+    expect(JSON.stringify(screen.toJSON())).not.toContain('clubnesh-mark');
   });
 });

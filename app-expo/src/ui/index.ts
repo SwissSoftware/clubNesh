@@ -1,5 +1,6 @@
 export { BrandLogo } from './BrandLogo';
 export { Button } from './Button';
+export { HeaderBrand } from './HeaderBrand';
 export { ChoiceChips, MultiChips, Chip, type Option } from './Choice';
 export { ConfirmProvider, useConfirm } from './Confirm';
 export { DateField } from './DateField';

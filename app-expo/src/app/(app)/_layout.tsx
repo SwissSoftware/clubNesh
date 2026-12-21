@@ -9,7 +9,7 @@ import { AttendanceQueueProvider } from '@/features/attendance/QueueProvider';
 import { ClubHeaderTitle } from '@/features/club/ClubHeaderTitle';
 import { ClubLogoProvider } from '@/features/club/ClubLogoProvider';
 import type { Role } from '@/auth/types';
-import { colors } from '@/ui';
+import { colors, HeaderBrand } from '@/ui';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -49,6 +49,8 @@ export default function AppLayout() {
                 href: tab.roles === 'all' || hasRole(...tab.roles) ? undefined : null,
                 headerShown: tab.name === 'index',
                 headerTitle: tab.name !== 'index' ? undefined : Platform.OS === 'web' ? () => <ClubHeaderTitle /> : club?.name ?? t('appTitle'),
+                // Only the start tab shows this header; the other tabs get the logo from `tabStackScreenOptions`.
+                headerRight: tab.name === 'index' ? () => <HeaderBrand /> : undefined,
                 tabBarIcon: ({ color, size }) => <Ionicons name={tab.icon} color={color as string} size={size} />,
               }}
             />

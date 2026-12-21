@@ -6,11 +6,10 @@ import { colors, spacing } from '@/ui';
 
 import { useClubLogo } from './ClubLogoProvider';
 
-const MARK = require('../../../assets/brand/clubnesh-mark-96.png');
 const HEIGHT = 32;
 const MAX_WIDTH = 120;
 
-/** Header of the start page: the ClubNesh mark, then the club's logo (if any) and its name. */
+/** Title of the start page header: the club's logo (if any) and its name. The ClubNesh logo is on the right (`HeaderBrand`). */
 export function ClubHeaderTitle() {
   const { t } = useTranslation();
   const { club } = useSession();
@@ -21,7 +20,6 @@ export function ClubHeaderTitle() {
 
   return (
     <View style={styles.row}>
-      <Image source={MARK} accessibilityLabel="ClubNesh" accessibilityRole="image" style={styles.mark} testID="clubnesh-mark" />
       {uri ? (
         <Image
           source={{ uri }}
@@ -41,6 +39,5 @@ export function ClubHeaderTitle() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  mark: { width: HEIGHT, height: HEIGHT },
   name: { fontSize: 17, fontWeight: '600', color: colors.text },
 });

@@ -30,15 +30,23 @@ Das System SHALL in der Web-Version das Produktlogo von ClubNesh (Bildmarke mit 
 - **THEN** steht das ClubNesh-Logo über der Liste der Vereine
 
 ### Requirement: Vereinslogo für alle Benutzer anzeigen
-Das System SHALL in der Web-Version allen angemeldeten Benutzern des aktiven Vereins dessen Logo im Kopf der Startseite neben dem Vereinsnamen und im Bereich "Verein" anzeigen. Hat der Verein kein Logo oder lässt es sich nicht laden, MUST nur der Vereinsname erscheinen, ohne Fehlermeldung und ohne leeren Platzhalter.
+Das System SHALL in der Web-Version allen angemeldeten Benutzern des aktiven Vereins dessen Logo anzeigen: im Kopf der Startseite neben dem Vereinsnamen, im Kopf aller anderen Tabs und ihrer Unterseiten links neben dem Seitentitel (ohne Vereinsnamen) und im Bereich "Verein". Hat der Verein kein Logo oder lässt es sich nicht laden, MUST auf der Startseite nur der Vereinsname und auf den anderen Seiten nur der Seitentitel erscheinen, ohne Fehlermeldung und ohne leeren Platzhalter.
 
 #### Scenario: Kassier sieht das Logo
 - **WHEN** ein Kassier eines Vereins mit Logo die Startseite öffnet
 - **THEN** sieht er links im Kopf das Vereinslogo neben dem Vereinsnamen
 
+#### Scenario: Vereinslogo auf einem anderen Tab
+- **WHEN** ein angemeldeter Benutzer eines Vereins mit Logo in der Web-Version den Tab "Mitglieder", "Gruppen", "Finanzen", "Anlässe" oder "Verein" öffnet
+- **THEN** steht im Kopf links das Vereinslogo und daneben der Seitentitel, ohne Vereinsnamen, und rechts oben das ClubNesh-Logo
+
+#### Scenario: Vereinslogo auf einer Unterseite
+- **WHEN** ein angemeldeter Benutzer eines Vereins mit Logo in der Web-Version eine Unterseite öffnet, z. B. die Details eines Mitglieds
+- **THEN** steht im Kopf links der Zurück-Pfeil, dann das Vereinslogo und der Seitentitel
+
 #### Scenario: Verein ohne Logo
-- **WHEN** ein Benutzer eines Vereins ohne Logo die Startseite öffnet
-- **THEN** zeigt der Kopf links nur den Vereinsnamen und rechts oben das ClubNesh-Logo, aber kein Vereinslogo
+- **WHEN** ein Benutzer eines Vereins ohne Logo die Startseite oder einen anderen Tab öffnet
+- **THEN** zeigt der Kopf links nur den Vereinsnamen (Startseite) bzw. den Seitentitel (andere Tabs) und rechts oben das ClubNesh-Logo, aber kein Vereinslogo und keinen leeren Platz dafür
 
 ### Requirement: Logos vorerst nur in der Web-Version
 Das System MUST das Hochladen des Vereinslogos sowie die Anzeige des Vereinslogos vorerst auf die Web-Version beschränken. Das Produktlogo von ClubNesh MUST in den Apps für Android und iOS nur im Kopf der Seiten nach der Anmeldung erscheinen, als Bildmarke ohne Schriftzug. Login, Passwort vergessen, Links aus E-Mails und die Vereinsauswahl MUST in den Apps unverändert bleiben.
