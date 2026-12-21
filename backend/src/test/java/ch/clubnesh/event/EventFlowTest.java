@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Instant;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -88,7 +89,10 @@ class EventFlowTest extends EventTestSupport {
 		detail = detail(event);
 		assertThat((String) JsonPath.read(detail, "$.purgedAt")).isNotNull();
 		assertThat((Integer) JsonPath.read(detail, "$.taken")).isEqualTo(3);
-		assertThat(detail).doesNotContain("lea@example.ch", "ben@example.ch", "cem@example.ch", "Helfer", "079");
+		// Check the full phone number and the field itself: a bare "079" also occurs in random ids and tokens.
+		assertThat(detail).doesNotContain("lea@example.ch", "ben@example.ch", "cem@example.ch", "Helfer", "079 123 45 67");
+		assertThat(JsonPath.<List<Object>>read(detail, "$.shifts[*].signups[*].phone")).hasSize(3)
+			.containsOnlyNulls();
 		mvc.perform(get("/api/public/signups/" + personal)).andExpect(status().isNotFound());
 		assertThat(superuser().sql("SELECT count(*) FROM event_signup WHERE club_id = ? AND email IS NOT NULL")
 			.param(club).query(Long.class).single()).isZero();
