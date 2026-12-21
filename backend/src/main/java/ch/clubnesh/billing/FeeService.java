@@ -32,6 +32,7 @@ import ch.clubnesh.billing.FeeCalculator.Rule;
 import ch.clubnesh.billing.FeeCalculator.Rules;
 import ch.clubnesh.common.ApiException;
 import ch.clubnesh.common.TenantContext;
+import ch.clubnesh.member.HouseholdService;
 import ch.clubnesh.member.MemberService;
 
 /**
@@ -284,20 +285,29 @@ public class FeeService {
 					List.copyOf(memberships.get(m.id()))))
 			.toList();
 
-		record HouseholdRow(UUID householdId, UUID recipientMemberId, UUID memberId) {
+		// Without a chosen recipient the household's default applies (oldest adult with e-mail, design decision 12),
+		// not whichever adult the package happens to cover first.
+		record HouseholdRow(UUID householdId, UUID recipientMemberId, UUID memberId, LocalDate birthDate,
+				String email) {
 		}
-		var households = new LinkedHashMap<UUID, Household>();
+		var rowsByHousehold = new LinkedHashMap<UUID, List<HouseholdRow>>();
 		jdbc.sql("""
-				SELECT h.id AS household_id, h.recipient_member_id, hm.member_id
+				SELECT h.id AS household_id, h.recipient_member_id, hm.member_id, m.birth_date, m.email
 				FROM household h JOIN household_member hm ON hm.household_id = h.id
 				JOIN member m ON m.id = hm.member_id ORDER BY h.created_at, h.id, m.number""")
 			.query(HouseholdRow.class)
 			.list()
-			.forEach(r -> {
-				Household h = households.computeIfAbsent(r.householdId(),
-						k -> new Household(k, r.recipientMemberId(), new ArrayList<>()));
-				h.memberIds().add(r.memberId());
-			});
+			.forEach(r -> rowsByHousehold.computeIfAbsent(r.householdId(), k -> new ArrayList<>()).add(r));
+		var households = new ArrayList<Household>();
+		rowsByHousehold.forEach((id, rows) -> {
+			UUID recipient = rows.getFirst().recipientMemberId();
+			if (recipient == null) {
+				recipient = HouseholdService.defaultRecipient(rows.stream()
+					.map(r -> new HouseholdService.HouseholdMember(r.memberId(), null, r.birthDate(), r.email(), false))
+					.toList(), referenceDate);
+			}
+			households.add(new Household(id, recipient, rows.stream().map(HouseholdRow::memberId).toList()));
+		});
 
 		List<Set<UUID>> suggestions = jdbc.sql("SELECT member_a, member_b FROM household_suggestion ORDER BY created_at")
 			.query((rs, n) -> Set.of(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class)))
@@ -308,7 +318,7 @@ public class FeeService {
 			.map(p -> new FamilyPackage(p.id(), p.name(), p.amount(), p.adults()))
 			.toList();
 		return new Input(referenceDate, Set.copyOf(groupIds), groups, functions, members,
-				List.copyOf(households.values()), suggestions,
+				List.copyOf(households), suggestions,
 				new Rules(s.childMaxAge(), s.adultMinAge(), s.leaderDiscount(), packages));
 	}
 

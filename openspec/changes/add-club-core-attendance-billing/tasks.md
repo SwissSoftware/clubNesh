@@ -90,6 +90,7 @@
 - [x] 8.9 Storno und Rechnungsübersicht mit Filtern und CSV-Export. Prüfen: Tests für "Austritt vor Zahlung" und "Überfällige Rechnungen".
 - [x] 8.10 App: Assistent für Rechnungsläufe (Parameter, Vorschau aus 7.5, Entwürfe mit PDF-Vorschau, "Freigeben und versenden", Downloads), Einzelrechnung, Übersicht. Prüfen: Manueller Durchlauf mit den synthetischen Daten bis zum Empfang in Mailpit.
 - [x] 8.11 Rechnungen, Positionen und PDFs in den Datenexport aufnehmen. Prüfen: Der Export-Test findet `invoices.csv` und den Ordner `pdf/`.
+- [x] 8.12 Rechnungsempfänger eines Haushalts ohne festgelegten Empfänger: Vorschau und Rechnungslauf verwenden `HouseholdService.defaultRecipient` (ältester Erwachsener mit E-Mail am Stichtag) statt des ersten abgedeckten Erwachsenen. Prüfen: Test "Haushalt ohne festgelegten Empfänger"; `FeeTest.householdWithEmailAtTheRecipientIsNotMissing` ist bei wiederholten Läufen stabil grün.
 
 ## 9. Zahlungsabgleich (payment-reconciliation)
 

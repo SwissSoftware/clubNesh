@@ -22,7 +22,11 @@ Das System SHALL dem Kassier einen Rechnungslauf mit Titel (z. B. "Clanarina 202
 - **THEN** enthält der Lauf nur Passivmitglieder, und der Hauptlauf bleibt davon unberührt
 
 ### Requirement: Rechnungsempfänger
-Das System SHALL die Rechnung eines Haushalts an dessen Rechnungsempfänger richten. Die Einzelrechnung eines Kindes MUST an den ersten Erziehungsberechtigten gehen oder, wenn keiner erfasst ist, an die Adresse des Kindes mit der Zeile "An die Eltern von <Vorname Nachname>".
+Das System SHALL die Rechnung eines Haushalts an dessen Rechnungsempfänger richten. Ist keiner festgelegt, MUST der am Stichtag älteste Erwachsene mit E-Mail-Adresse gelten, sonst der älteste Erwachsene. Die Einzelrechnung eines Kindes MUST an den ersten Erziehungsberechtigten gehen oder, wenn keiner erfasst ist, an die Adresse des Kindes mit der Zeile "An die Eltern von <Vorname Nachname>".
+
+#### Scenario: Haushalt ohne festgelegten Empfänger
+- **WHEN** ein Haushalt ohne festgelegten Rechnungsempfänger ein Familienpaket erhält und darin der Vater keine E-Mail-Adresse hat, die jüngere Mutter aber schon
+- **THEN** ist die Rechnung an die Mutter gerichtet, unabhängig davon, welche Erwachsenen das Paket abdeckt
 
 #### Scenario: Kind ohne Erziehungsberechtigten
 - **WHEN** für ein 9-jähriges Mitglied ohne erfassten Erziehungsberechtigten eine Einzelrechnung entsteht

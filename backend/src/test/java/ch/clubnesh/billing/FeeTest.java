@@ -154,6 +154,32 @@ class FeeTest extends IntegrationTest {
 			.andExpect(jsonPath("$.missingEmail.length()").value(0));
 	}
 
+	/**
+	 * Task 8.12, "Haushalt ohne festgelegten Empfänger": the father has no e-mail and the higher individual fees (so
+	 * the package covers him first), yet the invoice goes to the younger mother with e-mail.
+	 */
+	@Test
+	void householdWithoutChosenRecipientGoesToOldestAdultWithEmail() throws Exception {
+		String group = groupWithFeesAndPackages();
+		String second = id(send(admin, post("/api/groups"), "{\"name\":\"Rekreativni Ansambl\"}"));
+		send(treasurer, put("/api/fees/groups/" + second), "{\"annualFee\":200}").andExpect(status().isOk());
+		String father = person("Goran", "Haus", "1980-02-01", "Hausweg 1", null, "EMAIL");
+		String mother = person("Vesna", "Haus", "1984-05-01", "Hausweg 1", "vesna@example.ch", "EMAIL");
+		String kid = person("Lara", "Haus", "2016-05-01", "Hausweg 1", null, "EMAIL");
+		join(group, father);
+		join(second, father);
+		join(group, mother);
+		join(group, kid);
+		assertThat(superuser().sql("SELECT count(*) FROM household WHERE club_id = ? AND recipient_member_id IS NULL")
+			.param(club).query(Long.class).single()).isEqualTo(1L);
+
+		preview("2027-01-01", group, second).andExpect(status().isOk())
+			.andExpect(jsonPath("$.recipients.length()").value(1))
+			.andExpect(jsonPath("$.recipients[0].rule").value("PACKAGE"))
+			.andExpect(jsonPath("$.recipients[0].recipient.id").value(mother))
+			.andExpect(jsonPath("$.missingEmail.length()").value(0));
+	}
+
 	@Test
 	void singleMemberWithoutEmailIsListed() throws Exception {
 		String group = groupWithFeesAndPackages();
