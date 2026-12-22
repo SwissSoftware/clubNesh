@@ -53,7 +53,8 @@ export const resources = {
 
 export const supportedLanguages = Object.keys(resources) as (keyof typeof resources)[];
 
-function deviceLanguage(): string {
+/** Language of the device or browser if the app has it, otherwise German. */
+export function deviceLanguage(): string {
   const code = getLocales()[0]?.languageCode ?? 'de';
   return supportedLanguages.includes(code as keyof typeof resources) ? code : 'de';
 }

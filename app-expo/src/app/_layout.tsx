@@ -7,6 +7,7 @@ import { Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { SessionProvider, useSession } from '@/auth/session';
+import { loadStoredLanguage } from '@/i18n/language';
 import { ConfirmProvider, Loading, stackScreenOptions } from '@/ui';
 
 /**
@@ -58,6 +59,11 @@ function RootNavigator() {
 }
 
 export default function RootLayout() {
+  // The language chosen in the app (change add-language-switch); until it is read, the device language applies.
+  useEffect(() => {
+    void loadStoredLanguage();
+  }, []);
+
   return (
     <SessionProvider>
       <ConfirmProvider>

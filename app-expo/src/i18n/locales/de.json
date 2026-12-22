@@ -109,6 +109,10 @@
       "wrongType": "Das Logo muss ein PNG- oder JPG-Bild sein.",
       "alt": "Logo von {{club}}"
     },
+    "language": {
+      "title": "Sprache",
+      "auto": "Automatisch (Gerätesprache)"
+    },
     "accounts": {
       "title": "Zahlungskonten",
       "intro": "Auf diese Konten zahlen die Mitglieder ein. Das Standardkonto steht auf den Rechnungen; für Rechnungen mit QR-Referenz braucht es eine QR-IBAN.",

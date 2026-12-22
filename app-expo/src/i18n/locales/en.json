@@ -109,6 +109,10 @@
       "wrongType": "The logo must be a PNG or JPG image.",
       "alt": "Logo of {{club}}"
     },
+    "language": {
+      "title": "Language",
+      "auto": "Automatic (device language)"
+    },
     "accounts": {
       "title": "Payment accounts",
       "intro": "Members pay into these accounts. The default account is printed on invoices; invoices with a QR reference need a QR-IBAN.",
