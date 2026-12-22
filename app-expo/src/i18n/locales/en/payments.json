@@ -44,7 +44,7 @@
     "stepFile": "3. File",
     "stepMapping": "4. Map columns",
     "accountFromIban": "The account is detected from the IBAN in the file.",
-    "noAccounts": "No payment account yet. Please add one in the club settings first.",
+    "noAccounts": "There is no payment account yet. The club admin adds one under “Club → Payment accounts”.",
     "withoutAccount": "No account",
     "pickFile": "Choose file",
     "otherFile": "Choose another file",

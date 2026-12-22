@@ -21,6 +21,7 @@
 - [x] 2.7 Nächste Rechnungsnr einstellbar machen, mit Prüfung gegen die höchste vergebene Nummer. Prüfen: Tests für "Clubdesk-Nummern fortführen" und "Nummer zurücksetzen".
 - [x] 2.8 `audit_event` und `Audit.record(...)` einführen, dazu einen Endpunkt und eine Admin-Ansicht für das Protokoll. Prüfen: Ein Test zeigt, dass ein Export einen Audit-Eintrag erzeugt und dass Verein B ihn nicht sieht.
 - [x] 2.9 Datenexport als Hintergrundjob umsetzen (ZIP, Download-Link 24 h gültig). Die Tabellen späterer Gruppen werden in ihren eigenen Tasks aufgenommen. Prüfen: Der Integrationstest öffnet das ZIP und findet nur Daten des eigenen Vereins.
+- [x] 2.10 Maske "Zahlungskonten" in der App im Bereich "Verein" (`/club/accounts`, `/club/accounts/new`, `/club/accounts/[id]`): Liste mit IBAN, QR-IBAN-Kennzeichen und Standardkonto; Formular mit Bezeichnung, IBAN, Kontoinhaber (Name, Strasse, PLZ, Ort, Land), Referenz-Präfix und "Standardkonto"; Löschen mit Bestätigung. Schreibend nur für den Vereinsadmin, lesend auch für den Kassier. Die Hinweise "kein Zahlungskonto" im Zahlungs- und Rechnungsimport verweisen auf diese Maske. Prüfen: Jest-Tests für "Erstes Konto in der App erfassen" (inkl. Feldfehler vom Server), "Kassier sieht die Konten", Standardkonto wechseln und Löschen; `npm run lint`, `npm run typecheck`, `npm test` und `npm run build:web` sind grün.
 
 ## 3. Benutzer und Rollen (access-control)
 

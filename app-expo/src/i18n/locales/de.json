@@ -108,6 +108,31 @@
       "tooLarge": "Das Logo darf höchstens 2 MB gross sein.",
       "wrongType": "Das Logo muss ein PNG- oder JPG-Bild sein.",
       "alt": "Logo von {{club}}"
+    },
+    "accounts": {
+      "title": "Zahlungskonten",
+      "intro": "Auf diese Konten zahlen die Mitglieder ein. Das Standardkonto steht auf den Rechnungen; für Rechnungen mit QR-Referenz braucht es eine QR-IBAN.",
+      "new": "Konto erfassen",
+      "newTitle": "Neues Zahlungskonto",
+      "editTitle": "Zahlungskonto bearbeiten",
+      "empty": "Noch kein Zahlungskonto. Erfasse zuerst das Vereinskonto mit QR-IBAN.",
+      "emptyReadOnly": "Noch kein Zahlungskonto. Der Vereinsadmin kann hier Konten erfassen.",
+      "default": "Standardkonto",
+      "qrIban": "QR-IBAN",
+      "label": "Bezeichnung",
+      "labelHint": "z. B. Vereinskonto oder TWINT",
+      "iban": "IBAN oder QR-IBAN",
+      "ibanHint": "Nur Konten in der Schweiz oder in Liechtenstein.",
+      "holderName": "Kontoinhaber",
+      "holderStreet": "Strasse und Nr.",
+      "holderPostalCode": "PLZ",
+      "holderCity": "Ort",
+      "holderCountry": "Land (z. B. CH)",
+      "referencePrefix": "Referenz-Präfix der Bank",
+      "referencePrefixHint": "Optional, nur Ziffern und nur bei einer QR-IBAN. Steht im Vertrag der Bank für QR-Rechnungen.",
+      "isDefault": "Standardkonto für Rechnungen",
+      "defaultLocked": "Das Standardkonto bleibt es, bis ein anderes Konto Standardkonto wird.",
+      "deleteConfirm": "Konto «{{label}}» löschen?"
     }
   },
   "finance": {

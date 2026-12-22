@@ -108,6 +108,31 @@
       "tooLarge": "The logo may be at most 2 MB.",
       "wrongType": "The logo must be a PNG or JPG image.",
       "alt": "Logo of {{club}}"
+    },
+    "accounts": {
+      "title": "Payment accounts",
+      "intro": "Members pay into these accounts. The default account is printed on invoices; invoices with a QR reference need a QR-IBAN.",
+      "new": "Add account",
+      "newTitle": "New payment account",
+      "editTitle": "Edit payment account",
+      "empty": "No payment account yet. Add the club account with its QR-IBAN first.",
+      "emptyReadOnly": "No payment account yet. The club admin can add accounts here.",
+      "default": "Default account",
+      "qrIban": "QR-IBAN",
+      "label": "Name",
+      "labelHint": "e.g. club account or TWINT",
+      "iban": "IBAN or QR-IBAN",
+      "ibanHint": "Only accounts in Switzerland or Liechtenstein.",
+      "holderName": "Account holder",
+      "holderStreet": "Street and no.",
+      "holderPostalCode": "Postcode",
+      "holderCity": "City",
+      "holderCountry": "Country (e.g. CH)",
+      "referencePrefix": "Bank reference prefix",
+      "referencePrefixHint": "Optional, digits only and only for a QR-IBAN. Stated in the bank contract for QR invoices.",
+      "isDefault": "Default account for invoices",
+      "defaultLocked": "The default account stays default until another account becomes the default.",
+      "deleteConfirm": "Delete account “{{label}}”?"
     }
   },
   "finance": {

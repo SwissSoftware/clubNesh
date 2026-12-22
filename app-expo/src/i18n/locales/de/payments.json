@@ -44,7 +44,7 @@
     "stepFile": "3. Datei",
     "stepMapping": "4. Spalten zuordnen",
     "accountFromIban": "Das Konto wird anhand der IBAN in der Datei erkannt.",
-    "noAccounts": "Es ist noch kein Zahlungskonto erfasst. Bitte zuerst in den Vereinseinstellungen ein Konto anlegen.",
+    "noAccounts": "Es gibt noch kein Zahlungskonto. Der Vereinsadmin erfasst es unter «Verein → Zahlungskonten».",
     "withoutAccount": "Ohne Konto",
     "pickFile": "Datei wählen",
     "otherFile": "Andere Datei wählen",

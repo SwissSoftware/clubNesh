@@ -36,7 +36,7 @@ Das System SHALL dem Vereinsadmin erlauben, Name, Adresse, Logo, Kontakt-E-Mail 
 - **THEN** erscheint es auf allen danach erzeugten Rechnungs-PDFs
 
 ### Requirement: Zahlungskonten
-Das System SHALL mehrere Zahlungskonten pro Verein verwalten, jeweils mit Bezeichnung, IBAN oder QR-IBAN, Kontoinhaber (Name und Adresse) und optionalem QR-Referenz-Präfix der Bank. Genau ein Konto mit QR-IBAN oder IBAN MUST als Standardkonto für Rechnungen markiert sein.
+Das System SHALL mehrere Zahlungskonten pro Verein verwalten, jeweils mit Bezeichnung, IBAN oder QR-IBAN, Kontoinhaber (Name und Adresse) und optionalem QR-Referenz-Präfix der Bank. Genau ein Konto mit QR-IBAN oder IBAN MUST als Standardkonto für Rechnungen markiert sein. Der Vereinsadmin MUST die Konten in der App im Bereich "Verein" erfassen, bearbeiten, löschen und als Standardkonto markieren können. Der Kassier sieht die Konten dort, ohne sie ändern zu können.
 
 #### Scenario: Ungültige IBAN
 - **WHEN** der Vereinsadmin eine IBAN mit falscher Prüfziffer speichert
@@ -45,6 +45,14 @@ Das System SHALL mehrere Zahlungskonten pro Verein verwalten, jeweils mit Bezeic
 #### Scenario: Vereinskonto und TWINT-Konto
 - **WHEN** der Verein ein Vereinskonto mit QR-IBAN als Standardkonto und ein zweites Konto "TWINT" erfasst
 - **THEN** zeigen die Rechnungen das Vereinskonto mit dessen Kontoinhaber, und beide Konten stehen beim Zahlungsimport zur Auswahl
+
+#### Scenario: Erstes Konto in der App erfassen
+- **WHEN** der Vereinsadmin im Bereich "Verein" unter "Zahlungskonten" das erste Konto mit Bezeichnung, QR-IBAN und Kontoinhaber speichert
+- **THEN** erscheint es in der Liste als Standardkonto, und der Zahlungs- und der Rechnungsimport bieten es zur Auswahl an
+
+#### Scenario: Kassier sieht die Konten
+- **WHEN** der Kassier im Bereich "Verein" die Zahlungskonten öffnet
+- **THEN** sieht er alle Konten mit IBAN und Standardkonto, aber keine Schaltflächen zum Erfassen, Ändern oder Löschen
 
 #### Scenario: Referenz-Präfix der Bank
 - **WHEN** der Vereinsadmin für das QR-IBAN-Konto ein Präfix aus Ziffern hinterlegt
