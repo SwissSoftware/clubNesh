@@ -30,11 +30,11 @@ class InvoiceExportContributor implements ExportContributor {
 		zip.putNextEntry(new ZipEntry("invoices.csv"));
 		var csv = CsvWriter.open(zip);
 		csv.row("id", "number", "recipient", "title", "run", "total", "paid", "open", "due_date", "status",
-				"state", "delivery", "reminder_level");
+				"state", "delivery", "reminder_level", "source", "no_member");
 		for (Row r : invoices.list(null, null, null, null, null)) {
 			csv.row(r.id(), r.number() == null ? "" : r.number(), r.recipientName(), r.title(),
 					r.runTitle() == null ? "" : r.runTitle(), r.total(), r.paid(), r.openAmount(), r.dueDate(),
-					r.status(), r.state(), r.deliveryStatus(), r.reminderLevel());
+					r.status(), r.state(), r.deliveryStatus(), r.reminderLevel(), r.source(), r.noMember());
 		}
 		csv.flush();
 		zip.closeEntry();

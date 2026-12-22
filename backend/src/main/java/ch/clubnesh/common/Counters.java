@@ -68,6 +68,22 @@ public class Counters {
 		jdbc.sql("UPDATE club_counter SET next_value = ? WHERE name = ?").params(next, name).update();
 	}
 
+	/**
+	 * Marks {@code highest} as taken, e.g. after importing Clubdesk invoices (spec invoice-import, "Nummernkreis nach
+	 * dem Import"). Only raises: the highest number becomes at least {@code highest}, the next number at least
+	 * {@code highest + 1}. {@link #setNext} then rejects every value up to {@code highest}.
+	 */
+	public void raiseTo(String name, long highest) {
+		ensure(name);
+		jdbc.sql("SELECT next_value FROM club_counter WHERE name = ? FOR UPDATE").param(name).query(Long.class).single();
+		jdbc.sql("""
+				UPDATE club_counter SET highest_issued = greatest(coalesce(highest_issued, 0), ?),
+				    next_value = greatest(next_value, ?)
+				WHERE name = ?""")
+			.params(highest, highest + 1, name)
+			.update();
+	}
+
 	private void ensure(String name) {
 		jdbc.sql("""
 				INSERT INTO club_counter (club_id, name, next_value) VALUES (app_club_id(), ?, 1)

@@ -190,7 +190,8 @@ export const paymentsApi = {
   importLogs: () => api.get<ImportLog[]>('/api/payment-imports'),
   undoImport: (id: string) => api.post<ImportLog>(`/api/payment-imports/${id}/undo`),
 
-  list: (query: { review?: boolean; importId?: string | null; invoiceId?: string | null } = {}) =>
+  /** `clubdesk`: only the amounts already paid in Clubdesk (left out of the other lists). */
+  list: (query: { review?: boolean; importId?: string | null; invoiceId?: string | null; clubdesk?: boolean } = {}) =>
     api.get<Payment[]>('/api/payments', query),
   get: (id: string) => api.get<Payment>(`/api/payments/${id}`),
   suggestions: (id: string) => api.get<Suggestion[]>(`/api/payments/${id}/suggestions`),

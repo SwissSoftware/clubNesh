@@ -13,6 +13,8 @@
     "DATA_EXPORT": "Data export",
     "MEMBER_DELETED": "Member deleted",
     "MEMBER_IMPORT": "Members imported",
+    "INVOICE_IMPORT": "Invoices imported from Clubdesk",
+    "INVOICE_IMPORT_UNDONE": "Invoice import undone",
     "INVOICE_RUN": "Invoice run",
     "INVOICE_CANCELLED": "Invoice cancelled",
     "PAYMENT_IMPORT": "Payment import",

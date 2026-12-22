@@ -10,24 +10,33 @@ import { paymentsApi } from './api';
 import { PaymentRow } from './PaymentRow';
 import { RequireFinance } from './RequireFinance';
 
-/** `/finance/payments/list`: all payments or, with `?review=1`, the list "zu prüfen"; `?importId=` limits to one import. */
+type Filter = 'review' | 'all' | 'clubdesk';
+
+/**
+ * `/finance/payments/list`: all payments or, with `?review=1`, the list "zu prüfen"; `?importId=` limits to one import.
+ * The filter "aus Clubdesk" shows the amounts already paid in Clubdesk, which the other lists leave out.
+ */
 export default function PaymentListScreen() {
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ review?: string; importId?: string }>();
-  const [review, setReview] = useState(params.review === '1');
+  const [filter, setFilter] = useState<Filter>(params.review === '1' ? 'review' : 'all');
   return (
     <>
-      <Stack.Screen options={{ title: review ? t('payments.list.reviewTitle') : t('payments.list.allTitle') }} />
+      <Stack.Screen options={{ title: filter === 'review' ? t('payments.list.reviewTitle') : t('payments.list.allTitle') }} />
       <RequireFinance>
-        <List review={review} setReview={setReview} importId={params.importId ?? null} />
+        <List filter={filter} setFilter={setFilter} importId={params.importId ?? null} />
       </RequireFinance>
     </>
   );
 }
 
-function List({ review, setReview, importId }: { review: boolean; setReview: (v: boolean) => void; importId: string | null }) {
+function List({ filter, setFilter, importId }: { filter: Filter; setFilter: (v: Filter) => void; importId: string | null }) {
   const { t } = useTranslation();
-  const { data, error, loading, reload } = useLoad(() => paymentsApi.list({ review, importId }), [review, importId]);
+  const review = filter === 'review';
+  const { data, error, loading, reload } = useLoad(
+    () => paymentsApi.list({ review, importId, clubdesk: filter === 'clubdesk' || undefined }),
+    [filter, importId],
+  );
 
   return (
     <Screen onRefresh={reload} refreshing={loading}>
@@ -35,9 +44,10 @@ function List({ review, setReview, importId }: { review: boolean; setReview: (v:
         options={[
           { value: 'review', label: t('payments.list.filterReview') },
           { value: 'all', label: t('payments.list.filterAll') },
+          { value: 'clubdesk', label: t('payments.list.filterClubdesk') },
         ]}
-        value={review ? 'review' : 'all'}
-        onChange={(v) => setReview(v === 'review')}
+        value={filter}
+        onChange={setFilter}
       />
       {importId ? <Notice text={t('payments.list.onlyImport')} /> : null}
       <ErrorBanner error={error} onRetry={reload} />

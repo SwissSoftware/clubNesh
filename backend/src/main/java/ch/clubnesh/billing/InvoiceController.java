@@ -113,11 +113,12 @@ class InvoiceController {
 		var out = new ByteArrayOutputStream();
 		var csv = CsvWriter.open(out);
 		csv.row("Nummer", "Empfänger", "Titel", "Lauf", "Betrag", "Bezahlt", "Offen", "Fällig", "Status", "Versand",
-				"Mahnstufe");
+				"Mahnstufe", "Herkunft", "Ohne Mitglied");
 		for (Row r : invoices.list(state, runId, from, to, q)) {
 			csv.row(r.number() == null ? "" : r.number(), r.recipientName(), r.title(),
 					r.runTitle() == null ? "" : r.runTitle(), r.total(), r.paid(), r.openAmount(),
-					InvoiceService.DATE.format(r.dueDate()), r.state(), r.deliveryStatus(), r.reminderLevel());
+					InvoiceService.DATE.format(r.dueDate()), r.state(), r.deliveryStatus(), r.reminderLevel(),
+					Invoices.SOURCE_CLUBDESK.equals(r.source()) ? "Clubdesk" : "ClubNesh", r.noMember() ? "ja" : "");
 		}
 		csv.flush();
 		return file(out.toByteArray(), "rechnungen-" + LocalDate.now(clock) + ".csv",

@@ -13,6 +13,8 @@
     "DATA_EXPORT": "Datenexport",
     "MEMBER_DELETED": "Mitglied gelöscht",
     "MEMBER_IMPORT": "Mitglieder importiert",
+    "INVOICE_IMPORT": "Rechnungen aus Clubdesk importiert",
+    "INVOICE_IMPORT_UNDONE": "Rechnungsimport rückgängig",
     "INVOICE_RUN": "Rechnungslauf",
     "INVOICE_CANCELLED": "Rechnung storniert",
     "PAYMENT_IMPORT": "Zahlungsimport",

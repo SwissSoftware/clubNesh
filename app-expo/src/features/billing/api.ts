@@ -1,4 +1,7 @@
+import type { DocumentPickerAsset } from 'expo-document-picker';
+
 import { api, type Query } from '@/api/client';
+import { appendPickedFile } from '@/api/files';
 
 /**
  * Types and calls of the fee and invoice API (backend `ch.clubnesh.billing`). The names follow the Java records,
@@ -113,7 +116,14 @@ export type Invoice = {
   reminderLevel: number;
   /** Set while the e-mail waits for a later day of the sending quota (spec mail-delivery). */
   expectedSendDate?: string | null;
+  /** CLUBDESK for invoices imported from Clubdesk; these are not sent again (spec invoice-import). */
+  source?: InvoiceSource;
+  /** Clubdesk ID of the recipient of an imported invoice. */
+  externalId?: string | null;
+  /** Imported invoice whose Clubdesk ID matched no member. */
+  noMember?: boolean;
 };
+export type InvoiceSource = 'CLUBNESH' | 'CLUBDESK';
 /** A row of the overview (`Invoices.Row`). */
 export type InvoiceRow = {
   id: string;
@@ -131,6 +141,8 @@ export type InvoiceRow = {
   deliveryStatus: DeliveryStatus;
   reminderLevel: number;
   expectedSendDate?: string | null;
+  source?: InvoiceSource;
+  noMember?: boolean;
 };
 export type DraftInput = {
   title?: string;
@@ -217,6 +229,89 @@ export const invoicesApi = {
   toPrint: (id: string) => api.post<Invoice>(`/api/invoices/${id}/to-print`),
   pdfPath: (id: string) => `/api/invoices/${id}/pdf`,
   exportPath: '/api/invoices/export',
+};
+
+// ---------------------------------------------------------------- Clubdesk invoice import (InvoiceImportService)
+
+export type ImportAction = 'NEW' | 'ALREADY_IMPORTED' | 'CONFLICT' | 'SKIPPED' | 'ERROR';
+export const IMPORT_ACTIONS: ImportAction[] = ['NEW', 'ALREADY_IMPORTED', 'CONFLICT', 'SKIPPED', 'ERROR'];
+
+export type InvoiceImportLine = {
+  line: number;
+  action: ImportAction;
+  number: number | null;
+  recipientName: string;
+  title: string;
+  amount: number | null;
+  openAmount: number | null;
+  sourceStatus: string;
+  target: 'OPEN' | 'PAID' | 'CANCELLED' | 'SKIPPED';
+  invoiceDate: string | null;
+  dueDate: string | null;
+  reference: string | null;
+  externalId: string | null;
+  memberId: string | null;
+  memberName: string | null;
+  noMember: boolean;
+  /** Reasons for skipped, conflicting and erroneous rows, ready to show. */
+  messages: string[];
+};
+export type InvoiceImportPreview = {
+  id: string;
+  fileName: string;
+  charset: string;
+  separator: string;
+  accountId: string;
+  accountLabel: string;
+  accountIban: string;
+  accountHolderName: string;
+  rows: number;
+  newCount: number;
+  alreadyImported: number;
+  conflicts: number;
+  skipped: number;
+  errors: number;
+  noMember: number;
+  openTotal: number;
+  lines: InvoiceImportLine[];
+};
+export type InvoiceImportStatus = 'PREVIEW' | 'DONE' | 'UNDONE';
+export type InvoiceImportProtocol = {
+  id: string;
+  fileName: string;
+  status: InvoiceImportStatus;
+  accountId: string | null;
+  accountLabel: string | null;
+  userEmail: string | null;
+  rows: number | null;
+  newCount: number | null;
+  alreadyImported: number | null;
+  conflicts: number | null;
+  skipped: number | null;
+  errors: number | null;
+  noMember: number | null;
+  openTotal: number | null;
+  createdAt: string;
+  confirmedAt: string | null;
+  undoneAt: string | null;
+};
+export type PaymentAccount = { id: string; label: string; iban: string; isDefault: boolean };
+
+/** The error code when the import cannot be undone; `invoiceNumbers` lists the invoices with payments or reminders. */
+export const UNDO_BLOCKED = 'UNDO_BLOCKED';
+
+export const invoiceImportsApi = {
+  accounts: () => api.get<PaymentAccount[]>('/api/club/accounts'),
+  upload: (asset: DocumentPickerAsset, accountId: string | null) => {
+    const form = new FormData();
+    appendPickedFile(form, 'file', asset);
+    return api.upload<InvoiceImportPreview>('/api/invoice-imports', form, { accountId });
+  },
+  preview: (id: string) => api.get<InvoiceImportPreview>(`/api/invoice-imports/${id}/preview`),
+  confirm: (id: string) => api.post<InvoiceImportProtocol>(`/api/invoice-imports/${id}/confirm`),
+  discard: (id: string) => api.delete(`/api/invoice-imports/${id}`),
+  protocols: () => api.get<InvoiceImportProtocol[]>('/api/invoice-imports'),
+  undo: (id: string) => api.post<InvoiceImportProtocol>(`/api/invoice-imports/${id}/undo`),
 };
 
 // ---------------------------------------------------------------- recipients for single invoices

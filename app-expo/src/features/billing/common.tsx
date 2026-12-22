@@ -6,7 +6,7 @@ import { useSession } from '@/auth/session';
 import { formatAmount, formatDate } from '@/lib/format';
 import { Badge, Notice, Screen } from '@/ui';
 
-import type { DeliveryStatus, InvoiceState, RunStatus } from './api';
+import type { DeliveryStatus, InvoiceSource, InvoiceState, RunStatus } from './api';
 
 /** Fees and invoices are for treasurer and admin only (`@PreAuthorize` on FeeController and InvoiceController). */
 export function BillingGuard({ children }: { children: ReactNode }) {
@@ -56,6 +56,18 @@ export function DeliveryBadge({ status, expectedSendDate }: { status: DeliverySt
       label={status === 'EMAIL_QUEUED' && expectedSendDate ? `${label}, ${t('billing.mailQuota.expected', { date: formatDate(expectedSendDate) })}` : label}
       tone={deliveryTone[status]}
     />
+  );
+}
+
+/** "aus Clubdesk" and "ohne Mitglied" for invoices imported from Clubdesk (spec invoice-import). */
+export function ImportBadges({ source, noMember }: { source?: InvoiceSource; noMember?: boolean }) {
+  const { t } = useTranslation();
+  if (source !== 'CLUBDESK') return null;
+  return (
+    <>
+      <Badge label={t('billing.import.badge')} tone="info" />
+      {noMember ? <Badge label={t('billing.import.noMemberBadge')} tone="warning" /> : null}
+    </>
   );
 }
 

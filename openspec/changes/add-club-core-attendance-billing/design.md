@@ -133,7 +133,7 @@ Die Dateien in `openspec/inputDocs/` enthalten echte Personen- und Bankdaten. Si
 2. Den aktuellen Clubdesk-Export importieren: Mitglieder, Gruppen, Funktionen, Erziehungsberechtigte und Schuhgrösse aus den Bemerkungen. Danach die Haushaltsvorschläge bestätigen und fehlende Geburtsdaten ergänzen.
 3. Gruppen- und Funktionsbeiträge sowie Familienpakete erfassen. Die Beitragsvorschau mit der letzten Clubdesk-Rechnungsrunde vergleichen.
 4. Pilotphase: Die Trainer erfassen die Anwesenheit parallel zur alten App (2–4 Wochen). Danach wird die alte App gekündigt.
-5. Den nächsten Hauptlauf und den Passivlauf in ClubNesh erstellen und per Knopfdruck versenden. Den Zahlungsabgleich mit camt und TWINT während des Laufs prüfen. Offene Clubdesk-Rechnungen werden in Clubdesk zu Ende abgewickelt. Ihre Zahlungen landen in ClubNesh unter "zu prüfen", weil die Kennziffer der Referenz nicht passt. Clubdesk bleibt bis zum Ersatz der Webseite in einem späteren Change bestehen.
+5. Den nächsten Hauptlauf und den Passivlauf in ClubNesh erstellen und per Knopfdruck versenden. Den Zahlungsabgleich mit camt und TWINT während des Laufs prüfen. Offene Clubdesk-Rechnungen werden mit dem Rechnungsimport aus dem Change `import-clubdesk-invoices` in ClubNesh übernommen (nach dem letzten Zahlungsabgleich in Clubdesk). Ihre Zahlungen werden danach per Referenz automatisch zugeordnet; nur Referenzen ohne Rechnung in ClubNesh landen unter "zu prüfen". Clubdesk bleibt bis zum Ersatz der Webseite in einem späteren Change bestehen.
 6. Rollback: Bis Schritt 5 bleiben die alten Systeme unverändert in Betrieb. ClubNesh exportiert die Mitglieder im Clubdesk-kompatiblen Format, falls zurückgewechselt werden muss.
 
 ## Open Questions

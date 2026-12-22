@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api/client';
 import { formatAmount, formatDate } from '@/lib/format';
 import { useLoad } from '@/lib/useLoad';
+import { useReloadOnFocus } from '@/lib/useReloadOnFocus';
 import { Button, Card, ChoiceChips, ErrorBanner, KeyValue, ListItem, Loading, Notice, Row, Screen, colors } from '@/ui';
 
 import { IMPORT_FORMATS, paymentsApi, type CsvPreview, type ImportFormat, type ImportResult, type Mapping } from './api';
@@ -36,6 +37,8 @@ const FORMAT_LABEL: Record<ImportFormat, string> = {
 function ImportFlow() {
   const { t } = useTranslation();
   const accounts = useLoad(() => paymentsApi.accounts(), []);
+  // An account added meanwhile in the club tab appears when coming back.
+  useReloadOnFocus(accounts.reload);
   const [format, setFormat] = useState<ImportFormat | null>(null);
   const [chosenAccount, setChosenAccount] = useState<string | null>(null);
   const [asset, setAsset] = useState<DocumentPicker.DocumentPickerAsset | null>(null);

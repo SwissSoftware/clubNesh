@@ -35,7 +35,8 @@
     "BANK_CSV": "Bank-CSV",
     "RAISENOW": "RaiseNow",
     "PAYPAL": "PayPal",
-    "MANUAL": "Manuell erfasst"
+    "MANUAL": "Manuell erfasst",
+    "CLUBDESK_IMPORT": "Zahlung aus Clubdesk"
   },
   "import": {
     "title": "Import",
@@ -98,7 +99,8 @@
     "onlyImport": "Nur Zahlungen aus einem Import.",
     "reviewEmpty": "Keine Zahlungen zu prüfen.",
     "empty": "Keine Zahlungen.",
-    "summary": "Anzahl: {{count}}, total {{total}}"
+    "summary": "Anzahl: {{count}}, total {{total}}",
+    "filterClubdesk": "Aus Clubdesk"
   },
   "state": {
     "payout": "Sammelauszahlung",
@@ -107,14 +109,14 @@
   },
   "reviewReason": {
     "NO_REFERENCE": "Ohne Referenz",
-    "FOREIGN_REFERENCE": "Fremde Referenz",
+    "FOREIGN_REFERENCE": "Referenz unbekannt",
     "CANCELLED_INVOICE": "Stornierte Rechnung",
     "ALREADY_PAID": "Bereits bezahlt",
     "OVERPAYMENT": "Überzahlung"
   },
   "reviewReasonHint": {
     "NO_REFERENCE": "Die Zahlung hat keine Referenz (z. B. TWINT). Bitte einer Rechnung zuordnen oder als erledigt markieren.",
-    "FOREIGN_REFERENCE": "Die Referenz gehört zu keiner Rechnung von ClubNesh (z. B. eine alte Rechnung aus einem anderen System).",
+    "FOREIGN_REFERENCE": "Zu dieser Referenz gibt es in ClubNesh keine Rechnung, weder eine eigene noch eine importierte.",
     "CANCELLED_INVOICE": "Die Rechnung zur Referenz ist storniert.",
     "ALREADY_PAID": "Die Rechnung zur Referenz war bereits bezahlt.",
     "OVERPAYMENT": "Die Zahlung ist höher als der offene Betrag; der Rest ist nicht zugeordnet."

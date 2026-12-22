@@ -77,6 +77,40 @@ class InvoiceNumberTest extends IntegrationTest {
 		assertThat(issue()).isEqualTo(1100);
 	}
 
+	/** Spec invoice-import, "Nummern fortführen". */
+	@Test
+	void raiseToContinuesAfterImportedNumbers() throws Exception {
+		setNext(1100);
+		raiseTo(1281);
+		mvc.perform(as(get("/api/club/invoice-number"), admin, club)).andExpect(jsonPath("$.nextNumber").value(1282))
+			.andExpect(jsonPath("$.highestIssued").value(1281));
+		assertThat(issue()).isEqualTo(1282);
+	}
+
+	/** Spec invoice-import, "Nächste Nummer schon höher". */
+	@Test
+	void raiseToKeepsAHigherNextNumber() throws Exception {
+		setNext(1300);
+		raiseTo(1281);
+		mvc.perform(as(get("/api/club/invoice-number"), admin, club)).andExpect(jsonPath("$.nextNumber").value(1300));
+		raiseTo(1000);
+		mvc.perform(as(get("/api/club/invoice-number"), admin, club)).andExpect(jsonPath("$.nextNumber").value(1300))
+			.andExpect(jsonPath("$.highestIssued").value(1281));
+	}
+
+	@Test
+	void setNextRejectsImportedNumbersAfterRaise() throws Exception {
+		setNext(1100);
+		raiseTo(1281);
+		setNext(1281).andExpect(status().isBadRequest());
+		setNext(1200).andExpect(status().isBadRequest());
+		setNext(1282).andExpect(status().isOk());
+	}
+
+	private void raiseTo(long highest) {
+		TenantContext.runAs(club, () -> tx.executeWithoutResult(s -> counters.raiseTo(Counters.INVOICE, highest)));
+	}
+
 	private long issue() {
 		return TenantContext.callAs(club, () -> tx.execute(s -> counters.take(Counters.INVOICE)));
 	}

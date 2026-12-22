@@ -10,7 +10,7 @@ import { useLoad } from '@/lib/useLoad';
 import { Button, Card, ChoiceChips, DateField, ErrorBanner, KeyValue, Loading, Notice, Row, Screen, TextField, colors, spacing, useConfirm } from '@/ui';
 
 import { NO_DEFAULT_ACCOUNT, invoicesApi, type Invoice } from './api';
-import { DeliveryBadge, StateBadge, fieldError, useAction } from './common';
+import { DeliveryBadge, ImportBadges, StateBadge, fieldError, useAction } from './common';
 import { LinesEditor, parseLines, toDrafts, type LineDraft } from './LinesEditor';
 
 /** One invoice: lines, payment and delivery state; drafts can be edited and issued, issued ones resent or cancelled. */
@@ -31,12 +31,14 @@ export function InvoiceDetail({ invoiceId }: { invoiceId: string }) {
           <Row>
             <StateBadge state={inv.state} />
             <DeliveryBadge status={inv.deliveryStatus} expectedSendDate={inv.expectedSendDate} />
+            <ImportBadges source={inv.source} noMember={inv.noMember} />
           </Row>
         </Row>
         <KeyValue label={t('billing.invoice.invoiceDate')} value={formatDate(inv.invoiceDate)} />
         <KeyValue label={t('billing.invoice.dueDate')} value={formatDate(inv.dueDate)} />
         {inv.reference ? <KeyValue label={t('billing.invoice.reference')} value={inv.reference} /> : null}
         {inv.issuedAt ? <KeyValue label={t('billing.invoice.issuedAt')} value={formatDateTime(inv.issuedAt)} /> : null}
+        {inv.externalId ? <KeyValue label={t('billing.import.externalId')} value={inv.externalId} /> : null}
         {inv.runId ? (
           <Button label={t('billing.invoice.toRun')} variant="ghost" compact onPress={() => router.push(`/finance/runs/${inv.runId}`)} />
         ) : null}
@@ -96,6 +98,7 @@ function Actions({ invoice: inv, onChange, onEdit }: { invoice: Invoice; onChang
   const [email, setEmail] = useState(inv.recipient.email ?? '');
   const [reason, setReason] = useState('');
   const [cancelling, setCancelling] = useState(false);
+  const imported = inv.source === 'CLUBDESK';
 
   const apply = async (key: string, call: () => Promise<Invoice>) => {
     const next = await action.run(key, call);
@@ -144,14 +147,21 @@ function Actions({ invoice: inv, onChange, onEdit }: { invoice: Invoice; onChang
 
       {inv.status === 'ISSUED' ? (
         <>
-          <Text style={styles.hint}>{t('billing.invoice.issuedHint')}</Text>
-          <TextField label={t('billing.invoice.resendEmail')} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" error={fieldError(action.error, 'email')} />
-          <Row>
-            <Button label={t('billing.invoice.resend')} variant="secondary" onPress={() => apply('resend', () => invoicesApi.resend(inv.id, email.trim() || null))} loading={action.busy === 'resend'} />
-            {inv.deliveryStatus !== 'PRINT' ? (
-              <Button label={t('billing.invoice.toPrint')} variant="secondary" onPress={() => apply('print', () => invoicesApi.toPrint(inv.id))} loading={action.busy === 'print'} />
-            ) : null}
-          </Row>
+          {imported ? (
+            // Imported invoices were sent by Clubdesk; only reminders go out from ClubNesh (spec invoice-import).
+            <Text style={styles.hint} testID="invoice-imported-hint">{t('billing.import.noSendHint')}</Text>
+          ) : (
+            <>
+              <Text style={styles.hint}>{t('billing.invoice.issuedHint')}</Text>
+              <TextField label={t('billing.invoice.resendEmail')} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" error={fieldError(action.error, 'email')} />
+              <Row>
+                <Button label={t('billing.invoice.resend')} variant="secondary" onPress={() => apply('resend', () => invoicesApi.resend(inv.id, email.trim() || null))} loading={action.busy === 'resend'} />
+                {inv.deliveryStatus !== 'PRINT' ? (
+                  <Button label={t('billing.invoice.toPrint')} variant="secondary" onPress={() => apply('print', () => invoicesApi.toPrint(inv.id))} loading={action.busy === 'print'} />
+                ) : null}
+              </Row>
+            </>
+          )}
           {inv.paid > 0 ? (
             <Text style={styles.hint}>{t('billing.invoice.cancelPaid')}</Text>
           ) : cancelling ? (

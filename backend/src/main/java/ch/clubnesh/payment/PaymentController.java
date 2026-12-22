@@ -93,11 +93,15 @@ class PaymentController {
 
 	// ---------------------------------------------------------------- payments
 
-	/** All payments, or with {@code review=true} the list "zu prüfen". */
+	/**
+	 * All payments, or with {@code review=true} the list "zu prüfen". Takeover payments of the Clubdesk invoice import
+	 * only with {@code clubdesk=true} (or for one invoice).
+	 */
 	@GetMapping("/api/payments")
 	List<Payment> list(@RequestParam(defaultValue = "false") boolean review,
-			@RequestParam(required = false) UUID importId, @RequestParam(required = false) UUID invoiceId) {
-		return payments.list(review, importId, invoiceId);
+			@RequestParam(required = false) UUID importId, @RequestParam(required = false) UUID invoiceId,
+			@RequestParam(defaultValue = "false") boolean clubdesk) {
+		return payments.list(review, importId, invoiceId, clubdesk);
 	}
 
 	@GetMapping("/api/payments/{id}")

@@ -14,6 +14,8 @@ public final class Payments {
 	public static final String RAISENOW = "RAISENOW";
 	public static final String PAYPAL = "PAYPAL";
 	public static final String MANUAL = "MANUAL";
+	/** Amount already paid in Clubdesk, taken over by the invoice import (change import-clubdesk-invoices). */
+	public static final String CLUBDESK_IMPORT = "CLUBDESK_IMPORT";
 
 	public static final String PAYMENT = "PAYMENT";
 	public static final String COLLECTIVE_PAYOUT = "COLLECTIVE_PAYOUT";
@@ -22,7 +24,7 @@ public final class Payments {
 	public enum ReviewReason {
 		/** No reference, e.g. TWINT. */
 		NO_REFERENCE,
-		/** A reference that does not belong to an invoice of ClubNesh, e.g. an old Clubdesk invoice. */
+		/** "Referenz unbekannt": no invoice in ClubNesh has this reference (neither own nor imported ones). */
 		FOREIGN_REFERENCE,
 		/** The invoice of the reference is cancelled. */
 		CANCELLED_INVOICE,

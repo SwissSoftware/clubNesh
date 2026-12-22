@@ -30,10 +30,12 @@ public final class FixtureFiles {
 		System.out.println("Fixtures written to " + dir.toAbsolutePath());
 	}
 
-	/** Writes the Clubdesk export, camt.054 (XML and ZIP), bank CSV, RaiseNow CSV and PayPal CSV. */
+	/** Writes the Clubdesk member and invoice exports, camt.054 (XML and ZIP), bank CSV, RaiseNow CSV and PayPal CSV. */
 	public static void writeAll(Path dir) throws IOException {
 		Files.createDirectories(dir);
 		Files.writeString(dir.resolve("clubdesk-export.csv"), ClubdeskCsvFixture.csv(), StandardCharsets.UTF_8);
+		Files.writeString(dir.resolve("clubdesk-rechnungen.csv"), ClubdeskInvoiceCsvFixture.csv(),
+				StandardCharsets.UTF_8);
 		String camt = CamtFixture.camt054(CLUB_QR_IBAN, sampleQrCredits());
 		Files.writeString(dir.resolve("camt054.xml"), camt, StandardCharsets.UTF_8);
 		Files.write(dir.resolve("camt054.zip"), CamtFixture.zip("camt054.xml", camt));

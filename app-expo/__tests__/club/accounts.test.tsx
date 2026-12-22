@@ -5,9 +5,11 @@ import AccountFormScreen from '@/features/club/AccountFormScreen';
 import AccountsScreen from '@/features/club/AccountsScreen';
 
 import { mockFetch } from '../support/fetch';
+import { focusAgain, resetFocus } from '../support/focus';
 import { testSession, withSession } from '../support/session';
 
 jest.mock('expo-router', () => ({
+  useFocusEffect: (callback: () => void) => require('../support/focus').mockUseFocusEffect(callback),
   router: { push: jest.fn(), back: jest.fn(), replace: jest.fn() },
   useLocalSearchParams: () => ({}),
   Stack: { Screen: () => null },
@@ -32,7 +34,10 @@ const twint = { ...clubAccount, id: 'acc-2', label: 'TWINT', iban: 'CH9300762011
 
 const body = (init: RequestInit) => JSON.parse(String(init.body));
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  resetFocus();
+});
 
 describe('Payment accounts', () => {
   it('creates the first account as default account (scenario "Erstes Konto in der App erfassen")', async () => {
@@ -91,6 +96,18 @@ describe('Payment accounts', () => {
     await fireEvent.press(screen.getByTestId('account-acc-2'));
     expect(router.push).toHaveBeenCalledWith({ pathname: '/club/accounts/[id]', params: { id: 'acc-2' } });
     expect(screen.getByTestId('account-new')).toBeTruthy();
+  });
+
+  it('shows a new account when coming back from the form', async () => {
+    let stored: (typeof clubAccount)[] = [];
+    mockFetch({ 'GET /api/club/accounts': () => ({ body: stored }) });
+    await render(<AccountsScreen />, { wrapper: withSession(testSession({}, ['ADMIN'])) });
+    expect(await screen.findByText('Noch kein Zahlungskonto. Erfasse zuerst das Vereinskonto mit QR-IBAN.')).toBeTruthy();
+
+    stored = [clubAccount];
+    await focusAgain();
+
+    expect(await screen.findByText('Vereinskonto')).toBeTruthy();
   });
 
   it('shows the treasurer the accounts without changing them (scenario "Kassier sieht die Konten")', async () => {

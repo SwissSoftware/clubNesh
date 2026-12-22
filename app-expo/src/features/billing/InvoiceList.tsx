@@ -4,12 +4,13 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { downloadFile } from '@/api/files';
+import { useSession } from '@/auth/session';
 import { formatChf, formatDate, today } from '@/lib/format';
 import { useLoad } from '@/lib/useLoad';
 import { Button, Card, ChoiceChips, DateField, EmptyState, ErrorBanner, ListItem, Loading, Screen, TextField, spacing } from '@/ui';
 
 import { invoicesApi, filterQuery, runsApi, type InvoiceFilter, type InvoiceState } from './api';
-import { DeliveryBadge, StateBadge, useAction } from './common';
+import { DeliveryBadge, ImportBadges, StateBadge, useAction } from './common';
 
 const STATES: InvoiceState[] = ['DRAFT', 'OPEN', 'PARTIAL', 'PAID', 'OVERDUE', 'CANCELLED'];
 
@@ -21,6 +22,8 @@ export function InvoiceList() {
   const runs = useLoad(() => runsApi.list(), []);
   const list = useLoad(() => invoicesApi.list(filter), [filter]);
   const action = useAction();
+  const { hasRole } = useSession();
+  const canImport = hasRole('ADMIN', 'TREASURER');
   const set = (patch: Partial<InvoiceFilter>) => setFilter((f) => ({ ...f, ...patch }));
 
   const stateOptions = [{ value: 'ALL', label: t('common.all') }, ...STATES.map((s) => ({ value: s, label: t(`billing.state.${s}`) }))];
@@ -33,6 +36,9 @@ export function InvoiceList() {
       actions={
         <>
           <Button label={t('billing.invoices.csv')} variant="secondary" onPress={() => action.run('csv', () => downloadFile(invoicesApi.exportPath, `rechnungen-${today()}.csv`, filterQuery(filter)))} loading={action.busy === 'csv'} />
+          {canImport ? (
+            <Button label={t('billing.import.action')} variant="secondary" onPress={() => router.push('/finance/invoices/import')} testID="invoices-import" />
+          ) : null}
           <Button label={t('billing.invoices.newSingle')} onPress={() => router.push('/finance/invoices/new')} testID="invoices-new" />
         </>
       }
@@ -80,6 +86,7 @@ export function InvoiceList() {
                 <View style={styles.badges}>
                   <StateBadge state={r.state} />
                   <DeliveryBadge status={r.deliveryStatus} expectedSendDate={r.expectedSendDate} />
+                  <ImportBadges source={r.source} noMember={r.noMember} />
                 </View>
               }
               onPress={() => router.push(`/finance/invoices/${r.id}`)}

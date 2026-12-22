@@ -34,6 +34,7 @@ import com.jayway.jsonpath.JsonPath;
 import ch.clubnesh.auth.Role;
 import ch.clubnesh.fixtures.CamtFixture;
 import ch.clubnesh.fixtures.ClubdeskCsvFixture;
+import ch.clubnesh.fixtures.ClubdeskInvoiceCsvFixture;
 import ch.clubnesh.fixtures.FixtureFiles;
 import ch.clubnesh.fixtures.SyntheticCredit;
 import ch.clubnesh.support.BillingTest;
@@ -98,7 +99,7 @@ class IsolationTest extends BillingTest {
 		// The lists of club B contain nothing of club A.
 		for (String list : new String[] { "/api/members", "/api/groups", "/api/invoices", "/api/invoice-runs",
 				"/api/payments", "/api/payment-imports", "/api/reminders", "/api/club/accounts", "/api/custom-fields",
-				"/api/closures", "/api/member-imports", "/api/users", "/api/events" }) {
+				"/api/closures", "/api/member-imports", "/api/users", "/api/events", "/api/invoice-imports" }) {
 			String body = mvc.perform(as(get(list), b, clubB)).andExpect(status().isOk()).andReturn().getResponse()
 				.getContentAsString();
 			for (String id : ids.values()) {
@@ -181,6 +182,17 @@ class IsolationTest extends BillingTest {
 		ids.put("batchId", JsonPath.read(reminders, "$.batchId"));
 		ids.put("exports", JsonPath.read(mvc.perform(as(post("/api/exports"), admin, club)).andReturn().getResponse()
 			.getContentAsString(), "$.id"));
+
+		// Clubdesk invoice import (change import-clubdesk-invoices): one confirmed, one still in preview.
+		String invoiceImport = id(mvc.perform(as(multipart("/api/invoice-imports").file(new MockMultipartFile("file",
+				"rechnungen.csv", "text/csv", ClubdeskInvoiceCsvFixture.csv().getBytes(StandardCharsets.UTF_8))),
+				treasurer, club)));
+		mvc.perform(as(post("/api/invoice-imports/" + invoiceImport + "/confirm"), treasurer, club))
+			.andExpect(status().isOk());
+		ids.put("invoice-imports", id(mvc.perform(as(multipart("/api/invoice-imports").file(new MockMultipartFile(
+				"file", "rechnungen.csv", "text/csv", ClubdeskInvoiceCsvFixture.csv().getBytes(StandardCharsets.UTF_8))),
+				treasurer, club))));
+		ids.put("invoiceImport", invoiceImport);
 
 		// Event with shift and signup (change add-event-staffing).
 		String event = id(send(admin, post("/api/events"), json("title", "Fest Isoliert", "startsAt",

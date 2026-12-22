@@ -88,8 +88,12 @@ public class InvoiceService {
 
 	// ---------------------------------------------------------------- reading
 
+	/** Imported invoice without a matching member (spec invoice-import, "Ehemaliges Mitglied"). */
+	static final String NO_MEMBER = "(i.source = 'CLUBDESK' AND i.recipient_member_id IS NULL)";
+
 	static final String SELECT = """
-			SELECT i.*, s.paid, s.open_amount, s.last_payment_date
+			SELECT i.*, s.paid, s.open_amount, s.last_payment_date, """ + NO_MEMBER + """
+			 AS no_member
 			FROM invoice i JOIN invoice_payment_state s ON s.invoice_id = i.id""";
 
 	@Transactional(readOnly = true)
@@ -124,7 +128,9 @@ public class InvoiceService {
 		LocalDate today = today();
 		List<Row> rows = jdbc.sql("""
 				SELECT i.id, i.run_id, r.title AS run_title, i.number, i.recipient_name, i.title, i.total, s.paid,
-				       s.open_amount, i.due_date, i.status, i.delivery_status, i.reminder_level
+				       s.open_amount, i.due_date, i.status, i.delivery_status, i.reminder_level, i.source,
+				       """ + NO_MEMBER + """
+				 AS no_member
 				FROM invoice i JOIN invoice_payment_state s ON s.invoice_id = i.id
 				LEFT JOIN invoice_run r ON r.id = i.run_id
 				WHERE (CAST(? AS uuid) IS NULL OR i.run_id = ?)
@@ -141,7 +147,8 @@ public class InvoiceService {
 					rs.getBigDecimal("open_amount"), rs.getObject("due_date", LocalDate.class), rs.getString("status"),
 					state(rs.getString("status"), rs.getBigDecimal("total"), rs.getBigDecimal("paid"),
 							rs.getObject("due_date", LocalDate.class), today),
-					rs.getString("delivery_status"), rs.getInt("reminder_level"), null))
+					rs.getString("delivery_status"), rs.getInt("reminder_level"), null, rs.getString("source"),
+					rs.getBoolean("no_member")))
 			.list()
 			.stream()
 			.filter(r -> state == null || state.isBlank() || r.state().name().equals(state))
@@ -194,7 +201,9 @@ public class InvoiceService {
 				rs.getObject("issued_at", OffsetDateTime.class), rs.getObject("cancelled_at", OffsetDateTime.class),
 				rs.getString("cancel_reason"), rs.getInt("reminder_level"),
 				EMAIL_QUEUED.equals(rs.getString("delivery_status"))
-						? mailQuota.expectedDates(MAIL_KIND, List.of(id)).get(id) : null);
+						? mailQuota.expectedDates(MAIL_KIND, List.of(id)).get(id) : null,
+				rs.getString("source"), rs.getObject("import_id", UUID.class), rs.getString("external_id"),
+				rs.getBoolean("no_member"));
 	}
 
 	private List<Invoices.Line> lines(UUID invoiceId) {
@@ -562,6 +571,7 @@ public class InvoiceService {
 		if (!inv.issued()) {
 			throw ApiException.conflict("error.invoice.notIssued");
 		}
+		requireNotImported(inv);
 		String to = email == null || email.isBlank() ? inv.recipient().email() : email.trim();
 		if (to == null || to.isBlank() || !to.contains("@")) {
 			throw ApiException.validation("email", "error.invoice.email");
@@ -579,8 +589,19 @@ public class InvoiceService {
 		if (!inv.issued()) {
 			throw ApiException.conflict("error.invoice.notIssued");
 		}
+		requireNotImported(inv);
 		jdbc.sql("UPDATE invoice SET delivery_status = 'PRINT' WHERE id = ?").param(id).update();
 		return get(id);
+	}
+
+	/**
+	 * Invoices imported from Clubdesk were sent by Clubdesk; ClubNesh only sends reminders for them (spec
+	 * invoice-import, "Importierte Rechnungen weiterverarbeiten").
+	 */
+	private static void requireNotImported(Invoice inv) {
+		if (inv.imported()) {
+			throw ApiException.conflict("error.invoiceImport.importedNoSend").with("code", "IMPORTED");
+		}
 	}
 
 	/** Called by the outbox listener with the club set. */

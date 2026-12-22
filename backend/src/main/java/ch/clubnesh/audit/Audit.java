@@ -42,6 +42,8 @@ public class Audit {
 	public static final String PAYMENT_SETTLED = "PAYMENT_SETTLED";
 	public static final String REMINDERS_SENT = "REMINDERS_SENT";
 	public static final String MEMBER_IMPORT = "MEMBER_IMPORT";
+	public static final String INVOICE_IMPORT = "INVOICE_IMPORT";
+	public static final String INVOICE_IMPORT_UNDONE = "INVOICE_IMPORT_UNDONE";
 	public static final String EVENT_PUBLISHED = "EVENT_PUBLISHED";
 	public static final String EVENT_CLOSED = "EVENT_CLOSED";
 	public static final String EVENT_CANCELLED = "EVENT_CANCELLED";

@@ -61,7 +61,7 @@ Das System SHALL zu jedem Import ein Protokoll mit Zeitpunkt, Benutzer, Datei, F
 - **THEN** sind dessen Zahlungen entfernt, betroffene Rechnungen wieder offen, und das Protokoll zeigt den Import als rückgängig gemacht
 
 ### Requirement: Automatische Zuordnung per Referenz
-Das System SHALL eine Zahlung automatisch der Rechnung zuordnen, deren Zahlungsreferenz übereinstimmt. Danach MUST der Status der Rechnung aus der Summe der zugeordneten Zahlungen folgen: bezahlt, teilbezahlt oder überzahlt. Referenzen, die nicht von ClubNesh stammen (z. B. offene Clubdesk-Rechnungen), MUST in die Liste "zu prüfen" gehen.
+Das System SHALL eine Zahlung automatisch der Rechnung zuordnen, deren Zahlungsreferenz übereinstimmt. Danach MUST der Status der Rechnung aus der Summe der zugeordneten Zahlungen folgen: bezahlt, teilbezahlt oder überzahlt. Das gilt auch für Rechnungen, die aus Clubdesk importiert wurden (Change `import-clubdesk-invoices`). Nur Referenzen, zu denen es in ClubNesh keine Rechnung gibt, MUST in die Liste "zu prüfen" gehen.
 
 #### Scenario: Exakte Zahlung
 - **WHEN** eine Zahlung über CHF 200 mit der Referenz einer offenen Rechnung über CHF 200 importiert wird

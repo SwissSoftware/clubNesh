@@ -16,6 +16,10 @@ public final class Invoices {
 	public static final String ISSUED = "ISSUED";
 	public static final String CANCELLED = "CANCELLED";
 
+	/** Where an invoice comes from (change import-clubdesk-invoices). */
+	public static final String SOURCE_CLUBNESH = "CLUBNESH";
+	public static final String SOURCE_CLUBDESK = "CLUBDESK";
+
 	/** Shown state: DRAFT, OPEN, PARTIAL, PAID, OVERDUE (open or partial after the due date), CANCELLED. */
 	public enum State {
 		DRAFT, OPEN, PARTIAL, PAID, OVERDUE, CANCELLED
@@ -39,30 +43,38 @@ public final class Invoices {
 			String accountHolderCity, String accountHolderCountry) {
 	}
 
-	/** An invoice with lines and payment state. */
+	/**
+	 * An invoice with lines and payment state. {@code source} is CLUBNESH or CLUBDESK (imported); {@code noMember} marks
+	 * an imported invoice whose Clubdesk ID ({@code externalId}) matched no member.
+	 */
 	public record Invoice(UUID id, UUID runId, String status, State state, Long number, String reference, String title,
 			LocalDate invoiceDate, LocalDate dueDate, Recipient recipient, Snapshot snapshot, List<Line> lines,
 			List<UUID> memberIds, BigDecimal total, BigDecimal paid, BigDecimal openAmount, LocalDate lastPaymentDate,
 			String deliveryStatus, String deliveryError, OffsetDateTime issuedAt, OffsetDateTime cancelledAt,
-			String cancelReason, int reminderLevel, LocalDate expectedSendDate) {
+			String cancelReason, int reminderLevel, LocalDate expectedSendDate, String source, UUID importId,
+			String externalId, boolean noMember) {
 
 		public boolean issued() {
 			return ISSUED.equals(status);
 		}
 
+		public boolean imported() {
+			return SOURCE_CLUBDESK.equals(source);
+		}
+
 	}
 
 	/**
-	 * A row of the invoice overview. {@code expectedSendDate} is set while the mail waits for a later day of the mail
+	 * A row of the invoice overview; {@code source} and {@code noMember} as in {@link Invoice}. {@code expectedSendDate} is set while the mail waits for a later day of the mail
 	 * quota (spec mail-delivery).
 	 */
 	public record Row(UUID id, UUID runId, String runTitle, Long number, String recipientName, String title,
 			BigDecimal total, BigDecimal paid, BigDecimal openAmount, LocalDate dueDate, String status, State state,
-			String deliveryStatus, int reminderLevel, LocalDate expectedSendDate) {
+			String deliveryStatus, int reminderLevel, LocalDate expectedSendDate, String source, boolean noMember) {
 
 		Row withExpectedSendDate(LocalDate date) {
 			return new Row(id, runId, runTitle, number, recipientName, title, total, paid, openAmount, dueDate, status,
-					state, deliveryStatus, reminderLevel, date);
+					state, deliveryStatus, reminderLevel, date, source, noMember);
 		}
 
 	}

@@ -1,5 +1,4 @@
-import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Linking } from 'react-native';
 
 import { ApiError } from '@/api/client';
@@ -46,17 +45,4 @@ export function useSubmit() {
   return { busy, error, fieldErrors, run, reset: () => setError(null) };
 }
 
-/** Reloads when the screen gets focus again (e.g. after returning from an edit screen); not on the first focus. */
-export function useReloadOnFocus(reload: () => void) {
-  const first = useRef(true);
-  const latest = useRef(reload);
-  useEffect(() => {
-    latest.current = reload;
-  });
-  useFocusEffect(
-    useCallback(() => {
-      if (first.current) first.current = false;
-      else latest.current();
-    }, []),
-  );
-}
+export { useReloadOnFocus } from '@/lib/useReloadOnFocus';

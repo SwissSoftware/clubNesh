@@ -124,8 +124,17 @@ npm run build:web        # statischer Web-Build nach dist/
 Die CI (`.github/workflows/ci.yml`) führt zusätzlich im Backend einen Lint mit `-Xlint:all` aus, bei dem Warnungen als
 Fehler gelten, und baut die Web-App.
 
-Synthetische Testdateien (Clubdesk-Export, camt.054, Bank-, RaiseNow- und PayPal-CSV) für manuelle Tests in der App
-erzeugt `ch.clubnesh.fixtures.FixtureFiles` (Klasse in den Backend-Tests starten; schreibt nach `target/fixtures`).
+Synthetische Testdateien (Clubdesk-Mitglieder- und -Rechnungsexport, camt.054, Bank-, RaiseNow- und PayPal-CSV) für
+manuelle Tests in der App erzeugt `ch.clubnesh.fixtures.FixtureFiles` (Klasse in den Backend-Tests starten; schreibt
+nach `target/fixtures`).
+
+## Wechsel von Clubdesk
+
+Ein Verein, der von Clubdesk wechselt, übernimmt zuerst die Mitglieder und danach die offenen Rechnungen. Die
+Reihenfolge ist: Mitgliederimport → letzter Zahlungsabgleich in Clubdesk → Rechnungsexport in Clubdesk (CSV, alle
+Spalten, mindestens die offenen Rechnungen) → Import unter **Finanzen → Rechnungen → «Aus Clubdesk importieren»** mit
+Vergleich von Anzahl und Summe offen → Kontoauszüge nur noch in ClubNesh. Die Schritt-für-Schritt-Anleitung steht in
+[`docs/clubdesk-wechsel.md`](docs/clubdesk-wechsel.md).
 
 ## Echte Daten: `openspec/inputDocs/`
 

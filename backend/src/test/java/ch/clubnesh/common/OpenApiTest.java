@@ -37,6 +37,11 @@ class OpenApiTest extends IntegrationTest {
 				"/api/payment-imports", "/api/payment-imports/{id}/undo", "/api/payments",
 				"/api/payments/{id}/suggestions", "/api/payments/{id}/allocations", "/api/payments/manual",
 				"/api/open-items", "/api/reminders", "/api/reminders/batches/{batchId}/pdf");
+		assertThat(api.getPaths()).containsKeys("/api/invoice-imports", "/api/invoice-imports/{id}",
+				"/api/invoice-imports/{id}/preview", "/api/invoice-imports/{id}/confirm",
+				"/api/invoice-imports/{id}/undo");
+		assertThat(api.getPaths().get("/api/invoice-imports").getPost().getRequestBody().getContent())
+			.containsKey("multipart/form-data");
 		assertThat(api.getPaths()).containsKeys("/api/events", "/api/events/{id}", "/api/events/{id}/signups.csv",
 				"/api/public/events/{token}", "/api/public/events/{token}/signups", "/api/public/signups/{token}");
 		assertThat(api.getPaths().get("/api/public/events/{token}").getGet().getSecurity()).isEmpty();

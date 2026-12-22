@@ -29,6 +29,7 @@ class FixtureGeneratorTest {
 
 	/** The real Clubdesk export, if present on this machine (never in the repository, design decision 14). */
 	private static final Path REAL_CLUBDESK_EXPORT = Path.of("../openspec/inputDocs/export.csv");
+	private static final Path REAL_INVOICE_EXPORT = Path.of("../openspec/inputDocs/exportClubDesk.csv");
 
 	@TempDir
 	Path dir;
@@ -38,6 +39,7 @@ class FixtureGeneratorTest {
 		FixtureFiles.writeAll(dir);
 
 		assertThat(dir.resolve("clubdesk-export.csv")).isNotEmptyFile();
+		assertThat(firstLine(dir.resolve("clubdesk-rechnungen.csv"))).startsWith("\"Nummer\",\"Rechnungsdatum\"");
 		assertThat(dir.resolve("camt054.xml")).isNotEmptyFile();
 		assertThat(dir.resolve("camt054.zip")).isNotEmptyFile();
 		assertThat(firstLine(dir.resolve("bank.csv"))).isEqualTo(String.join(";", PaymentCsvFixtures.BANK_HEADER));
@@ -55,6 +57,62 @@ class FixtureGeneratorTest {
 		assumeTrue(Files.exists(REAL_CLUBDESK_EXPORT), "real Clubdesk export not present");
 		String realHeader = firstLine(REAL_CLUBDESK_EXPORT);
 		assertThat(parseCsv(realHeader + "\n", ',').getFirst()).isEqualTo(ClubdeskCsvFixture.HEADER);
+	}
+
+	/**
+	 * Column names of the real Clubdesk invoice export (only the names, no values; change import-clubdesk-invoices,
+	 * task 3.1). {@code Status} occurs twice: invoice status, then member status.
+	 */
+	private static final List<String> REAL_INVOICE_EXPORT_COLUMNS = List.of("Nummer", "Rechnungsdatum", "Empfänger",
+			"Betreff", "Betrag", "Status", "Mahnstatus", "Fällig am", "Nachname", "Vorname", "Firma", "Geburtsdatum",
+			"Jahrgang", "Adresse", "Adress-Zusatz", "PLZ", "Ort", "Land", "Telefon Privat", "Telefon Geschäft",
+			"Telefon Mobil", "Fax", "E-Mail", "E-Mail Alternativ", "Status", "Eintritt", "Geschlecht", "Zivilstand",
+			"Nationalität", "Anrede", "Briefanrede", "Benutzer-Id", "Austritt", "Firmen-Webseite", "Nie mahnen", "IBAN",
+			"BIC", "Kontoinhaber", "SEPA-Lastschrift erlauben", "Mandatsreferenz", "Mandat Unterschriftsdatum",
+			"Lastschriftart", "Letzter Lastschrifteinzug", "Titel", "IBAN (maskiert)", "Abgeschlossen am",
+			"Kommunikationsart", "[Letzte Änderung]", "[Geändert durch]", "Offener Betrag", "Überbezahlt Betrag",
+			"Abgeschrieben Betrag", "Zahlungsart", "Referenznummer", "Versandart", "Erstellt am", "Geändert am",
+			"[Id]");
+
+	@Test
+	void clubdeskInvoiceHeaderMatchesTheRealExport() throws IOException {
+		String csv = ClubdeskInvoiceCsvFixture.csv();
+		assertThat(csv).doesNotStartWith("\uFEFF").doesNotContain("\r\n");
+		List<List<String>> rows = parseCsv(csv, ',');
+		assertThat(rows.getFirst()).hasSize(58).isEqualTo(REAL_INVOICE_EXPORT_COLUMNS);
+		assertThat(rows.getFirst().indexOf("Status")).isEqualTo(5);
+		assertThat(rows.getFirst().lastIndexOf("Status")).isEqualTo(24);
+
+		// The stored column list is checked against the real file only where it exists locally (header line only).
+		assumeTrue(Files.exists(REAL_INVOICE_EXPORT), "real Clubdesk invoice export not present");
+		String realHeader = firstLine(REAL_INVOICE_EXPORT);
+		assertThat(parseCsv(realHeader + "\n", ',').getFirst()).isEqualTo(REAL_INVOICE_EXPORT_COLUMNS);
+	}
+
+	@Test
+	void clubdeskInvoiceExportCoversEveryCase() {
+		List<List<String>> rows = parseCsv(ClubdeskInvoiceCsvFixture.csv(), ',');
+		List<String> header = rows.getFirst();
+		List<List<String>> data = rows.subList(1, rows.size());
+		assertThat(data).hasSize(ClubdeskInvoiceCsvFixture.ROWS).allSatisfy(r -> assertThat(r).hasSize(58));
+		Function<String, Integer> col = header::indexOf;
+		assertThat(data.stream().map(r -> r.get(5)))
+			.contains("Gestellt", "Teilweise bezahlt", "Bezahlt", "Storniert", "Entwurf");
+		// Company without first name, row without country, postal code with a blank, amount with thousands separator.
+		assertThat(data).anyMatch(r -> !r.get(col.apply("Firma")).isEmpty() && r.get(col.apply("Vorname")).isEmpty());
+		assertThat(data).anyMatch(r -> r.get(col.apply("Land")).isEmpty());
+		assertThat(data).anyMatch(r -> r.get(col.apply("PLZ")).endsWith(" "));
+		assertThat(data).anyMatch(r -> r.get(col.apply("Betrag")).equals("1'600.00"));
+		assertThat(data).anyMatch(r -> r.get(col.apply("[Id]")).equals(ClubdeskInvoiceCsvFixture.ID_UNKNOWN));
+		// All references are 27 digits with the test prefix; exactly one has a wrong check digit.
+		List<String> references = data.stream().map(r -> r.get(col.apply("Referenznummer"))).toList();
+		assertThat(references).allMatch(r -> r.matches("[0-9]{27}") && r.startsWith(ClubdeskInvoiceCsvFixture.PREFIX));
+		assertThat(references.stream().filter(r -> mod10Recursive(r.substring(0, 26)) != r.charAt(26) - '0'))
+			.hasSize(1);
+		// Not ClubNesh references: the digit after the prefix is not the marker 7.
+		assertThat(references).allMatch(r -> r.charAt(ClubdeskInvoiceCsvFixture.PREFIX.length()) != '7');
+		assertThat(data.stream().map(r -> r.get(col.apply("Rechnungsdatum"))))
+			.allMatch(d -> d.matches("\\d{2}\\.\\d{2}\\.\\d{4}"));
 	}
 
 	@Test

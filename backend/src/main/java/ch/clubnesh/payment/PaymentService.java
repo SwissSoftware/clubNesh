@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -83,6 +84,36 @@ public class PaymentService {
 		return amount.compareTo(p.amount()) == 0;
 	}
 
+	/**
+	 * Allocates payments that came in before their invoices existed, e.g. with the reference of a Clubdesk invoice
+	 * imported later (spec invoice-import, design decision 5): every payment with one of {@code references} that has
+	 * no allocation yet and is not settled.
+	 *
+	 * @return number of payments now allocated (fully or in part)
+	 */
+	public int allocatePendingByReference(Collection<String> references) {
+		if (references.isEmpty()) {
+			return 0;
+		}
+		List<UUID> pending = jdbc.sql("""
+				SELECT p.id FROM payment p
+				WHERE p.reference = ANY(?) AND p.kind = 'PAYMENT' AND p.settled_at IS NULL
+				  AND NOT EXISTS (SELECT 1 FROM payment_allocation pa WHERE pa.payment_id = p.id)
+				ORDER BY p.booking_date, p.created_at, p.id""")
+			.param(references.stream().map(PaymentService::normalizeReference).toArray(String[]::new))
+			.query(UUID.class)
+			.list();
+		int allocated = 0;
+		for (UUID id : pending) {
+			allocateByReference(id);
+			if (jdbc.sql("SELECT count(*) FROM payment_allocation WHERE payment_id = ?").param(id).query(Long.class)
+				.single() > 0) {
+				allocated++;
+			}
+		}
+		return allocated;
+	}
+
 	private void insertAllocation(UUID paymentId, UUID invoiceId, BigDecimal amount, boolean automatic) {
 		UUID user = CurrentUser.get() == null ? null : CurrentUser.get().userId();
 		jdbc.sql("""
@@ -110,18 +141,28 @@ public class PaymentService {
 		return withAllocations(List.of(p)).getFirst();
 	}
 
+	@Transactional(readOnly = true)
+	public List<Payment> list(boolean review, UUID importId, UUID invoiceId) {
+		return list(review, importId, invoiceId, false);
+	}
+
 	/**
 	 * @param review only payments "zu prüfen"
 	 * @param importId only payments of this import
+	 * @param clubdesk only the takeover payments of the Clubdesk invoice import ("aus Clubdesk"); without it they are
+	 *        left out, except for the payments of one invoice (change import-clubdesk-invoices, design decision 2)
 	 */
 	@Transactional(readOnly = true)
-	public List<Payment> list(boolean review, UUID importId, UUID invoiceId) {
+	public List<Payment> list(boolean review, UUID importId, UUID invoiceId, boolean clubdesk) {
 		List<Payment> all = jdbc.sql(SELECT + """
 				 WHERE (CAST(? AS uuid) IS NULL OR p.import_id = ?)
 				   AND (CAST(? AS uuid) IS NULL OR EXISTS (SELECT 1 FROM payment_allocation x
 				                                           WHERE x.payment_id = p.id AND x.invoice_id = ?))
+				   AND (CASE WHEN ? THEN p.source = 'CLUBDESK_IMPORT'
+				             WHEN CAST(? AS uuid) IS NULL THEN p.source <> 'CLUBDESK_IMPORT'
+				             ELSE true END)
 				 ORDER BY p.booking_date DESC, p.created_at DESC, p.id""")
-			.params(importId, importId, invoiceId, invoiceId)
+			.params(importId, importId, invoiceId, invoiceId, clubdesk, invoiceId)
 			.query(this::payment)
 			.list();
 		if (review) {
@@ -137,8 +178,9 @@ public class PaymentService {
 		String kind = rs.getString("kind");
 		OffsetDateTime settledAt = rs.getObject("settled_at", OffsetDateTime.class);
 		String reference = rs.getString("reference");
-		ReviewReason reason = reviewReason(kind, settledAt != null, remainder, allocated, reference,
-				rs.getString("ref_status"));
+		// Takeover payments from Clubdesk are fully allocated and never to be reviewed.
+		ReviewReason reason = Payments.CLUBDESK_IMPORT.equals(rs.getString("source")) ? null
+				: reviewReason(kind, settledAt != null, remainder, allocated, reference, rs.getString("ref_status"));
 		return new Payment(rs.getObject("id", UUID.class), rs.getObject("import_id", UUID.class),
 				rs.getObject("account_id", UUID.class), rs.getString("account_label"), rs.getString("source"),
 				rs.getString("method"), kind, rs.getObject("booking_date", LocalDate.class), amount,

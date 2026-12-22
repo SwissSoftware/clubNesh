@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useSession } from '@/auth/session';
 import { useLoad } from '@/lib/useLoad';
+import { useReloadOnFocus } from '@/lib/useReloadOnFocus';
 import { Badge, Button, Card, EmptyState, ErrorBanner, ListItem, Loading, Notice, Screen, spacing } from '@/ui';
 
 import { accountsApi, type PaymentAccount } from './accountsApi';
@@ -19,6 +20,8 @@ export default function AccountsScreen() {
   const { hasRole } = useSession();
   const canEdit = hasRole('ADMIN');
   const { data, error, loading, reload } = useLoad(() => accountsApi.list(), []);
+  // After saving or deleting in the form, the list shows the change.
+  useReloadOnFocus(reload);
 
   if (!hasRole('ADMIN', 'TREASURER')) {
     return (

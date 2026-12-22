@@ -35,7 +35,8 @@
     "BANK_CSV": "Bank CSV",
     "RAISENOW": "RaiseNow",
     "PAYPAL": "PayPal",
-    "MANUAL": "Entered manually"
+    "MANUAL": "Entered manually",
+    "CLUBDESK_IMPORT": "Payment from Clubdesk"
   },
   "import": {
     "title": "Import",
@@ -98,7 +99,8 @@
     "onlyImport": "Only payments from one import.",
     "reviewEmpty": "No payments to review.",
     "empty": "No payments.",
-    "summary": "Count: {{count}}, total {{total}}"
+    "summary": "Count: {{count}}, total {{total}}",
+    "filterClubdesk": "From Clubdesk"
   },
   "state": {
     "payout": "Collective payout",
@@ -107,14 +109,14 @@
   },
   "reviewReason": {
     "NO_REFERENCE": "No reference",
-    "FOREIGN_REFERENCE": "Foreign reference",
+    "FOREIGN_REFERENCE": "Unknown reference",
     "CANCELLED_INVOICE": "Cancelled invoice",
     "ALREADY_PAID": "Already paid",
     "OVERPAYMENT": "Overpayment"
   },
   "reviewReasonHint": {
     "NO_REFERENCE": "The payment has no reference (e.g. TWINT). Please allocate it to an invoice or mark it as settled.",
-    "FOREIGN_REFERENCE": "The reference does not belong to a ClubNesh invoice (e.g. an old invoice from another system).",
+    "FOREIGN_REFERENCE": "No invoice in ClubNesh has this reference, neither an own nor an imported one.",
     "CANCELLED_INVOICE": "The invoice of the reference is cancelled.",
     "ALREADY_PAID": "The invoice of the reference was already paid.",
     "OVERPAYMENT": "The payment exceeds the open amount; the rest is not allocated."
