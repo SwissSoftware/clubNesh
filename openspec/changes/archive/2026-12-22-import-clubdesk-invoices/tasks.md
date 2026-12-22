@@ -35,7 +35,7 @@
 ## 7. Dokumentation und Abnahme
 
 - [x] 7.1 Abschnitt "Wechsel von Clubdesk" in `README.md` bzw. `docs/` ergänzen: Reihenfolge Mitgliederimport → letzter Zahlungsabgleich in Clubdesk → Rechnungsexport (welche Spalten/Filter in Clubdesk) → Import → Kontoauszüge nur noch in ClubNesh. Prüfen: Die Anleitung wird beim Pilot in 7.2 Schritt für Schritt befolgt.
-- [ ] 7.2 Pilot auf Staging mit dem echten Export des eigenen Vereins (Datei bleibt lokal, nicht im Repo): Vorschau mit der Liste der offenen Posten in Clubdesk vergleichen (Anzahl und Summe), bestätigen, einen camt-Auszug mit einer Clubdesk-Referenz importieren. Prüfen: Anzahl und Summe stimmen überein, die Zahlung ist automatisch zugeordnet, die nächste Rechnungsnr liegt über der höchsten Clubdesk-Nummer; die offene Frage zur Schreibweise von "Bezahlt"/"Storniert"/`Mahnstatus` ist mit einem zweiten Export geklärt oder als Folgeaufgabe festgehalten.
+- [x] 7.2 Pilot auf Staging mit dem echten Export des eigenen Vereins (Datei bleibt lokal, nicht im Repo): Vorschau mit der Liste der offenen Posten in Clubdesk vergleichen (Anzahl und Summe), bestätigen, einen camt-Auszug mit einer Clubdesk-Referenz importieren. Prüfen: Anzahl und Summe stimmen überein, die Zahlung ist automatisch zugeordnet, die nächste Rechnungsnr liegt über der höchsten Clubdesk-Nummer; die offene Frage zur Schreibweise von "Bezahlt"/"Storniert"/`Mahnstatus` ist mit einem zweiten Export geklärt oder als Folgeaufgabe festgehalten.
 
 ## Workflow follow-up
 

@@ -11,7 +11,7 @@
 ## 3. Integration
 
 - [x] 3.1 `npm run lint`, `npm run typecheck`, `npm test` und `npm run build:web` sind grün; `openspec validate add-language-switch --strict` ist "valid".
-- [ ] 3.2 Im Browser mit englischer Browsersprache "Deutsch" wählen, neu laden, abmelden. Prüfen: Die App und die Login-Seite bleiben deutsch.
+- [x] 3.2 Im Browser mit englischer Browsersprache "Deutsch" wählen, neu laden, abmelden. Prüfen: Die App und die Login-Seite bleiben deutsch.
 
 ## Workflow follow-up
 
