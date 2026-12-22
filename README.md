@@ -10,7 +10,7 @@ Alle Vereine laufen auf einer gemeinsamen Instanz; PostgreSQL Row-Level Security
 | `backend/` | Java 25, Spring Boot 4.1 (Spring JDBC, Flyway, Security, Mail), Maven Wrapper. Package `ch.clubnesh`. |
 | `app-expo/` | App mit React Native und Expo (TypeScript, Expo Router; zuerst Web, danach Android/iOS). Texte in `src/i18n/locales/` mit Deutsch (`de.json`) als Vorlage. |
 | `app/` | Früheres Flutter-Grundgerüst; bleibt liegen, wird aber nicht weiterentwickelt und nicht in der CI geprüft. |
-| `deploy/` | Docker Compose für die lokale Entwicklung (`docker-compose.dev.yml`) und den Betrieb. |
+| `deploy/` | Docker Compose für die lokale Entwicklung (`docker-compose.dev.yml`) und den Betrieb (`docker-compose.yml`, siehe [`docs/operations.md`](docs/operations.md)). |
 | `docs/` | Betriebs- und Entwicklungsdokumentation. |
 | `openspec/` | Spezifikationen und Changes (OpenSpec). |
 

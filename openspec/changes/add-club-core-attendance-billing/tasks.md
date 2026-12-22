@@ -109,13 +109,13 @@
 
 ## 10. Betrieb
 
-- [ ] 10.1 `deploy/docker-compose.yml` (Caddy mit `app.clubnesh.ch` sowie der Weiterleitung von `clubnesh.ch` und `www.clubnesh.ch`, Backend, PostgreSQL 17, Backup mit `pg_dump` und S3) und `.env.example` (`CLUBNESH_DOMAIN`, `CLUBNESH_WEBSITE`, `CLUBNESH_SMTP_*`) erstellen. Prüfen: Lokaler Start mit `local_certs`, danach gelingen Login und `/api/me` über HTTPS, und `clubnesh.ch` antwortet mit einer 301-Weiterleitung.
-- [ ] 10.2 `docs/operations.md` schreiben: Installation, DNS bei Infomaniak für `clubnesh.ch` und `clubnesh.com`, SMTP (SPF, DKIM und DMARC für `clubnesh.ch`), Backup und Wiederherstellung, Anlage des ersten Vereins mit Konten. Prüfen: Eine Wiederherstellung in eine leere Datenbank gelingt nach Anleitung.
+- [x] 10.1 `deploy/docker-compose.yml` (Caddy mit `app.clubnesh.ch` sowie der Weiterleitung von `clubnesh.ch` und `www.clubnesh.ch`, Backend, PostgreSQL 17, Backup mit `pg_dump` und S3) und `.env.example` (`CLUBNESH_DOMAIN`, `CLUBNESH_WEBSITE`, `CLUBNESH_SMTP_*`) erstellen. Prüfen: Lokaler Start mit `local_certs`, danach gelingen Login und `/api/me` über HTTPS, und `clubnesh.ch` antwortet mit einer 301-Weiterleitung.
+- [x] 10.2 `docs/operations.md` schreiben: Installation, DNS bei Infomaniak für `clubnesh.ch` und `clubnesh.com`, SMTP (SPF, DKIM und DMARC für `clubnesh.ch`), Backup und Wiederherstellung, Anlage des ersten Vereins mit Konten. Prüfen: Eine Wiederherstellung in eine leere Datenbank gelingt nach Anleitung.
 - [x] 10.3 OpenAPI-Test analog PayNesh (`docs/api/openapi.json`). Prüfen: `./mvnw test` erzeugt die Datei.
 
 ## 11. Integrationsprüfung
 
-- [ ] 11.1 End-to-End-Isolationstest mit zwei vollständigen Vereinen: Jeder Endpunkt antwortet mit IDs des anderen Vereins mit 404 bzw. 403. Prüfen: Der Test ist in CI grün.
+- [x] 11.1 End-to-End-Isolationstest mit zwei vollständigen Vereinen: Jeder Endpunkt antwortet mit IDs des anderen Vereins mit 404 bzw. 403. Prüfen: Der Test ist in CI grün.
 - [x] 11.2 End-to-End-Test der Beitragsrunde: synthetischer Clubdesk-Import, Haushalte bestätigen, Hauptlauf und Passivlauf, "Freigeben und versenden", camt-Import mit den Referenzen, TWINT-Bank-CSV mit Vorschlägen, Erinnerungen. Prüfen: Am Ende sind alle Rechnungen bezahlt bzw. gemahnt, wie es der Testdatensatz erwartet.
 - [ ] 11.3 Pilotdurchlauf mit dem eigenen Verein auf Staging: echter Clubdesk-Export, Vergleich der Beitragsvorschau mit der letzten Clubdesk-Runde, 2 Wochen Anwesenheit parallel zur alten App, ein Testlauf für Rechnungen an den Vorstand mit Zahlung per Banking-App und TWINT. Prüfen: Die Vorschau stimmt nach Klärung der "zu prüfen"-Fälle mit der erwarteten Runde überein, die Testzahlungen sind korrekt zugeordnet, und die Trainer bestätigen die Erfassung.
 - [x] 11.4 `openspec validate add-club-core-attendance-billing --strict` ausführen. Prüfen: Das Ergebnis ist "valid".

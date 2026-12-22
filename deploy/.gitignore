@@ -1,0 +1,3 @@
+# Secrets and local backups of the production setup.
+.env
+backups/

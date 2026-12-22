@@ -1,0 +1,33 @@
+# HTTPS entry point (task 10.1, design decision 15). Certificates from Let's Encrypt; CLUBNESH_CADDY_GLOBAL=local_certs
+# uses Caddy's own CA for a local test.
+{
+	email {$CLUBNESH_ACME_EMAIL}
+	{$CLUBNESH_CADDY_GLOBAL}
+}
+
+# The app for all clubs, no subdomain per club.
+{$CLUBNESH_DOMAIN} {
+	encode zstd gzip
+
+	# The backend's paths start with /api, so the prefix stays.
+	handle /api/* {
+		reverse_proxy backend:8090
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+
+	# The app shell must be revalidated so updates reach the browsers; the bundles have hashed names.
+	@shell path / /index.html
+	header @shell Cache-Control "no-cache"
+	@bundles path /_expo/static/*
+	header @bundles Cache-Control "public, max-age=31536000, immutable"
+}
+
+# clubnesh.ch and www.clubnesh.ch lead to the product page (until it exists: to the app).
+{$CLUBNESH_REDIRECT_DOMAINS} {
+	redir {$CLUBNESH_WEBSITE} 301
+}
