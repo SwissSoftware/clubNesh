@@ -145,11 +145,21 @@ export default function GroupDetailScreen() {
 
       <Row justify="space-between">
         <SectionTitle>{t('groups.detail.participants', { count: data.participants.length })}</SectionTitle>
-        {admin && !archived ? (
-          <Button label={t('groups.detail.addMember')} compact onPress={() => router.push(`/groups/${id}/add-member`)} testID="group-add-member" />
+        {!archived ? (
+          <Row>
+            <Button label={t('groups.detail.newMember')} compact onPress={() => router.push(`/groups/${id}/new-member`)} testID="group-new-member" />
+            {admin ? (
+              <Button
+                label={t('groups.detail.addMember')}
+                variant="secondary"
+                compact
+                onPress={() => router.push(`/groups/${id}/add-member`)}
+                testID="group-add-member"
+              />
+            ) : null}
+          </Row>
         ) : null}
       </Row>
-      {!admin ? <Notice text={t('groups.detail.addMemberAdminOnly')} /> : null}
       <Card>
         {data.participants.length ? data.participants.map(memberItem) : <EmptyState text={t('groups.detail.noParticipants')} />}
       </Card>

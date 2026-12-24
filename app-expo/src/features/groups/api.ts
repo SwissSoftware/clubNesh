@@ -4,6 +4,7 @@
  */
 import { api } from '@/api/client';
 import type { Role } from '@/auth/types';
+import type { Gender } from '@/features/members/api';
 
 export type GroupType = 'TRAINING' | 'ORGANIZATION';
 
@@ -53,6 +54,35 @@ export type GroupMember = {
   validFrom: string;
   validTo: string | null;
 };
+
+/** `POST /api/groups/{id}/new-member`: a new member entered in the group. */
+export type NewGroupMember = {
+  firstName: string | null;
+  lastName: string | null;
+  birthDate: string | null;
+  gender: Gender | null;
+  street: string | null;
+  addressExtra: string | null;
+  postalCode: string | null;
+  city: string | null;
+  phoneMobile: string | null;
+  phonePrivate: string | null;
+  email: string | null;
+  guardians: GuardianContact[];
+  customFields: Record<string, string>;
+  remarks: string | null;
+  functionId: string | null;
+  validFrom: string | null;
+  /** Create the member even if he may exist already. */
+  allowDuplicate: boolean;
+};
+
+/** Property `duplicate` of the 409 answer: a member who may be the same person. */
+export type Duplicate =
+  | { state: 'ASSIGNABLE'; memberId: string; displayName: string; number: number }
+  | { state: 'IN_GROUP' | 'LEFT'; displayName: string; number: number }
+  /** Same name only; trainers get no data of the existing member. */
+  | { state: 'NAME_ONLY'; displayName?: undefined; number?: undefined };
 
 export type GroupDetail = { group: Group; leaders: GroupMember[]; participants: GroupMember[] };
 
@@ -120,6 +150,7 @@ export const groupsApi = {
 
   addMember: (id: string, memberId: string, functionId: string | null, validFrom: string | null) =>
     api.post<GroupMember>(`/api/groups/${id}/members`, { memberId, functionId, validFrom }),
+  createMember: (id: string, input: NewGroupMember) => api.post<GroupMember>(`/api/groups/${id}/new-member`, input),
   setFunction: (id: string, membershipId: string, functionId: string | null) =>
     api.put<GroupMember>(`/api/groups/${id}/members/${membershipId}`, { functionId }),
   removeMember: (id: string, membershipId: string, date: string | null) =>

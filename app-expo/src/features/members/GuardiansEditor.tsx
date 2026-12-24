@@ -18,13 +18,15 @@ type Props = {
   /** Id of the edited member, so it cannot be its own guardian. */
   memberId: string | null;
   errors: Record<string, string>;
+  /** Only relation, name, e-mail and phone: no address and no link to a member (trainers cannot search members). */
+  simple?: boolean;
 };
 
 /**
  * One or two guardians (spec "Erziehungsberechtigte"). A guardian who is a member is linked instead of copied; the
  * server then shows that member's current contact data.
  */
-export function GuardiansEditor({ guardians, onChange, memberId, errors }: Props) {
+export function GuardiansEditor({ guardians, onChange, memberId, errors, simple = false }: Props) {
   const { t } = useTranslation();
   const update = (index: number, patch: Partial<Guardian>) =>
     onChange(guardians.map((g, i) => (i === index ? { ...g, ...patch } : g)));
@@ -56,17 +58,23 @@ export function GuardiansEditor({ guardians, onChange, memberId, errors }: Props
               </>
             ) : (
               <>
-                <MemberPicker
-                  label={t('members.guardians.link', { n })}
-                  exclude={memberId ? [memberId] : []}
-                  onPick={(m) => update(i, { linkedMemberId: m.id, name: m.displayName, email: m.email, phone: m.phoneMobile })}
-                />
+                {simple ? null : (
+                  <MemberPicker
+                    label={t('members.guardians.link', { n })}
+                    exclude={memberId ? [memberId] : []}
+                    onPick={(m) => update(i, { linkedMemberId: m.id, name: m.displayName, email: m.email, phone: m.phoneMobile })}
+                  />
+                )}
                 <TextField label={t('members.guardians.name', { n })} value={g.name ?? ''} onChangeText={(v) => update(i, { name: text(v) })} error={err('name')} />
                 <TextField label={t('members.guardians.email', { n })} value={g.email ?? ''} onChangeText={(v) => update(i, { email: text(v) })} keyboardType="email-address" autoCapitalize="none" />
                 <TextField label={t('members.guardians.phone', { n })} value={g.phone ?? ''} onChangeText={(v) => update(i, { phone: text(v) })} keyboardType="phone-pad" />
-                <TextField label={t('members.guardians.street', { n })} value={g.street ?? ''} onChangeText={(v) => update(i, { street: text(v) })} />
-                  <TextField label={t('members.guardians.postalCode', { n })} value={g.postalCode ?? ''} onChangeText={(v) => update(i, { postalCode: text(v) })} />
-                  <TextField label={t('members.guardians.city', { n })} value={g.city ?? ''} onChangeText={(v) => update(i, { city: text(v) })} />
+                {simple ? null : (
+                  <>
+                    <TextField label={t('members.guardians.street', { n })} value={g.street ?? ''} onChangeText={(v) => update(i, { street: text(v) })} />
+                    <TextField label={t('members.guardians.postalCode', { n })} value={g.postalCode ?? ''} onChangeText={(v) => update(i, { postalCode: text(v) })} />
+                    <TextField label={t('members.guardians.city', { n })} value={g.city ?? ''} onChangeText={(v) => update(i, { city: text(v) })} />
+                  </>
+                )}
               </>
             )}
             <Button

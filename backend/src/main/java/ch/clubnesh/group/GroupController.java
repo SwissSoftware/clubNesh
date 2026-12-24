@@ -82,6 +82,13 @@ class GroupController {
 			.body(groups.addMember(id, body.memberId(), body.functionId(), body.validFrom()));
 	}
 
+	/** Creates a member and adds him to the group; 409 with {@code duplicate} if he may exist already. */
+	@PostMapping("/api/groups/{id}/new-member")
+	@PreAuthorize("hasAnyRole('ADMIN', 'TRAINER')")
+	ResponseEntity<MemberForTrainer> createMember(@PathVariable UUID id, @RequestBody NewGroupMember body) {
+		return ResponseEntity.status(HttpStatus.CREATED).body(groups.createMember(id, body));
+	}
+
 	@PutMapping("/api/groups/{id}/members/{membershipId}")
 	@PreAuthorize("hasAnyRole('ADMIN', 'TRAINER')")
 	MemberForTrainer setFunction(@PathVariable UUID id, @PathVariable UUID membershipId, @RequestBody FunctionRef body) {

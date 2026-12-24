@@ -15,6 +15,7 @@ export default function GroupsLayout() {
       <Stack.Screen name="[id]/edit" options={{ title: t('groups.form.editTitle') }} />
       <Stack.Screen name="[id]/plan" options={{ title: t('groups.plan.title') }} />
       <Stack.Screen name="[id]/add-member" options={{ title: t('groups.addMember.title') }} />
+      <Stack.Screen name="[id]/new-member" options={{ title: t('groups.newMember.title') }} />
       <Stack.Screen name="[id]/members/[membershipId]" options={{ title: t('groups.member.title') }} />
     </Stack>
   );

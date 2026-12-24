@@ -8,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -39,6 +40,10 @@ public class MemberService {
 			"phone_mobile", "phone_business", "fax", "email", "email_alt", "gender", "birth_date", "civil_status",
 			"entry_date", "exit_date", "status", "remarks", "website", "never_remind", "shipping", "iban", "bic",
 			"account_holder");
+
+	/** An existing member found by {@link #findSamePerson}. */
+	public record SamePerson(UUID id, long number, String displayName, LocalDate birthDate, String status) {
+	}
 
 	private final JdbcClient jdbc;
 	private final Counters counters;
@@ -91,6 +96,27 @@ public class MemberService {
 		}
 		events.publishEvent(new MemberChanged(id, true, true));
 		return get(id);
+	}
+
+	/**
+	 * The member who may be the same person: same first and last name (ignoring case) and the same birth date, or none
+	 * on either side. The same birth date wins, then the lowest number. Anonymized members are ignored.
+	 */
+	@Transactional(readOnly = true)
+	public Optional<SamePerson> findSamePerson(String firstName, String lastName, LocalDate birthDate) {
+		return jdbc.sql("""
+				SELECT id, number, first_name, last_name, company, birth_date, status FROM member
+				WHERE anonymized_at IS NULL
+				  AND lower(trim(first_name)) = lower(:first) AND lower(trim(last_name)) = lower(:last)
+				  AND (birth_date IS NULL OR CAST(:birth AS date) IS NULL OR birth_date = CAST(:birth AS date))
+				ORDER BY coalesce(birth_date = CAST(:birth AS date), false) DESC, number LIMIT 1""")
+			.param("first", firstName.trim())
+			.param("last", lastName.trim())
+			.param("birth", birthDate)
+			.query((rs, n) -> new SamePerson(rs.getObject("id", UUID.class), rs.getLong("number"),
+					displayName(rs.getString("first_name"), rs.getString("last_name"), rs.getString("company")),
+					rs.getObject("birth_date", LocalDate.class), rs.getString("status")))
+			.optional();
 	}
 
 	public MemberData update(UUID id, MemberData data) {

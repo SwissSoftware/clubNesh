@@ -78,7 +78,7 @@
     "participants": "Teilnehmende ({{count}})",
     "noParticipants": "Noch keine Teilnehmenden.",
     "addMember": "Mitglied hinzufügen",
-    "addMemberAdminOnly": "Neue Mitglieder nimmt der Admin in die Gruppe auf."
+    "newMember": "Neues Mitglied erfassen"
   },
   "member": {
     "title": "Mitglied",
@@ -114,6 +114,24 @@
     "chosen": "Gewählt",
     "selected": "{{name}} hinzufügen",
     "validFrom": "In der Gruppe ab"
+  },
+  "newMember": {
+    "title": "Neues Mitglied",
+    "hint": "Geburtsdatum und Adresse werden für Beiträge und Rechnungen gebraucht; bitte erfassen, wenn bekannt. Die Adresse ist nach dem Speichern nur für den Admin sichtbar. Korrekturen nimmt der Admin vor.",
+    "person": "Person",
+    "membership": "In der Gruppe",
+    "firstNameMissing": "Bitte einen Vornamen angeben.",
+    "lastNameMissing": "Bitte einen Nachnamen angeben.",
+    "guardianNameMissing": "Bitte einen Namen angeben.",
+    "duplicate": {
+      "title": "Mögliches Duplikat",
+      "ASSIGNABLE": "{{name}} (Nr. {{number}}) ist bereits Mitglied. Du kannst das bestehende Mitglied in die Gruppe aufnehmen; die übrigen Eingaben werden dann nicht gespeichert.",
+      "IN_GROUP": "{{name}} (Nr. {{number}}) ist bereits in dieser Gruppe.",
+      "LEFT": "{{name}} (Nr. {{number}}) ist ausgetreten. Für den Wiedereintritt bitte an den Admin wenden.",
+      "NAME_ONLY": "Es gibt bereits ein Mitglied mit diesem Namen. Ist es dieselbe Person, wende dich bitte an den Admin.",
+      "addExisting": "Bestehendes Mitglied aufnehmen",
+      "createAnyway": "Trotzdem neu erfassen"
+    }
   },
   "functions": {
     "title": "Funktionen",

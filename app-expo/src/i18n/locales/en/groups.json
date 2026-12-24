@@ -78,7 +78,7 @@
     "participants": "Participants ({{count}})",
     "noParticipants": "No participants yet.",
     "addMember": "Add member",
-    "addMemberAdminOnly": "New members are added to the group by the admin."
+    "newMember": "Create new member"
   },
   "member": {
     "title": "Member",
@@ -114,6 +114,24 @@
     "chosen": "Selected",
     "selected": "Add {{name}}",
     "validFrom": "In the group from"
+  },
+  "newMember": {
+    "title": "New member",
+    "hint": "Date of birth and address are needed for fees and invoices; please enter them if known. After saving, only the admin can see the address. Corrections are made by the admin.",
+    "person": "Person",
+    "membership": "In the group",
+    "firstNameMissing": "Please enter a first name.",
+    "lastNameMissing": "Please enter a last name.",
+    "guardianNameMissing": "Please enter a name.",
+    "duplicate": {
+      "title": "Possible duplicate",
+      "ASSIGNABLE": "{{name}} (no. {{number}}) is already a member. You can add the existing member to the group; the other entries are then not saved.",
+      "IN_GROUP": "{{name}} (no. {{number}}) is already in this group.",
+      "LEFT": "{{name}} (no. {{number}}) has left the club. Please contact the admin about rejoining.",
+      "NAME_ONLY": "There is already a member with this name. If it is the same person, please contact the admin.",
+      "addExisting": "Add existing member",
+      "createAnyway": "Create anyway"
+    }
   },
   "functions": {
     "title": "Functions",

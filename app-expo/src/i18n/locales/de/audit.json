@@ -11,6 +11,7 @@
     "ROLES_CHANGED": "Rollen geändert",
     "USER_REMOVED": "Benutzer entfernt",
     "DATA_EXPORT": "Datenexport",
+    "MEMBER_CREATED_IN_GROUP": "Mitglied in Gruppe erfasst",
     "MEMBER_DELETED": "Mitglied gelöscht",
     "MEMBER_IMPORT": "Mitglieder importiert",
     "INVOICE_IMPORT": "Rechnungen aus Clubdesk importiert",
@@ -54,6 +55,7 @@
     "to": "zu",
     "shift": "Schicht",
     "signups": "Einträge",
-    "name": "Name"
+    "name": "Name",
+    "group": "Gruppe"
   }
 }

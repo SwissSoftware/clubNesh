@@ -14,6 +14,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
+import ch.clubnesh.audit.Audit;
 import ch.clubnesh.auth.CurrentUser;
 import ch.clubnesh.auth.Role;
 import ch.clubnesh.auth.UserManagementService;
@@ -22,6 +25,7 @@ import ch.clubnesh.common.TenantContext;
 import ch.clubnesh.group.MemberForTrainer.GuardianContact;
 import ch.clubnesh.member.MemberData;
 import ch.clubnesh.member.MemberService;
+import ch.clubnesh.member.MemberService.SamePerson;
 
 /** Groups, functions, memberships and trainers (spec training-groups). */
 @Service
@@ -48,17 +52,28 @@ public class GroupService {
 	public record Function(UUID id, String name, boolean leader, int usage) {
 	}
 
+	/**
+	 * Why a new member may be a duplicate: {@code ASSIGNABLE} (with {@code memberId}), {@code IN_GROUP}, {@code LEFT},
+	 * or {@code NAME_ONLY} without any data of the existing member.
+	 */
+	@JsonInclude(JsonInclude.Include.NON_NULL)
+	public record Duplicate(String state, UUID memberId, String displayName, Long number) {
+	}
+
 	private final JdbcClient jdbc;
 	private final GroupAccess access;
 	private final MemberService members;
 	private final UserManagementService users;
+	private final Audit audit;
 	private final Clock clock;
 
-	GroupService(JdbcClient jdbc, GroupAccess access, MemberService members, UserManagementService users, Clock clock) {
+	GroupService(JdbcClient jdbc, GroupAccess access, MemberService members, UserManagementService users, Audit audit,
+			Clock clock) {
 		this.jdbc = jdbc;
 		this.access = access;
 		this.members = members;
 		this.users = users;
+		this.audit = audit;
 		this.clock = clock;
 	}
 
@@ -300,13 +315,7 @@ public class GroupService {
 			throw ApiException.validation("memberId", "error.group.memberLeft");
 		}
 		requireFunction(functionId);
-		long overlapping = jdbc.sql("""
-				SELECT count(*) FROM group_membership WHERE group_id = ? AND member_id = ?
-				AND (valid_to IS NULL OR valid_to >= ?)""")
-			.params(groupId, memberId, from)
-			.query(Long.class)
-			.single();
-		if (overlapping > 0) {
+		if (isMemberFrom(groupId, memberId, from)) {
 			throw ApiException.conflict("error.group.alreadyMember");
 		}
 		UUID id = jdbc.sql("""
@@ -317,6 +326,63 @@ public class GroupService {
 			.single();
 		assignLeaderGroups(memberId);
 		return membership(groupId, id);
+	}
+
+	/**
+	 * Creates an active member and adds him to the group in one transaction (spec "Neues Mitglied in der Gruppe
+	 * erfassen"). Admin and the group's trainers. Unless {@code allowDuplicate} is set, a member who may be the same
+	 * person is reported as conflict and nothing is saved.
+	 */
+	public MemberForTrainer createMember(UUID groupId, NewGroupMember input) {
+		access.requireTrainerOf(groupId);
+		requireActiveGroup(groupId);
+		var error = ApiException.validation();
+		if (blank(input.firstName()) == null) {
+			error.field("firstName", "error.group.memberFirstName");
+		}
+		if (blank(input.lastName()) == null) {
+			error.field("lastName", "error.group.memberLastName");
+		}
+		if (error.hasFieldErrors()) {
+			throw error;
+		}
+		LocalDate from = input.validFrom() == null ? today() : input.validFrom();
+		if (!input.allowDuplicate()) {
+			members.findSamePerson(input.firstName(), input.lastName(), input.birthDate()).ifPresent(p -> {
+				throw ApiException.conflict("error.group.duplicateMember")
+					.with("duplicate", duplicate(groupId, p, input.birthDate(), from));
+			});
+		}
+		MemberData member = members.create(input.toMember(from));
+		MemberForTrainer added = addMember(groupId, member.id(), input.functionId(), from);
+		audit.record(Audit.MEMBER_CREATED_IN_GROUP, "Mitglied " + member.number(),
+				Map.of("group", group(groupId).name()));
+		return added;
+	}
+
+	/** A trainer learns nothing about the existing member unless he knows both the name and the birth date. */
+	private Duplicate duplicate(UUID groupId, SamePerson person, LocalDate birthDate, LocalDate from) {
+		boolean sameBirthDate = birthDate != null && birthDate.equals(person.birthDate());
+		if (!access.isAdmin() && !sameBirthDate) {
+			return new Duplicate("NAME_ONLY", null, null, null);
+		}
+		if (isMemberFrom(groupId, person.id(), from)) {
+			return new Duplicate("IN_GROUP", null, person.displayName(), person.number());
+		}
+		if ("LEFT".equals(person.status())) {
+			return new Duplicate("LEFT", null, person.displayName(), person.number());
+		}
+		return new Duplicate("ASSIGNABLE", person.id(), person.displayName(), person.number());
+	}
+
+	/** Whether the member is in the group at {@code from} or later. */
+	private boolean isMemberFrom(UUID groupId, UUID memberId, LocalDate from) {
+		return jdbc.sql("""
+				SELECT count(*) FROM group_membership WHERE group_id = ? AND member_id = ?
+				AND (valid_to IS NULL OR valid_to >= ?)""")
+			.params(groupId, memberId, from)
+			.query(Long.class)
+			.single() > 0;
 	}
 
 	/** Sets or removes the function of a membership. */

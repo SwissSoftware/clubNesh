@@ -34,6 +34,7 @@ public class Audit {
 	public static final String USER_REMOVED = "USER_REMOVED";
 	public static final String DATA_EXPORT = "DATA_EXPORT";
 	public static final String MEMBER_DELETED = "MEMBER_DELETED";
+	public static final String MEMBER_CREATED_IN_GROUP = "MEMBER_CREATED_IN_GROUP";
 	public static final String INVOICE_RUN = "INVOICE_RUN";
 	public static final String INVOICE_CANCELLED = "INVOICE_CANCELLED";
 	public static final String PAYMENT_IMPORT = "PAYMENT_IMPORT";
