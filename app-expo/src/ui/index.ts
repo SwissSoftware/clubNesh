@@ -1,6 +1,6 @@
 export { BrandLogo } from './BrandLogo';
 export { Button } from './Button';
-export { HeaderBrand } from './HeaderBrand';
+export { HeaderBrand, useHeaderBrandWidth } from './HeaderBrand';
 export { ChoiceChips, MultiChips, Chip, type Option } from './Choice';
 export { ConfirmProvider, useConfirm } from './Confirm';
 export { DateField } from './DateField';
@@ -8,4 +8,5 @@ export { EmptyState, ErrorBanner, Loading, Notice, useErrorText } from './Feedba
 export { Badge, Card, KeyValue, ListItem, Row, SectionTitle, SwitchRow } from './Layout';
 export { Screen } from './Screen';
 export { TextField } from './TextField';
-export { colors, maxContentWidth, spacing, stackScreenOptions } from './theme';
+export { colors, compactBreakpoint, maxContentWidth, spacing, stackScreenOptions } from './theme';
+export { useCompactLayout } from './useCompactLayout';

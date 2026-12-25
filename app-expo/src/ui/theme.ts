@@ -27,6 +27,12 @@ export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 };
 /** Content width on large screens (web), so forms and lists stay readable. */
 export const maxContentWidth = 960;
 
+/**
+ * Below this window width (px) the tab bar shows only icons and the header only the ClubNesh mark;
+ * from here on the labels stand beside the icons.
+ */
+export const compactBreakpoint = 768;
+
 /** Options for every stack navigator: petrol back button and title, tinted page background. */
 export const stackScreenOptions = {
   headerTintColor: colors.primary,

@@ -6,10 +6,10 @@ import { useTranslation } from 'react-i18next';
 
 import { useSession } from '@/auth/session';
 import { AttendanceQueueProvider } from '@/features/attendance/QueueProvider';
-import { ClubHeaderTitle } from '@/features/club/ClubHeaderTitle';
+import { ClubHeaderTitle, useClubHeaderTitleWidth } from '@/features/club/ClubHeaderTitle';
 import { ClubLogoProvider } from '@/features/club/ClubLogoProvider';
 import type { Role } from '@/auth/types';
-import { colors, HeaderBrand } from '@/ui';
+import { colors, HeaderBrand, useCompactLayout } from '@/ui';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -25,7 +25,9 @@ export const TABS: { name: string; label: string; icon: IconName; roles: Role[] 
 
 export default function AppLayout() {
   const { t } = useTranslation();
-  const { hasRole, club } = useSession();
+  const { hasRole } = useSession();
+  const compact = useCompactLayout();
+  const titleWidth = useClubHeaderTitleWidth();
 
   return (
     <AttendanceQueueProvider>
@@ -37,6 +39,11 @@ export default function AppLayout() {
             tabBarActiveTintColor: colors.primary,
             tabBarInactiveTintColor: colors.muted,
             tabBarActiveBackgroundColor: colors.accentSoft,
+            tabBarShowLabel: !compact,
+            // The library counts hidden tabs too and would put the labels below the icons up to 875 px.
+            tabBarLabelPosition: compact ? undefined : 'beside-icon',
+            // Without a label the library leaves the icon at the top of the tab; auto margins centre it.
+            tabBarIconStyle: compact ? { marginVertical: 'auto' } : undefined,
             tabBarStyle: { borderTopWidth: 2, borderTopColor: colors.accent },
           }}
         >
@@ -46,9 +53,13 @@ export default function AppLayout() {
               name={tab.name}
               options={{
                 title: t(tab.label),
+                // Names the tab when its label is hidden. iOS keeps the library's own text, which adds the position.
+                tabBarAccessibilityLabel: Platform.OS === 'ios' ? undefined : t(tab.label),
                 href: tab.roles === 'all' || hasRole(...tab.roles) ? undefined : null,
                 headerShown: tab.name === 'index',
-                headerTitle: tab.name !== 'index' ? undefined : Platform.OS === 'web' ? () => <ClubHeaderTitle /> : club?.name ?? t('appTitle'),
+                headerTitle: tab.name === 'index' ? () => <ClubHeaderTitle /> : undefined,
+                // Keeps a long club name clear of the ClubNesh logo; the library reserves room for a small button only.
+                headerTitleContainerStyle: tab.name === 'index' ? { maxWidth: titleWidth } : undefined,
                 // Only the start tab shows this header; the other tabs get the logo from `tabStackScreenOptions`.
                 headerRight: tab.name === 'index' ? () => <HeaderBrand /> : undefined,
                 tabBarIcon: ({ color, size }) => <Ionicons name={tab.icon} color={color as string} size={size} />,
